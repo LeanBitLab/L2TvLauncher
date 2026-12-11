@@ -364,10 +364,14 @@ class LauncherActivity : Activity(), HomeHost {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
         val code = event.keyCode
+        // Cards run right to left in Arabic and Hebrew, and the drawer sits on the right.
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val startKey = if (rtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+        val endKey = if (rtl) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         moving?.let { (categoryId, packageName) ->
             val step = when (code) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> -1
-                KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                startKey -> -1
+                endKey -> 1
                 else -> 0
             }
             if (step != 0) {
@@ -386,11 +390,11 @@ class LauncherActivity : Activity(), HomeHost {
                     if (open) closeDrawer() else openDrawer()
                     return true
                 }
-                open && code == KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                open && code == endKey -> {
                     closeDrawer()
                     return true
                 }
-                !open && code == KeyEvent.KEYCODE_DPAD_LEFT && atLeftEdge() -> {
+                !open && code == startKey && atStartEdge() -> {
                     openDrawer()
                     return true
                 }
@@ -414,7 +418,7 @@ class LauncherActivity : Activity(), HomeHost {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = handleBack()
 
-    private fun atLeftEdge(): Boolean {
+    private fun atStartEdge(): Boolean {
         val card = currentFocus ?: return true
         val cards = card.parent as? RecyclerView ?: return true
         val position = cards.getChildAdapterPosition(card)

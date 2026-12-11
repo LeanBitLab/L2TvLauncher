@@ -48,6 +48,7 @@
         android:id="@+id/drawer_stub"
         android:layout_width="320dp"
         android:layout_height="match_parent"
+        android:layout_gravity="start"
         android:inflatedId="@+id/drawer"
         android:layout="@layout/drawer" />
 </FrameLayout>
