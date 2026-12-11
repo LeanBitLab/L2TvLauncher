@@ -1,0 +1,32 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+*.hprof
+
+# Machine-local files and signing material
+local.properties
+key.properties
+*.jks
+*.keystore
+
+# IDE and OS
+.idea/
+*.iml
+captures/
+.DS_Store
+
+# AI working files, kept local
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+PLAN.md
+outline.md
+.claude/
+.agents/
+.pi/
+docs/
+Pdoc/
+pdocs/

@@ -1,0 +1,41 @@
+package com.leanbitlab.ltvl
+
+import android.app.Application
+import android.content.ComponentCallbacks2
+import com.leanbitlab.ltvl.data.LtvDbHelper
+import com.leanbitlab.ltvl.data.PrefsStore
+import com.leanbitlab.ltvl.media.PosterLoader
+import com.leanbitlab.ltvl.media.BitmapMemoryCache
+import com.leanbitlab.ltvl.media.IconDiskCache
+import com.leanbitlab.ltvl.media.IconLoader
+import com.leanbitlab.ltvl.media.WallpaperLoader
+import com.leanbitlab.ltvl.system.AppRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+
+class LtvApp : Application() {
+    val db by lazy { LtvDbHelper(this) }
+    val prefs by lazy { PrefsStore(this) }
+    val apps by lazy { AppRepository(this, db) }
+    val icons by lazy { IconDiskCache(cacheDir) }
+    val bitmaps by lazy { BitmapMemoryCache() }
+    val iconLoader by lazy { IconLoader(this, bitmaps, icons) }
+    val posters by lazy { PosterLoader(this, bitmaps) }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val iconDispatcher = Dispatchers.IO.limitedParallelism(2)
+    /** One writer at a time, so layout edits cannot overwrite each other. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
+    val wallpaper by lazy { WallpaperLoader(filesDir) }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) evictBitmaps()
+    }
+
+    /** Also for the screensaver to call when it starts. */
+    fun evictBitmaps() {
+        bitmaps.evictAll()
+        wallpaper.release()
+    }
+}

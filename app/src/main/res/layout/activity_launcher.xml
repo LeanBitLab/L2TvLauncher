@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:id="@+id/root"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/clock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:paddingHorizontal="48dp"
+            android:paddingTop="27dp"
+            android:shadowColor="#80000000"
+            android:shadowRadius="4"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/categories"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="40dp"
+            android:paddingBottom="27dp" />
+    </LinearLayout>
+
+    <ViewStub
+        android:id="@+id/drawer_stub"
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:inflatedId="@+id/drawer"
+        android:layout="@layout/drawer" />
+</FrameLayout>

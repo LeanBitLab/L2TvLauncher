@@ -1,0 +1,115 @@
+package com.leanbitlab.ltvl.ui
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Space
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.HomeRow
+import com.leanbitlab.ltvl.data.LayoutMode
+import com.leanbitlab.ltvl.databinding.RowCategoryBinding
+
+private const val VIEW_APPS = 0
+private const val VIEW_GAP = 1
+private const val VIEW_WATCH = 2
+const val WATCH_ROW_ID = -2L
+
+class AppsViewHolder(val binding: RowCategoryBinding, val adapter: AppCardAdapter) :
+    RecyclerView.ViewHolder(binding.root)
+
+class WatchViewHolder(val binding: RowCategoryBinding, val adapter: WatchCardAdapter) :
+    RecyclerView.ViewHolder(binding.root)
+
+class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private val cardPool = RecyclerView.RecycledViewPool()
+    var rows: List<HomeRow> = emptyList()
+        private set
+
+    init {
+        setHasStableIds(true)
+    }
+
+    fun submit(rows: List<HomeRow>) {
+        this.rows = rows
+        notifyDataSetChanged()
+    }
+
+    override fun getItemCount() = rows.size
+
+    override fun getItemViewType(position: Int) = when (rows[position]) {
+        is HomeRow.Apps -> VIEW_APPS
+        is HomeRow.Gap -> VIEW_GAP
+        is HomeRow.Watch -> VIEW_WATCH
+    }
+
+    override fun getItemId(position: Int) = when (val row = rows[position]) {
+        is HomeRow.Apps -> row.category.id * 2
+        is HomeRow.Gap -> row.spacer.id * 2 + 1
+        is HomeRow.Watch -> WATCH_ROW_ID
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        if (viewType == VIEW_GAP) {
+            return object : RecyclerView.ViewHolder(Space(parent.context)) {}
+        }
+        val binding = RowCategoryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        binding.cards.itemAnimator = null
+        binding.cards.isFocusable = false
+        if (viewType == VIEW_WATCH) {
+            val adapter = WatchCardAdapter(host)
+            binding.cards.layoutManager = LinearLayoutManager(parent.context, LinearLayoutManager.HORIZONTAL, false)
+            binding.cards.adapter = adapter
+            return WatchViewHolder(binding, adapter)
+        }
+        val adapter = AppCardAdapter(host)
+        binding.cards.setRecycledViewPool(cardPool)
+        binding.cards.adapter = adapter
+        return AppsViewHolder(binding, adapter)
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val density = holder.itemView.resources.displayMetrics.density
+        when (val row = rows[position]) {
+            is HomeRow.Gap -> holder.itemView.layoutParams =
+                RecyclerView.LayoutParams(1, (row.spacer.heightDp * density).toInt())
+            is HomeRow.Apps -> bind(holder as AppsViewHolder, row, density)
+            is HomeRow.Watch -> {
+                holder as WatchViewHolder
+                holder.binding.title.setText(R.string.continue_watching)
+                holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
+                holder.adapter.submit(row.programs, (200 * density).toInt(), (112 * density).toInt())
+            }
+        }
+    }
+
+    private fun bind(holder: AppsViewHolder, row: HomeRow.Apps, density: Float) {
+        val category = row.category
+        holder.binding.title.text = category.name
+        holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
+        val grid = category.layoutMode == LayoutMode.GRID
+        val columns = category.columnsCount.coerceIn(2, 10)
+        val width: Int
+        val height: Int
+        val manager = holder.binding.cards.layoutManager
+        if (grid) {
+            // Screen minus list padding (40dp each side), then minus card padding (6dp each side).
+            val screen = holder.itemView.resources.displayMetrics.widthPixels
+            width = ((screen - 80 * density) / columns - 12 * density).toInt()
+            height = width * 9 / 16
+            if ((manager as? GridLayoutManager)?.spanCount != columns) {
+                holder.binding.cards.layoutManager = GridLayoutManager(holder.itemView.context, columns)
+            }
+        } else {
+            height = (category.rowHeightDp.coerceIn(60, 200) * density * 0.82f).toInt()
+            width = height * 16 / 9
+            if (manager == null || manager is GridLayoutManager) {
+                holder.binding.cards.layoutManager =
+                    LinearLayoutManager(holder.itemView.context, LinearLayoutManager.HORIZONTAL, false)
+            }
+        }
+        holder.adapter.submit(category, row.apps, width, height)
+    }
+}

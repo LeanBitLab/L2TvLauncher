@@ -1,0 +1,46 @@
+package com.leanbitlab.ltvl.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LayoutEditsTest {
+    private fun app(name: String, sideloaded: Boolean = false, hidden: Boolean = false) =
+        AppEntry(name, name, 1, sideloaded, hidden, 0)
+
+    private val fresh = LayoutData(listOf(app("a"), app("b"), app("s", sideloaded = true)), emptyList(), emptyList(), emptyList())
+        .withDefaultCategories()
+
+    private fun LayoutData.names() = homeRows().filterIsInstance<HomeRow.Apps>()
+        .map { row -> row.category.name to row.apps.map { it.packageName } }
+
+    @Test
+    fun defaultsSplitTvAndSideloadedAndHideEmptyRows() {
+        assertEquals(listOf("TV Apps" to listOf("a", "b"), "Non-TV Apps" to listOf("s")), fresh.names())
+    }
+
+    @Test
+    fun favoritesToggle() {
+        val once = fresh.toggleFavorite("b")
+        assertTrue("Favorites" to listOf("b") in once.names())
+        assertEquals(fresh.names(), once.toggleFavorite("b").names())
+    }
+
+    @Test
+    fun reorderSkipsHiddenAppsAndStopsAtEdges() {
+        val tv = fresh.categories.first { it.name == "TV Apps" }
+        val three = fresh.copy(apps = fresh.apps + app("h", hidden = true) + app("c"))
+            .toggleMember(tv.id, "h").toggleMember(tv.id, "c")
+        assertEquals(listOf("a", "c", "b"), three.moveApp(tv.id, "c", -1).appsIn(tv).map { it.packageName })
+        assertEquals(three, three.moveApp(tv.id, "a", -1))
+    }
+
+    @Test
+    fun movingACategoryKeepsSpacers() {
+        val spaced = fresh.copy(spacers = listOf(Spacer(1, 40, 3)))
+        val favorites = spaced.categories.first { it.name == "Favorites" }
+        val moved = spaced.moveCategory(favorites.id, 1)
+        assertEquals(2, moved.spacers.single().position)
+        assertEquals(3, moved.categories.first { it.id == favorites.id }.position)
+    }
+}

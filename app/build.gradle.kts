@@ -1,0 +1,78 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application") // built-in Kotlin: no kotlin-android plugin
+}
+
+val local = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun secret(env: String, property: String): String? = System.getenv(env) ?: local.getProperty(property)
+val keystore = secret("KEYSTORE_FILE", "storeFile")?.let { file(it) }?.takeIf { it.exists() }
+
+android {
+    namespace = "com.leanbitlab.ltvl"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.leanbitlab.ltvL"
+        minSdk = 21
+        targetSdk = 36
+        // Must stay above every Flutter release (8119 on 2026-12-06) for in-place upgrades.
+        versionCode = 10000
+        versionName = "2026.12.11"
+    }
+
+    // No dependency metadata blob in the APK (IzzyOnDroid/F-Droid)
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    buildFeatures {
+        viewBinding = true
+    }
+
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = keystore
+                storePassword = secret("KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = secret("KEY_ALIAS", "keyAlias")
+                keyPassword = secret("KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".l2" // installs next to the Flutter app
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true // Robolectric
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core:1.16.0") // last line with minSdk 21
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.tvprovider:tvprovider:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+}

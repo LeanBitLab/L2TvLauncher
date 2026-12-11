@@ -1,0 +1,317 @@
+package com.leanbitlab.ltvl.ui
+
+import com.leanbitlab.ltvl.data.canReadWatchNext
+import com.leanbitlab.ltvl.data.WATCH_PERMISSION
+import android.os.Build
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import com.leanbitlab.ltvL.LauncherAccessibilityService
+import com.leanbitlab.ltvl.LtvApp
+import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.Category
+import com.leanbitlab.ltvl.data.CategoryKind
+import com.leanbitlab.ltvl.data.LayoutMode
+import com.leanbitlab.ltvl.data.SortMode
+import com.leanbitlab.ltvl.data.addCategory
+import com.leanbitlab.ltvl.data.moveCategory
+import com.leanbitlab.ltvl.data.removeCategory
+import com.leanbitlab.ltvl.data.updateApp
+import com.leanbitlab.ltvl.data.updateCategory
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val ACCENTS = linkedMapOf(
+    "Purple" to "7C4DFF", "Teal" to "00BFA5", "Blue" to "2979FF", "Orange" to "FF6D00", "Pink" to "F50057",
+    "Green" to "00C853", "White" to "FFFFFF", "Yellow" to "FFD600", "Red" to "D50000", "Cyan" to "00E5FF",
+    "Indigo" to "536DFE", "Lime" to "AEEA00", "Amber" to "FFAB00", "Rose" to "FF4081", "Ice blue" to "80D8FF",
+)
+
+private val GROUPS = listOf(R.string.all_apps, R.string.appearance, R.string.status_bar, R.string.system, R.string.backup_restore)
+
+class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup) {
+    private val prefs = (activity.application as LtvApp).prefs
+    private val items = root.findViewById<ViewGroup>(R.id.drawer_items)
+
+    val isOpen get() = root.visibility == View.VISIBLE
+
+    /** The group being shown; null is the top level. */
+    private var page: Int? = null
+
+    fun open() {
+        root.visibility = View.VISIBLE
+        page = null
+        build()
+        focus(0)
+    }
+
+    /** Leaves a group for the top level. False if already there. */
+    fun back(): Boolean {
+        val from = page ?: return false
+        page = null
+        build()
+        focus(GROUPS.indexOf(from))
+        return true
+    }
+
+    private fun focus(index: Int) {
+        // The title above a group's entries is not focusable.
+        val first = if (page == null) 0 else 1
+        items.getChildAt(maxOf(index, first))?.requestFocusFromTouch()
+    }
+
+    private fun build() {
+        items.removeAllViews()
+        page?.let(::title)
+        when (page) {
+            null -> {
+                GROUPS.forEach { group -> item(group) { page = group; build(); focus(1) } }
+                item(R.string.screensaver_now) { activity.startActivity(Intent(activity, OledScreensaverActivity::class.java)) }
+            }
+            R.string.all_apps -> {
+                item(R.string.categories) { categories() }
+                item(R.string.hidden_apps) { hiddenApps() }
+                toggle(R.string.auto_add, prefs.autoAddNewApps) { prefs.autoAddNewApps = it }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val on = prefs.showContinueWatching && canReadWatchNext(activity)
+                    toggle(R.string.continue_watching, on) { wanted ->
+                        prefs.showContinueWatching = wanted
+                        if (wanted && !canReadWatchNext(activity)) {
+                            activity.requestPermissions(arrayOf(WATCH_PERMISSION), REQUEST_WATCH)
+                        } else {
+                            activity.loadWatching()
+                        }
+                    }
+                }
+            }
+            R.string.appearance -> {
+                item(R.string.theme) { choose(R.string.theme, THEMES.keys.toList()) { prefs.theme = it } }
+                item(R.string.accent) { choose(R.string.accent, ACCENTS.keys.toList()) { prefs.accentColor = ACCENTS.getValue(it) } }
+                item(R.string.background) { background() }
+                toggle(R.string.time_wallpaper, prefs.timeBasedWallpaper) { prefs.timeBasedWallpaper = it }
+                toggle(R.string.app_names, prefs.showAppNames) { prefs.showAppNames = it }
+                toggle(R.string.category_titles, prefs.showCategoryTitles) { prefs.showCategoryTitles = it }
+            }
+            R.string.status_bar -> {
+                toggle(R.string.show_clock, prefs.showTime) { prefs.showTime = it }
+                toggle(R.string.show_date, prefs.showDate) { prefs.showDate = it }
+                toggle(R.string.clock_24h, 'H' in prefs.timeFormat) { prefs.timeFormat = if (it) "H:mm" else "h:mm a" }
+            }
+            R.string.system -> {
+                val state = activity.getString(if (homeFixOn()) R.string.on else R.string.off)
+                button("${activity.getString(R.string.home_fix)}: $state") { openHomeFix() }
+                toggle(R.string.start_on_boot, prefs.startOnBoot) { prefs.startOnBoot = it }
+                item(R.string.android_settings) { activity.tryStart(Intent(Settings.ACTION_SETTINGS)) }
+            }
+            R.string.backup_restore -> {
+                item(R.string.export_backup) { export() }
+                item(R.string.restore_backup) { activity.pickBackup() }
+            }
+        }
+    }
+
+    /** Redraws after the user returns from an Android settings screen. */
+    fun refresh() {
+        if (!isOpen) return
+        val index = items.indexOfChild(items.focusedChild)
+        build()
+        focus(index)
+    }
+
+    private fun homeFixOn() = (activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager)
+        .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+        .any {
+            it.resolveInfo.serviceInfo.packageName == activity.packageName &&
+                it.resolveInfo.serviceInfo.name == LauncherAccessibilityService::class.java.name
+        }
+
+    private fun openHomeFix() {
+        try {
+            activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // Some TVs have no accessibility screen: show the adb way.
+            val service = "${activity.packageName}/${LauncherAccessibilityService::class.java.name}"
+            AlertDialog.Builder(activity)
+                .setTitle(R.string.home_fix)
+                .setMessage(
+                    "adb shell settings put secure enabled_accessibility_services $service\n" +
+                        "adb shell settings put secure accessibility_enabled 1"
+                )
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    private fun title(label: Int) = TextView(activity).also {
+        it.setText(label)
+        it.setTextColor(Color.WHITE)
+        it.textSize = 20f
+        items.addView(it)
+    }
+
+    private fun item(label: Int, action: () -> Unit) = button(activity.getString(label), action)
+
+    private fun button(label: CharSequence, action: () -> Unit) = Button(activity).also {
+        it.text = label
+        it.isAllCaps = false
+        it.setOnClickListener { action() }
+        it.background = focusBackground()
+        it.setTextColor(Color.WHITE)
+        val gap = (4 * activity.resources.displayMetrics.density).toInt()
+        items.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = gap })
+    }
+
+    private fun focusBackground(): StateListDrawable {
+        val density = activity.resources.displayMetrics.density
+        fun shape(color: Int, border: Int) = GradientDrawable().apply {
+            cornerRadius = 8 * density
+            setColor(color)
+            setStroke((border * density).toInt(), Color.WHITE)
+        }
+        val accent = cardStyle(prefs).accent
+        // Half-strength accent keeps white text readable on light accents.
+        val tint = Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2)
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), shape(tint, 2))
+            addState(intArrayOf(), shape(0xFF2A2A2A.toInt(), 0))
+        }
+    }
+
+    private fun toggle(label: Int, on: Boolean, set: (Boolean) -> Unit) {
+        val state = activity.getString(if (on) R.string.on else R.string.off)
+        button("${activity.getString(label)}: $state") {
+            val index = items.indexOfChild(items.focusedChild)
+            set(!on)
+            activity.restyle()
+            build()
+            items.getChildAt(index)?.requestFocus()
+        }
+    }
+
+    private fun choose(title: Int, names: List<String>, set: (String) -> Unit) =
+        menu(activity, activity.getString(title), names.map { name -> name to { set(name); activity.restyle() } })
+
+    private fun background() {
+        val picture = activity.getString(R.string.picture) to {
+            val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+            @Suppress("DEPRECATION")
+            try {
+                activity.startActivityForResult(pick, REQUEST_PICTURE)
+            } catch (_: ActivityNotFoundException) {
+                toast(activity.getString(R.string.cannot_open))
+            }
+        }
+        menu(activity, activity.getString(R.string.background),
+            listOf<Pair<CharSequence, () -> Unit>>(picture) +
+                BACKDROPS.map { backdrop -> backdrop.name to { activity.setBackdrop(backdrop.id) } })
+    }
+
+    private fun categories() {
+        val add = activity.getString(R.string.add_category)
+        val addEntry: Pair<CharSequence, () -> Unit> =
+            add to { askName(add, "") { name -> activity.edit { it.addCategory(name) } } }
+        menu(
+            activity, activity.getString(R.string.categories),
+            listOf(addEntry) + activity.layout.categories.sortedBy { it.position }.map { it.name to { editCategory(it) } },
+        )
+    }
+
+    private fun editCategory(category: Category) {
+        fun label(id: Int) = activity.getString(id)
+        fun update(changed: Category) = activity.edit { it.updateCategory(changed) }
+        val grid = category.layoutMode == LayoutMode.GRID
+        val entries = mutableListOf<Pair<CharSequence, () -> Unit>>(
+            label(R.string.rename) to {
+                askName(label(R.string.rename), category.name) { update(category.copy(name = it)) }
+            },
+            label(R.string.move_up) to { activity.edit { it.moveCategory(category.id, -1) } },
+            label(R.string.move_down) to { activity.edit { it.moveCategory(category.id, 1) } },
+            label(if (grid) R.string.show_as_row else R.string.show_as_grid) to {
+                update(category.copy(layoutMode = if (grid) LayoutMode.ROW else LayoutMode.GRID))
+            },
+            label(R.string.size) to {
+                val sizes = if (grid) (4..8).toList() else listOf(80, 100, 110, 130, 150)
+                menu(activity, label(R.string.size), sizes.map { size ->
+                    size.toString() to {
+                        update(if (grid) category.copy(columnsCount = size) else category.copy(rowHeightDp = size))
+                    }
+                })
+            },
+        )
+        if (category.kind != CategoryKind.LAST_USED) {
+            val sorts = listOf(R.string.sort_manual, R.string.sort_name, R.string.sort_recent)
+            entries.add(label(R.string.sort) to {
+                menu(activity, label(R.string.sort), SortMode.entries.mapIndexed { i, mode ->
+                    label(sorts[i]) to { update(category.copy(sortMode = mode)) }
+                })
+            })
+        }
+        entries.add(label(R.string.delete) to {
+            AlertDialog.Builder(activity)
+                .setMessage(activity.getString(R.string.delete_confirm, category.name))
+                .setPositiveButton(R.string.delete) { _, _ -> activity.edit { it.removeCategory(category.id) } }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        })
+        menu(activity, category.name, entries)
+    }
+
+    private fun askName(title: String, current: String, save: (String) -> Unit) {
+        val input = EditText(activity).apply { setText(current); isSingleLine = true }
+        AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(save)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun hiddenApps() {
+        val hidden = activity.layout.apps.filter { it.isHidden }
+        if (hidden.isEmpty()) return toast(activity.getString(R.string.no_hidden_apps))
+        menu(activity, activity.getString(R.string.unhide), hidden.map { app ->
+            app.displayName to {
+                activity.edit { data -> data.updateApp(app.packageName) { it.copy(isHidden = false) } }
+            }
+        })
+    }
+
+    private fun backupDir() = activity.backupDir()
+
+    private fun export() {
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val name = "ltv_backup_$stamp.json"
+        val create = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json").putExtra(Intent.EXTRA_TITLE, name)
+        try {
+            @Suppress("DEPRECATION")
+            return activity.startActivityForResult(create, REQUEST_EXPORT)
+        } catch (_: ActivityNotFoundException) {
+            // Many TVs have no file picker: save into the app's own folder.
+        }
+        val file = File(backupDir(), name)
+        val result = runCatching { file.outputStream().use { activity.backup().export(it) } }
+        toast(if (result.isSuccess) file.path else activity.getString(R.string.export_failed))
+    }
+
+    private fun toast(message: String) = Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+}
