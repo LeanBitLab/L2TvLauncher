@@ -40,7 +40,12 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         val b = holder.binding
         b.frame.layoutParams = b.frame.layoutParams.also { it.width = width; it.height = height }
         b.name.layoutParams = b.name.layoutParams.also { it.width = width }
-        b.name.text = program.title
+        val details = listOfNotNull(
+            "${(program.progress * 100).toInt()}%".takeIf { host.showPercentage && program.progress > 0 },
+            program.description.takeIf { host.showDescription && it.isNotBlank() },
+        ).joinToString(" • ")
+        b.name.maxLines = if (details.isEmpty()) 1 else 2
+        b.name.text = if (details.isEmpty()) program.title else program.title + "\n" + details
         b.root.contentDescription = program.title
         decorate(b.frame, b.ring, host.style)
         val track = width - (16 * b.root.resources.displayMetrics.density).toInt() // inside the focus ring
@@ -48,7 +53,8 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         b.progress.visibility = if (watched > 0) View.VISIBLE else View.GONE
         b.progress.layoutParams = b.progress.layoutParams.also { it.width = watched }
         b.progress.setBackgroundColor(host.style.accent)
-        b.root.setOnFocusChangeListener(::lift)
+        val style = host.style
+        b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
         b.root.setOnClickListener { host.open(program) }
         b.root.setOnLongClickListener { host.showActions(program); true }
 
@@ -59,6 +65,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
 
     override fun onViewRecycled(holder: CardViewHolder) {
         holder.job?.cancel()
+        reset(holder.binding.root)
     }
 
     private fun show(view: ImageView, poster: Bitmap?) {

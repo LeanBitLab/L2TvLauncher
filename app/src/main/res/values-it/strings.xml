@@ -17,6 +17,16 @@
     <string name="sort_manual">Manuale</string>
     <string name="sort_name">Nome</string>
     <string name="delete">Elimina</string>
+    <string name="spacer">Spaziatore</string>
+    <string name="height">Altezza</string>
+    <string name="about">Informazioni su LTvLauncher</string>
+    <string name="whats_new">Novità</string>
+    <string name="support_us">Sostienici</string>
+    <string name="got_it">Ho capito</string>
+    <string name="highlight_animation">Animazione evidenziazione scheda app</string>
+    <string name="selector_animation">Animazione transizione selettore app</string>
+    <string name="hide_highlight_outline">Nascondi contorno evidenziazione nella schermata Home</string>
+    <string name="key_click">Suono clic alla pressione del tasto</string>
     <string name="status_bar">Barra di stato</string>
     <string name="inputs">Ingressi</string>
     <string name="weather">Meteo</string>

@@ -17,6 +17,16 @@
     <string name="sort_manual">Manuell</string>
     <string name="sort_name">Name</string>
     <string name="delete">Löschen</string>
+    <string name="spacer">Abstandshalter</string>
+    <string name="height">Höhe</string>
+    <string name="about">Über LTvLauncher</string>
+    <string name="whats_new">Neuigkeiten</string>
+    <string name="support_us">Uns unterstützen</string>
+    <string name="got_it">Verstanden</string>
+    <string name="highlight_animation">App-Karten-Hervorhebungsanimation</string>
+    <string name="selector_animation">App-Auswahl-Übergangsanimation</string>
+    <string name="hide_highlight_outline">Hervorhebungskontur auf dem Startbildschirm ausblenden</string>
+    <string name="key_click">Klickgeräusch bei Tastendruck</string>
     <string name="status_bar">Statusleiste</string>
     <string name="inputs">Eingänge</string>
     <string name="weather">Wetter</string>

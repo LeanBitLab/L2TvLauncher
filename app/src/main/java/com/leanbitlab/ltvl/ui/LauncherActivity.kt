@@ -11,6 +11,7 @@ import android.database.ContentObserver
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import androidx.core.content.pm.PackageInfoCompat
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import android.view.ViewGroup
 import android.window.OnBackInvokedDispatcher
@@ -34,6 +36,7 @@ import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.BackupManager
 import com.leanbitlab.ltvl.data.Category
+import com.leanbitlab.ltvl.media.IconLoader
 import com.leanbitlab.ltvl.data.CategoryKind
 import com.leanbitlab.ltvl.data.FlutterMigrator
 import com.leanbitlab.ltvl.data.HomeRow
@@ -101,6 +104,7 @@ class LauncherActivity : Activity(), HomeHost {
             reload() // first frame from the database
             sync()
             offerImport()
+            showWhatsNewIfDue()
         }
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
@@ -292,6 +296,9 @@ class LauncherActivity : Activity(), HomeHost {
     override fun showActions(app: AppEntry, category: Category) = showAppActions(this, app, category)
 
     override val showProgress get() = app.prefs.watchProgress
+    override val watchCardHeight get() = app.prefs.watchCardHeight
+    override val showPercentage get() = app.prefs.watchPercentage
+    override val showDescription get() = app.prefs.watchDescription
 
     override suspend fun loadPoster(program: WatchProgram, width: Int, height: Int): Bitmap? =
         withContext(app.iconDispatcher) { app.posters.load(program, width, height) }
@@ -384,6 +391,8 @@ class LauncherActivity : Activity(), HomeHost {
             }
         }
         val open = drawer?.isOpen == true
+        val arrow = code in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT
+        if (down && arrow && app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
         if (down && event.repeatCount == 0) {
             when {
                 code == KeyEvent.KEYCODE_MENU -> {
@@ -468,6 +477,7 @@ class LauncherActivity : Activity(), HomeHost {
         if (resultCode != RESULT_OK) return
         if (requestCode == REQUEST_EXPORT) export(uri)
         if (requestCode == REQUEST_PICTURE) setPicture(uri)
+        if (requestCode == REQUEST_BANNER) bannerFor?.let { setBanner(it, uri) }
         if (requestCode == REQUEST_RESTORE) {
             restore { contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open") }
         }
@@ -480,6 +490,52 @@ class LauncherActivity : Activity(), HomeHost {
         app.prefs.timeBasedWallpaper = false
         app.wallpaper.release()
         loadWallpaper()
+    }
+
+    private var bannerFor: String? = null
+
+    fun pickBanner(packageName: String) {
+        bannerFor = packageName
+        val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        @Suppress("DEPRECATION")
+        try {
+            startActivityForResult(pick, REQUEST_BANNER)
+        } catch (_: ActivityNotFoundException) {
+            failed()
+        }
+    }
+
+    private fun setBanner(packageName: String, uri: Uri) {
+        scope.launch {
+            val saved = withContext(app.iconDispatcher) {
+                runCatching {
+                    // Copy to a temporary file, shrink it, then replace: a failed read keeps the old banner.
+                    val temp = File(cacheDir, "banner.part")
+                    (contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open"))
+                        .use { input -> temp.outputStream().use { input.copyTo(it) } }
+                    val bitmap = IconLoader.decode(temp) ?: throw java.io.IOException("Not an image")
+                    temp.delete()
+                    val target = File(filesDir, "custom_banner_${packageName.replace(Regex("[^a-zA-Z0-9._-]"), "_")}.png")
+                    target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    app.prefs.setCustomBanner(packageName, target.path)
+                }
+            }
+            if (saved.isFailure) failed()
+            bannersChanged(packageName)
+        }
+    }
+
+    fun hasCustomBanner(packageName: String) = app.prefs.customBanner(packageName) != null
+
+    fun clearBanner(packageName: String) {
+        app.prefs.customBanner(packageName)?.let { File(it).delete() }
+        app.prefs.setCustomBanner(packageName, null)
+        bannersChanged(packageName)
+    }
+
+    private fun bannersChanged(packageName: String) {
+        app.iconLoader.forget(packageName)
+        restyle() // rebinds every card
     }
 
     private fun setPicture(uri: Uri) {
@@ -534,6 +590,29 @@ class LauncherActivity : Activity(), HomeHost {
     }
 
     /** A separately installed Flutter app cannot be read, so offer its backup once. */
+    /** Once per update, and never on a fresh install. The build is recorded at once, so it shows only once. */
+    private fun showWhatsNewIfDue() {
+        val build = currentBuild()
+        val last = app.prefs.lastSeenBuild
+        val fresh = app.prefs.isEmpty
+        app.prefs.lastSeenBuild = build
+        if (fresh || last == null || last >= build) return
+        showWhatsNew()
+    }
+
+    fun showWhatsNew() {
+        val notes = runCatching { assets.open("whats_new.txt").bufferedReader().use { it.readText() } }.getOrNull()
+            ?.lines()?.map { it.trim().trimStart('-', '*', '•').trim() }?.filter { it.isNotEmpty() }
+        if (notes.isNullOrEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle("${getString(R.string.whats_new)} (${packageManager.getPackageInfo(packageName, 0).versionName})")
+            .setMessage(notes.joinToString("\n") { "•  $it" })
+            .setPositiveButton(R.string.got_it, null)
+            .show()
+    }
+
+    fun currentBuild() = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
+
     private fun offerImport() {
         if (app.prefs.importOffered || layout.apps.none { it.packageName.startsWith(FLUTTER_ID) }) return
         app.prefs.importOffered = true
@@ -565,3 +644,4 @@ const val REQUEST_WATCH = 2
 private const val FLUTTER_ID = "com.leanbitlab.ltvL"
 const val REQUEST_EXPORT = 2
 const val REQUEST_PICTURE = 3
+const val REQUEST_BANNER = 4

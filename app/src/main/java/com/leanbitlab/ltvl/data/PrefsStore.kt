@@ -66,9 +66,37 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("show_continue_watching", value).apply()
 
     val watchOrder: Int get() = prefs.getLong("continue_watching_order", 0).toInt()
-    val watchMax: Int get() = prefs.getLong("continue_watching_max_items", 15).toInt()
-    val watchHideAt: Int get() = prefs.getLong("continue_watching_hide_threshold", 0).toInt()
-    val watchProgress: Boolean get() = prefs.getBoolean("continue_watching_show_progress", true)
+
+    var watchMax: Int
+        get() = prefs.getLong("continue_watching_max_items", 15).toInt()
+        set(value) = prefs.edit().putLong("continue_watching_max_items", value.toLong()).apply()
+
+    var watchHideAt: Int
+        get() = prefs.getLong("continue_watching_hide_threshold", 0).toInt()
+        set(value) = prefs.edit().putLong("continue_watching_hide_threshold", value.toLong()).apply()
+
+    var watchProgress: Boolean
+        get() = prefs.getBoolean("continue_watching_show_progress", true)
+        set(value) = prefs.edit().putBoolean("continue_watching_show_progress", value).apply()
+
+    var watchPercentage: Boolean
+        get() = prefs.getBoolean("continue_watching_show_percentage", true)
+        set(value) = prefs.edit().putBoolean("continue_watching_show_percentage", value).apply()
+
+    var watchDescription: Boolean
+        get() = prefs.getBoolean("continue_watching_show_description", true)
+        set(value) = prefs.edit().putBoolean("continue_watching_show_description", value).apply()
+
+    /** Card height in dp. The Flutter app stored a number or one of compact, normal, large as text. */
+    var watchCardHeight: Int
+        get() {
+            val stored = prefs.getString("continue_watching_card_size", null)
+            return stored?.toIntOrNull() ?: when (stored) { "compact" -> 112; "large" -> 157; else -> 135 }
+        }
+        set(value) = prefs.edit().putString("continue_watching_card_size", value.toString()).apply()
+
+    fun unblockWatchPackage(packageName: String) =
+        prefs.edit().putStringSet("hidden_watch_next_packages", hiddenWatchPackages - packageName).apply()
     val hiddenWatchPackages: Set<String> get() = prefs.getStringSet("hidden_watch_next_packages", null).orEmpty()
 
     var hiddenWatchIds: Set<String>
@@ -118,4 +146,34 @@ class PrefsStore(context: Context) {
     var dataPeriod: String
         get() = prefs.getString("wifi_usage_period", null) ?: "daily"
         set(value) = prefs.edit().putString("wifi_usage_period", value).apply()
+
+    /** Path of the user's banner for an app (same key as the Flutter app), or null. */
+    fun customBanner(packageName: String): String? = prefs.getString("custom_banner_$packageName", null)
+
+    fun setCustomBanner(packageName: String, path: String?) =
+        prefs.edit().apply { if (path == null) remove("custom_banner_$packageName") else putString("custom_banner_$packageName", path) }.apply()
+
+    /** True before anything was ever saved, i.e. a fresh install. */
+    val isEmpty: Boolean get() = prefs.all.isEmpty()
+
+    /** The build whose notes were last shown (same key as the Flutter app, which stores it as an int or a long). */
+    var lastSeenBuild: Long?
+        get() = (prefs.all["last_seen_build"] as? Number)?.toLong()
+        set(value) = prefs.edit().putLong("last_seen_build", value ?: 0).apply()
+
+    var highlightAnimation: Boolean
+        get() = prefs.getBoolean("app_highlight_animation_enabled", true)
+        set(value) = prefs.edit().putBoolean("app_highlight_animation_enabled", value).apply()
+
+    var keyClick: Boolean
+        get() = prefs.getBoolean("app_key_click_enabled", true)
+        set(value) = prefs.edit().putBoolean("app_key_click_enabled", value).apply()
+
+    var selectorAnimation: Boolean
+        get() = prefs.getBoolean("app_selector_transition_animation_enabled", true)
+        set(value) = prefs.edit().putBoolean("app_selector_transition_animation_enabled", value).apply()
+
+    var hideHighlightOutline: Boolean
+        get() = prefs.getBoolean("hide_highlight_outline_on_homescreen", false)
+        set(value) = prefs.edit().putBoolean("hide_highlight_outline_on_homescreen", value).apply()
 }

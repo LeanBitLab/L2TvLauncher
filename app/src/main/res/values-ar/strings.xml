@@ -17,6 +17,16 @@
     <string name="sort_manual">يدوي</string>
     <string name="sort_name">الاسم</string>
     <string name="delete">حذف</string>
+    <string name="spacer">فاصل</string>
+    <string name="height">الارتفاع</string>
+    <string name="about">حول LTvLauncher</string>
+    <string name="whats_new">ما الجديد</string>
+    <string name="support_us">ادعمنا</string>
+    <string name="got_it">حسنًا</string>
+    <string name="highlight_animation">رسوم متحركة لإبراز بطاقة التطبيق</string>
+    <string name="selector_animation">رسوم متحركة لانتقال محدد التطبيقات</string>
+    <string name="hide_highlight_outline">إخفاء مخطط التمييز على الشاشة الرئيسية</string>
+    <string name="key_click">صوت نقر عند الضغط على المفتاح</string>
     <string name="status_bar">شريط الحالة</string>
     <string name="inputs">المدخلات</string>
     <string name="weather">الطقس</string>

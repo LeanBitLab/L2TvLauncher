@@ -80,7 +80,8 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
                 holder as WatchViewHolder
                 holder.binding.title.setText(R.string.continue_watching)
                 holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
-                holder.adapter.submit(row.programs, (200 * density).toInt(), (112 * density).toInt())
+                val height = (host.watchCardHeight * density).toInt()
+                holder.adapter.submit(row.programs, height * 16 / 9, height)
             }
         }
     }

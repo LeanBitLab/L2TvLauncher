@@ -43,4 +43,15 @@ class LayoutEditsTest {
         assertEquals(2, moved.spacers.single().position)
         assertEquals(3, moved.categories.first { it.id == favorites.id }.position)
     }
+
+    @Test
+    fun spacersShareTheOrderWithCategories() {
+        val added = fresh.addSpacer(30).addSpacer(50)
+        assertEquals(listOf(30, 50), added.spacers.map { it.heightDp })
+        val moved = added.moveSpacer(1, -1) // swaps with Favorites, the row above it
+        val kinds = moved.editorRows().map { if (it is HomeRow.Gap) "gap" else "apps" }
+        assertEquals(listOf("apps", "apps", "gap", "apps", "gap"), kinds)
+        assertEquals(40, moved.updateSpacer(2, 40).spacers.first { it.id == 2L }.heightDp)
+        assertEquals(listOf(2L), moved.removeSpacer(1).spacers.map { it.id })
+    }
 }

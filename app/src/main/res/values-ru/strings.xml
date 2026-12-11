@@ -17,6 +17,16 @@
     <string name="sort_manual">Вручную</string>
     <string name="sort_name">Имя</string>
     <string name="delete">Удалить</string>
+    <string name="spacer">Разделитель</string>
+    <string name="height">Высота</string>
+    <string name="about">О программе LTvLauncher</string>
+    <string name="whats_new">Что нового</string>
+    <string name="support_us">Поддержать нас</string>
+    <string name="got_it">Понятно</string>
+    <string name="highlight_animation">Анимация выделения карточки приложения</string>
+    <string name="selector_animation">Анимация перехода селектора приложений</string>
+    <string name="hide_highlight_outline">Скрыть контур выделения на главном экране</string>
+    <string name="key_click">Звук нажатия клавиши</string>
     <string name="status_bar">Строка состояния</string>
     <string name="inputs">Входы</string>
     <string name="weather">Погода</string>

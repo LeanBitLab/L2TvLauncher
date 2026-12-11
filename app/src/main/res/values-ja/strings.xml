@@ -17,6 +17,16 @@
     <string name="sort_manual">手動</string>
     <string name="sort_name">名前</string>
     <string name="delete">削除</string>
+    <string name="spacer">スペーサー</string>
+    <string name="height">高さ</string>
+    <string name="about">LTvLauncherについて</string>
+    <string name="whats_new">新機能</string>
+    <string name="support_us">サポートする</string>
+    <string name="got_it">OK</string>
+    <string name="highlight_animation">アプリカードのハイライトアニメーション</string>
+    <string name="selector_animation">アプリセレクターの遷移アニメーション</string>
+    <string name="hide_highlight_outline">ホーム画面でハイライトのアウトラインを非表示</string>
+    <string name="key_click">キー押下時のクリック音</string>
     <string name="status_bar">ステータスバー</string>
     <string name="inputs">入力</string>
     <string name="weather">天気</string>

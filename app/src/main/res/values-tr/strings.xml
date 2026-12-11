@@ -17,6 +17,16 @@
     <string name="sort_manual">Manuel</string>
     <string name="sort_name">Ad</string>
     <string name="delete">Sil</string>
+    <string name="spacer">Ayırıcı</string>
+    <string name="height">Yükseklik</string>
+    <string name="about">LTvLauncher Hakkında</string>
+    <string name="whats_new">Yenilikler</string>
+    <string name="support_us">Bizi destekleyin</string>
+    <string name="got_it">Anladım</string>
+    <string name="highlight_animation">Uygulama kartı vurgulama animasyonu</string>
+    <string name="selector_animation">Uygulama seçici geçiş animasyonu</string>
+    <string name="hide_highlight_outline">Ana ekranda vurgu anahattını gizle</string>
+    <string name="key_click">Tuşa basıldığında tıklama sesi</string>
     <string name="status_bar">Durum çubuğu</string>
     <string name="inputs">Girişler</string>
     <string name="weather">Hava Durumu</string>

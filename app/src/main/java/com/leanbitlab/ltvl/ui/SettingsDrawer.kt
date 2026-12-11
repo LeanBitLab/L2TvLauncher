@@ -31,7 +31,14 @@ import com.leanbitlab.ltvl.data.addCategory
 import com.leanbitlab.ltvl.data.moveCategory
 import com.leanbitlab.ltvl.data.removeCategory
 import com.leanbitlab.ltvl.data.updateApp
+import com.leanbitlab.ltvl.data.HomeRow
+import com.leanbitlab.ltvl.data.Spacer
+import com.leanbitlab.ltvl.data.addSpacer
+import com.leanbitlab.ltvl.data.editorRows
+import com.leanbitlab.ltvl.data.moveSpacer
+import com.leanbitlab.ltvl.data.removeSpacer
 import com.leanbitlab.ltvl.data.updateCategory
+import com.leanbitlab.ltvl.data.updateSpacer
 import com.leanbitlab.ltvl.system.WeatherReceiver
 import java.io.File
 import java.text.SimpleDateFormat
@@ -43,6 +50,8 @@ private val ACCENTS = linkedMapOf(
     "Green" to "00C853", "White" to "FFFFFF", "Yellow" to "FFD600", "Red" to "D50000", "Cyan" to "00E5FF",
     "Indigo" to "536DFE", "Lime" to "AEEA00", "Amber" to "FFAB00", "Rose" to "FF4081", "Ice blue" to "80D8FF",
 )
+
+private val SPACER_HEIGHTS = listOf(10, 20, 30, 40, 50, 75, 100, 150)
 
 private val GROUPS = listOf(R.string.all_apps, R.string.appearance, R.string.status_bar, R.string.system, R.string.backup_restore)
 
@@ -65,6 +74,12 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     /** Leaves a group for the top level. False if already there. */
     fun back(): Boolean {
         val from = page ?: return false
+        if (from == R.string.continue_watching_options) {
+            page = R.string.all_apps
+            build()
+            focus(1)
+            return true
+        }
         page = null
         build()
         focus(GROUPS.indexOf(from))
@@ -99,8 +114,12 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                             activity.loadWatching()
                         }
                     }
+                    if (prefs.showContinueWatching) item(R.string.continue_watching_options) {
+                        page = R.string.continue_watching_options; build(); focus(1)
+                    }
                 }
             }
+            R.string.continue_watching_options -> continueWatching()
             R.string.appearance -> {
                 item(R.string.theme) { choose(R.string.theme, THEMES.keys.toList()) { prefs.theme = it } }
                 item(R.string.accent) { choose(R.string.accent, ACCENTS.keys.toList()) { prefs.accentColor = ACCENTS.getValue(it) } }
@@ -108,6 +127,10 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 toggle(R.string.time_wallpaper, prefs.timeBasedWallpaper) { prefs.timeBasedWallpaper = it }
                 toggle(R.string.app_names, prefs.showAppNames) { prefs.showAppNames = it }
                 toggle(R.string.category_titles, prefs.showCategoryTitles) { prefs.showCategoryTitles = it }
+                toggle(R.string.highlight_animation, prefs.highlightAnimation) { prefs.highlightAnimation = it }
+                toggle(R.string.selector_animation, prefs.selectorAnimation) { prefs.selectorAnimation = it }
+                toggle(R.string.hide_highlight_outline, prefs.hideHighlightOutline) { prefs.hideHighlightOutline = it }
+                toggle(R.string.key_click, prefs.keyClick) { prefs.keyClick = it }
             }
             R.string.status_bar -> {
                 toggle(R.string.show_clock, prefs.showTime) { prefs.showTime = it }
@@ -135,6 +158,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 button("${activity.getString(R.string.home_fix)}: $state") { openHomeFix() }
                 toggle(R.string.start_on_boot, prefs.startOnBoot) { prefs.startOnBoot = it }
                 item(R.string.android_settings) { activity.tryStart(Intent(Settings.ACTION_SETTINGS)) }
+                item(R.string.about) { about() }
             }
             R.string.backup_restore -> {
                 item(R.string.export_backup) { export() }
@@ -251,11 +275,29 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val add = activity.getString(R.string.add_category)
         val addEntry: Pair<CharSequence, () -> Unit> =
             add to { askName(add, "") { name -> activity.edit { it.addCategory(name) } } }
-        menu(
-            activity, activity.getString(R.string.categories),
-            listOf(addEntry) + activity.layout.categories.sortedBy { it.position }.map { it.name to { editCategory(it) } },
-        )
+        val spacer = activity.getString(R.string.add_spacer)
+        val spacerEntry: Pair<CharSequence, () -> Unit> = spacer to { pickSpacerHeight(spacer) { h -> activity.edit { it.addSpacer(h) } } }
+        val rows = activity.layout.editorRows().mapNotNull { row ->
+            when (row) {
+                is HomeRow.Apps -> row.category.name to { editCategory(row.category) }
+                is HomeRow.Gap -> "${activity.getString(R.string.spacer)} (${row.spacer.heightDp})" to { editSpacer(row.spacer) }
+                is HomeRow.Watch -> null
+            }
+        }
+        menu(activity, activity.getString(R.string.categories), listOf(addEntry, spacerEntry) + rows)
     }
+
+    private fun pickSpacerHeight(title: String, set: (Int) -> Unit) =
+        menu(activity, title, SPACER_HEIGHTS.map { it.toString() to { set(it) } })
+
+    private fun editSpacer(spacer: Spacer) = menu(activity, activity.getString(R.string.spacer), listOf(
+        activity.getString(R.string.height) to {
+            pickSpacerHeight(activity.getString(R.string.height)) { h -> activity.edit { it.updateSpacer(spacer.id, h) } }
+        },
+        activity.getString(R.string.move_up) to { activity.edit { it.moveSpacer(spacer.id, -1) } },
+        activity.getString(R.string.move_down) to { activity.edit { it.moveSpacer(spacer.id, 1) } },
+        activity.getString(R.string.delete) to { activity.edit { it.removeSpacer(spacer.id) } },
+    ))
 
     private fun editCategory(category: Category) {
         fun label(id: Int) = activity.getString(id)
@@ -306,6 +348,62 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(save)
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun continueWatching() {
+        fun label(id: Int) = activity.getString(id)
+        fun pick(title: Int, options: List<Pair<String, Int>>, set: (Int) -> Unit) = menu(activity, label(title),
+            options.map { (name, value) -> name to { set(value); activity.restyle(); refresh() } })
+        item(R.string.card_size) {
+            pick(R.string.card_size, listOf(80, 90, 100, 110, 120, 130, 135, 140, 150, 160, 170).map { "$it dp" to it }) { prefs.watchCardHeight = it }
+        }
+        item(R.string.max_items) {
+            pick(R.string.max_items, listOf(5, 10, 15, 20).map { "$it" to it } + (label(R.string.unlimited) to 0)) { prefs.watchMax = it }
+        }
+        item(R.string.hide_nearly_finished) {
+            pick(R.string.hide_nearly_finished, listOf(label(R.string.off) to 0) + listOf(80, 90, 95).map { "$it%" to it }) { prefs.watchHideAt = it }
+        }
+        toggle(R.string.playback_progress, prefs.watchProgress) { prefs.watchProgress = it }
+        toggle(R.string.playback_percentage, prefs.watchPercentage) { prefs.watchPercentage = it }
+        toggle(R.string.video_details, prefs.watchDescription) { prefs.watchDescription = it }
+        val blocked = prefs.hiddenWatchPackages
+        if (blocked.isNotEmpty()) item(R.string.blocked_watch_apps) {
+            menu(activity, label(R.string.blocked_watch_apps), blocked.sorted().map { name ->
+                name to { prefs.unblockWatchPackage(name); activity.restyle(); refresh() }
+            })
+        }
+        if (prefs.hiddenWatchIds.isNotEmpty()) item(R.string.restore_hidden_programs) {
+            prefs.hiddenWatchIds = emptySet()
+            activity.restyle()
+            refresh()
+            toast(label(R.string.programs_restored))
+        }
+    }
+
+    private fun about() {
+        fun link(label: String, url: String): Pair<CharSequence, () -> Unit> =
+            label to { activity.tryStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+        val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
+        AlertDialog.Builder(activity)
+            .setTitle("LTvLauncher v${info.versionName} (${activity.currentBuild()})")
+            .setMessage(activity.getString(R.string.about_text))
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.whats_new) { _, _ -> activity.showWhatsNew() }
+            .setNegativeButton(R.string.links) { _, _ ->
+                val entries = listOf(
+                    link("GitHub Repository", "https://github.com/leanbitlab-org/LtvLauncher"),
+                    link("Website", "https://leanbitlab.github.io/LeanBitLab/"),
+                    link("Telegram (@LeanBitLab)", "https://t.me/LeanBitLab"),
+                    link("Reddit (r/LeanBitLab_)", "https://www.reddit.com/r/LeanBitLab_/"),
+                    link("Discord", "https://discord.gg/StrXS7PZqm"),
+                    link("X (@LeanBitLab)", "https://x.com/LeanBitLab"),
+                    link("YouTube (@LeanBitLab)", "https://www.youtube.com/@LeanBitLab"),
+                    link(activity.getString(R.string.support_us) + ": Open Collective", "https://opencollective.com/leanbitlab-org"),
+                    link(activity.getString(R.string.support_us) + ": GitHub Sponsors", "https://github.com/sponsors/LeanBitLab"),
+                )
+                menu(activity, activity.getString(R.string.links), entries)
+            }
             .show()
     }
 

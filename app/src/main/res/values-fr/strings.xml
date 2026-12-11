@@ -17,6 +17,16 @@
     <string name="sort_manual">Manuel</string>
     <string name="sort_name">Nom</string>
     <string name="delete">Supprimer</string>
+    <string name="spacer">Espace</string>
+    <string name="height">Hauteur</string>
+    <string name="about">À propos de LTvLauncher</string>
+    <string name="whats_new">Nouveautés</string>
+    <string name="support_us">Nous soutenir</string>
+    <string name="got_it">Compris</string>
+    <string name="highlight_animation">Animation de surbrillance de la carte d\'application</string>
+    <string name="selector_animation">Animation de transition du sélecteur d\'application</string>
+    <string name="hide_highlight_outline">Masquer le contour de surbrillance sur l\'écran d\'accueil</string>
+    <string name="key_click">Son de clic lors de l\'appui sur une touche</string>
     <string name="status_bar">Barre d\'état</string>
     <string name="inputs">Entrées</string>
     <string name="weather">Météo</string>

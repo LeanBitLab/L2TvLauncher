@@ -19,7 +19,7 @@ class LtvApp : Application() {
     val apps by lazy { AppRepository(this, db) }
     val icons by lazy { IconDiskCache(cacheDir) }
     val bitmaps by lazy { BitmapMemoryCache() }
-    val iconLoader by lazy { IconLoader(this, bitmaps, icons) }
+    val iconLoader by lazy { IconLoader(this, bitmaps, icons, prefs) }
     val posters by lazy { PosterLoader(this, bitmaps) }
     @OptIn(ExperimentalCoroutinesApi::class)
     val iconDispatcher = Dispatchers.IO.limitedParallelism(2)

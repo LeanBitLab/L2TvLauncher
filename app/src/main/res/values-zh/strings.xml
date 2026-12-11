@@ -17,6 +17,16 @@
     <string name="sort_manual">手动</string>
     <string name="sort_name">名称</string>
     <string name="delete">删除</string>
+    <string name="spacer">间隔</string>
+    <string name="height">高度</string>
+    <string name="about">关于 LTvLauncher</string>
+    <string name="whats_new">新功能</string>
+    <string name="support_us">支持我们</string>
+    <string name="got_it">知道了</string>
+    <string name="highlight_animation">应用卡片高亮动画</string>
+    <string name="selector_animation">应用选择器转场动画</string>
+    <string name="hide_highlight_outline">在主屏幕隐藏高亮边框</string>
+    <string name="key_click">按键提示音</string>
     <string name="status_bar">状态栏</string>
     <string name="inputs">输入源</string>
     <string name="weather">天气</string>

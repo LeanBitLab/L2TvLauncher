@@ -59,9 +59,13 @@ fun LayoutData.removeCategory(id: Long) = copy(
 )
 
 /** Swaps a category with its neighbour ([step] -1 up, +1 down). */
-fun LayoutData.moveCategory(id: Long, step: Int): LayoutData {
+fun LayoutData.moveCategory(id: Long, step: Int) = moveRow(step) { it is HomeRow.Apps && it.category.id == id }
+
+fun LayoutData.moveSpacer(id: Long, step: Int) = moveRow(step) { it is HomeRow.Gap && it.spacer.id == id }
+
+private fun LayoutData.moveRow(step: Int, match: (HomeRow) -> Boolean): LayoutData {
     val rows = ordered().toMutableList()
-    val from = rows.indexOfFirst { it is HomeRow.Apps && it.category.id == id }
+    val from = rows.indexOfFirst(match)
     val to = from + step
     if (from < 0 || to !in rows.indices) return this
     rows[from] = rows[to].also { rows[to] = rows[from] }
@@ -70,6 +74,17 @@ fun LayoutData.moveCategory(id: Long, step: Int): LayoutData {
         spacers = rows.mapIndexedNotNull { i, row -> (row as? HomeRow.Gap)?.spacer?.copy(position = i) },
     )
 }
+
+fun LayoutData.addSpacer(heightDp: Int) =
+    copy(spacers = spacers + Spacer((spacers.maxOfOrNull { it.id } ?: 0) + 1, heightDp, nextPosition()))
+
+fun LayoutData.updateSpacer(id: Long, heightDp: Int) =
+    copy(spacers = spacers.map { if (it.id == id) it.copy(heightDp = heightDp) else it })
+
+fun LayoutData.removeSpacer(id: Long) = copy(spacers = spacers.filter { it.id != id })
+
+/** Categories and spacers in display order, for the layout editor. */
+fun LayoutData.editorRows(): List<HomeRow> = ordered()
 
 fun LayoutData.contains(categoryId: Long, packageName: String) =
     categoryApps.any { it.categoryId == categoryId && it.packageName == packageName }

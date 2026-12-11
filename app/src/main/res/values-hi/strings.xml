@@ -17,6 +17,16 @@
     <string name="sort_manual">मैनुअल</string>
     <string name="sort_name">नाम</string>
     <string name="delete">हटाएं</string>
+    <string name="spacer">स्पेसर</string>
+    <string name="height">ऊंचाई</string>
+    <string name="about">LTvLauncher के बारे में</string>
+    <string name="whats_new">नया क्या है</string>
+    <string name="support_us">हमें सपोर्ट करें</string>
+    <string name="got_it">समझ गया</string>
+    <string name="highlight_animation">ऐप कार्ड हाइलाइट एनिमेशन</string>
+    <string name="selector_animation">ऐप सेलेक्टर ट्रांज़िशन एनिमेशन</string>
+    <string name="hide_highlight_outline">होम स्क्रीन पर हाइलाइट आउटलाइन छिपाएं</string>
+    <string name="key_click">कुंजी दबाने पर क्लिक ध्वनि</string>
     <string name="status_bar">स्टेटस बार</string>
     <string name="inputs">इनपुट</string>
     <string name="weather">मौसम</string>

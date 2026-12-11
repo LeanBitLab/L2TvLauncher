@@ -1,5 +1,6 @@
 package com.leanbitlab.ltvl.ui
 
+import android.animation.ValueAnimator
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.Category
 import com.leanbitlab.ltvl.databinding.ItemCardBinding
@@ -58,7 +60,8 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         b.name.visibility = if (host.style.showNames) View.VISIBLE else View.GONE
         b.root.contentDescription = app.displayName
         decorate(b.frame, b.ring, host.style)
-        b.root.setOnFocusChangeListener(::lift)
+        val style = host.style
+        b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
         b.root.setOnClickListener { host.open(app) }
         b.root.setOnLongClickListener { host.showActions(app, category); true }
 
@@ -72,9 +75,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
 
     override fun onViewRecycled(holder: CardViewHolder) {
         holder.job?.cancel()
-        holder.binding.root.animate().cancel()
-        holder.binding.root.scaleX = 1f
-        holder.binding.root.scaleY = 1f
+        reset(holder.binding.root)
     }
 
     private fun show(view: ImageView, image: CardImage?) {
@@ -101,10 +102,34 @@ internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val inset = (3 * density).toInt()
     ring.setLayerInset(1, inset, inset, inset, inset)
     overlay.background =
-        StateListDrawable().apply { addState(intArrayOf(android.R.attr.state_focused), ring) }
+        StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }
 }
 
-internal fun lift(view: View, focused: Boolean) {
+internal fun lift(view: View, focused: Boolean, style: CardStyle) {
     val scale = if (focused) 1.08f else 1f
-    view.animate().scaleX(scale).scaleY(scale).setDuration(120).start()
+    view.animate().scaleX(scale).scaleY(scale).setDuration(if (style.animateFocus) 120 else 0).start()
+    val ring = view.findViewById<View>(R.id.ring) ?: return
+    (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
+    ring.alpha = 1f
+    if (focused && style.pulse && !style.hideRing) {
+        // The ring breathes between 40% and full opacity while the card has focus.
+        ring.setTag(R.id.ring, ValueAnimator.ofFloat(1f, 0.4f).apply {
+            duration = 700
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { ring.alpha = it.animatedValue as Float }
+            start()
+        })
+    }
+}
+
+/** For a recycled card: stop its animations and restore its size. */
+internal fun reset(view: View) {
+    view.animate().cancel()
+    view.scaleX = 1f
+    view.scaleY = 1f
+    view.findViewById<View>(R.id.ring)?.let { ring ->
+        (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
+        ring.alpha = 1f
+    }
 }

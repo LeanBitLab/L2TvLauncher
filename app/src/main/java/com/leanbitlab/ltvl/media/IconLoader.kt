@@ -3,14 +3,22 @@ package com.leanbitlab.ltvl.media
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import com.leanbitlab.ltvl.data.AppEntry
+import com.leanbitlab.ltvl.data.PrefsStore
+import java.io.File
 
 data class CardImage(val bitmap: Bitmap, val isBanner: Boolean)
 
 /** Memory cache, then disk cache, then PackageManager. [load] blocks. */
-class IconLoader(private val context: Context, private val memory: BitmapMemoryCache, private val disk: IconDiskCache) {
+class IconLoader(
+    private val context: Context,
+    private val memory: BitmapMemoryCache,
+    private val disk: IconDiskCache,
+    private val prefs: PrefsStore,
+) {
 
     fun cached(app: AppEntry): CardImage? =
         memory.get(key(app, true))?.let { CardImage(it, true) }
@@ -18,11 +26,26 @@ class IconLoader(private val context: Context, private val memory: BitmapMemoryC
 
     fun load(app: AppEntry): CardImage? {
         cached(app)?.let { return it }
+        custom(app)?.let { bitmap ->
+            memory.put(key(app, true), bitmap)
+            return CardImage(bitmap, true)
+        }
         val image = listOf(true, false).firstNotNullOfOrNull { banner ->
             disk.get(app.packageName, app.versionCode, banner)?.let { CardImage(it, banner) }
         } ?: render(app)?.also { disk.put(app.packageName, app.versionCode, it.bitmap, it.isBanner) }
         image?.let { memory.put(key(app, it.isBanner), it.bitmap) }
         return image
+    }
+
+    /** The user's own banner, if one is set and its file still opens. */
+    private fun custom(app: AppEntry): Bitmap? {
+        val file = prefs.customBanner(app.packageName)?.let(::File)?.takeIf { it.isFile } ?: return null
+        return decode(file)
+    }
+
+    /** After a custom banner was set or cleared. */
+    fun forget(packageName: String) {
+        memory.snapshot().keys.filter { it.startsWith("${packageName}_") }.forEach { memory.remove(it) }
     }
 
     private fun key(app: AppEntry, banner: Boolean) = "${app.packageName}_${app.versionCode}_$banner"
@@ -52,6 +75,17 @@ class IconLoader(private val context: Context, private val memory: BitmapMemoryC
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
             drawable.setBounds(0, 0, width, height)
             drawable.draw(Canvas(it))
+        }
+    }
+
+    companion object {
+        /** Reads an image no wider than a card needs: a photo straight from a camera would not fit in memory. */
+        fun decode(file: File, maxWidth: Int = 640): Bitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
+            return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
         }
     }
 }

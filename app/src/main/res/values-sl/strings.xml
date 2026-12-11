@@ -17,6 +17,16 @@
     <string name="sort_manual">Ročno</string>
     <string name="sort_name">Ime</string>
     <string name="delete">Izbriši</string>
+    <string name="spacer">Presledek</string>
+    <string name="height">Višina</string>
+    <string name="about">O programu LTvLauncher</string>
+    <string name="whats_new">Novosti</string>
+    <string name="support_us">Podprite nas</string>
+    <string name="got_it">Razumem</string>
+    <string name="highlight_animation">Animacija označevanja kartice aplikacije</string>
+    <string name="selector_animation">Prehodna animacija izbirnika aplikacij</string>
+    <string name="hide_highlight_outline">Skrij obrobo poudarka na domačem zaslonu</string>
+    <string name="key_click">Zvok klika ob pritisku tipke</string>
     <string name="status_bar">Vrstica stanja</string>
     <string name="inputs">Vhodi</string>
     <string name="weather">Vreme</string>

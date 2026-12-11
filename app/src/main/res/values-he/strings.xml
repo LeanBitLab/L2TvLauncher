@@ -17,6 +17,16 @@
     <string name="sort_manual">ידני</string>
     <string name="sort_name">שם</string>
     <string name="delete">מחיקה</string>
+    <string name="spacer">מרווח</string>
+    <string name="height">גובה</string>
+    <string name="about">אודות LTvLauncher</string>
+    <string name="whats_new">מה חדש</string>
+    <string name="support_us">תמכו בנו</string>
+    <string name="got_it">הבנתי</string>
+    <string name="highlight_animation">אנימציית הדגשת כרטיס אפליקציה</string>
+    <string name="selector_animation">אנימציית מעבר בבחירת אפליקציות</string>
+    <string name="hide_highlight_outline">הסתרת מסגרת הדגשה במסך הבית</string>
+    <string name="key_click">צליל לחיצה בהקשת מקש</string>
     <string name="status_bar">שורת מצב</string>
     <string name="inputs">כניסות</string>
     <string name="weather">מזג אוויר</string>

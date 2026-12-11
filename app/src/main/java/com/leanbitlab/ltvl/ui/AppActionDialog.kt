@@ -44,6 +44,8 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
             add(R.string.move) { activity.startMoving(category.id, name) }
         }
     }
+    add(R.string.set_banner) { activity.pickBanner(name) }
+    if (activity.hasCustomBanner(name)) add(R.string.clear_banner) { activity.clearBanner(name) }
     add(R.string.hide) { activity.edit { data -> data.updateApp(name) { it.copy(isHidden = true) } } }
     add(R.string.app_info) {
         activity.tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", name, null)))

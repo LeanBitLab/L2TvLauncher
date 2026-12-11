@@ -1,0 +1,4 @@
+- LTvLauncher is now a native Android app: it starts faster and uses less memory.
+- The status bar can show weather, TV inputs, a notification bell, the network and data usage.
+- You can set a custom banner for any app and add spacers between rows.
+- The launcher is translated into 15 languages and supports right-to-left layouts.
