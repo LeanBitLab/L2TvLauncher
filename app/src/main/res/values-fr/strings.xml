@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">Ouvrir</string>
+    <string name="hide">Masquer</string>
+    <string name="uninstall">Désinstaller</string>
+    <string name="theme">Thèmes</string>
+    <string name="accent">Couleur d\'accentuation</string>
+    <string name="app_names">Afficher les noms des applications sous les icônes</string>
+    <string name="category_titles">Afficher les titres des catégories</string>
+    <string name="show_date">Date</string>
+    <string name="auto_add">Ajouter les nouvelles applications au lanceur</string>
+    <string name="categories">Catégories</string>
+    <string name="add_category">Ajouter une catégorie</string>
+    <string name="hidden_apps">Applications masquées</string>
+    <string name="export_backup">Exporter la sauvegarde</string>
+    <string name="sort">Trier</string>
+    <string name="sort_manual">Manuel</string>
+    <string name="sort_name">Nom</string>
+    <string name="delete">Supprimer</string>
+    <string name="status_bar">Barre d\'état</string>
+    <string name="inputs">Entrées</string>
+    <string name="weather">Météo</string>
+    <string name="backup_restore">Sauvegarde et restauration</string>
+    <string name="system">Système</string>
+    <string name="home_fix">Correction du bouton Accueil (Google TV)</string>
+    <string name="start_on_boot">Lancer au démarrage (Google TV / Fire TV)</string>
+    <string name="continue_watching">Continuer à regarder</string>
+    <string name="app_info">Infos sur l\'application</string>
+    <string name="all_apps">Applications</string>
+    <string name="show_clock">Heure</string>
+    <string name="time_wallpaper">Fond d\'écran basé sur l\'heure</string>
+    <string name="restore_backup">Importer la sauvegarde</string>
+    <string name="android_settings">Paramètres système</string>
+    <string name="unhide">Afficher</string>
+    <string name="add_to_category">Catégories</string>
+    <string name="data_usage">Utilisation des données</string>
+    <string name="network_indicator">Indicateur réseau</string>
+    <string name="notification_bell">Cloche de notification</string>
+    <string name="auto_hide_notification_bell">Masquer automatiquement la cloche de notification</string>
+    <string name="show_weather_warnings">Afficher les alertes météo et pluie</string>
+    <string name="temperature_unit">Unité de température</string>
+    <string name="celsius">Celsius (°C)</string>
+    <string name="fahrenheit">Fahrenheit (°F)</string>
+    <string name="breezy_weather_setup_hint">Installez Breezy Weather et activez le \'Partage local des données\' / \'Gadgetbridge\' dans ses paramètres pour afficher la météo et les alertes de pluie.</string>
+</resources>

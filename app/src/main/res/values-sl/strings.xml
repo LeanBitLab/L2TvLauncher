@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">Odpri</string>
+    <string name="hide">Skrij</string>
+    <string name="uninstall">Odmesti</string>
+    <string name="theme">Teme</string>
+    <string name="accent">Poudarjena barva</string>
+    <string name="app_names">Prikaži imena aplikacij pod ikonami</string>
+    <string name="category_titles">Prikaži naslove kategorij</string>
+    <string name="show_date">Datum</string>
+    <string name="auto_add">Dodaj na novo nameščene aplikacije v zaganjalnik</string>
+    <string name="categories">Kategorije</string>
+    <string name="add_category">Dodaj kategorijo</string>
+    <string name="hidden_apps">Skrite aplikacije</string>
+    <string name="export_backup">Izvozi varnostno kopijo</string>
+    <string name="sort">Razvrsti</string>
+    <string name="sort_manual">Ročno</string>
+    <string name="sort_name">Ime</string>
+    <string name="delete">Izbriši</string>
+    <string name="status_bar">Vrstica stanja</string>
+    <string name="inputs">Vhodi</string>
+    <string name="weather">Vreme</string>
+    <string name="backup_restore">Varnostno kopiranje in obnovitev</string>
+    <string name="system">Sistem</string>
+    <string name="home_fix">Popravek gumba Domov (Google TV)</string>
+    <string name="start_on_boot">Zaženi ob zagonu (Google TV / Fire TV)</string>
+    <string name="continue_watching">Nadaljuj z ogledom</string>
+    <string name="app_info">Podatki o aplikaciji</string>
+    <string name="all_apps">Aplikacije</string>
+    <string name="show_clock">Čas</string>
+    <string name="time_wallpaper">Časovno odvisno ozadje</string>
+    <string name="restore_backup">Uvozi varnostno kopijo</string>
+    <string name="android_settings">Sistemske nastavitve</string>
+    <string name="unhide">Prikaži</string>
+    <string name="add_to_category">Kategorije</string>
+    <string name="data_usage">Poraba podatkov</string>
+    <string name="network_indicator">Indikator omrežja</string>
+    <string name="notification_bell">Zvonček za obvestila</string>
+    <string name="auto_hide_notification_bell">Samodejno skrij zvonček za obvestila</string>
+    <string name="show_weather_warnings">Prikaži vremenska in dežna opozorila</string>
+    <string name="temperature_unit">Enota za temperaturo</string>
+    <string name="celsius">Celzij (°C)</string>
+    <string name="fahrenheit">Fahrenheit (°F)</string>
+    <string name="breezy_weather_setup_hint">Namestite Breezy Weather in v njegovih nastavitvah omogočite »Lokalna skupna raba podatkov« / »Gadgetbridge«, da boste videli opozorila za vreme in dež.</string>
+</resources>

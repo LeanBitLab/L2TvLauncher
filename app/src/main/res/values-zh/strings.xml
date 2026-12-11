@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">打开</string>
+    <string name="hide">隐藏</string>
+    <string name="uninstall">卸载</string>
+    <string name="theme">主题</string>
+    <string name="accent">强调色</string>
+    <string name="app_names">在图标下方显示应用名称</string>
+    <string name="category_titles">显示类别标题</string>
+    <string name="show_date">日期</string>
+    <string name="auto_add">将新安装的应用添加到启动器</string>
+    <string name="categories">类别</string>
+    <string name="add_category">添加类别</string>
+    <string name="hidden_apps">已隐藏应用</string>
+    <string name="export_backup">导出备份</string>
+    <string name="sort">排序</string>
+    <string name="sort_manual">手动</string>
+    <string name="sort_name">名称</string>
+    <string name="delete">删除</string>
+    <string name="status_bar">状态栏</string>
+    <string name="inputs">输入源</string>
+    <string name="weather">天气</string>
+    <string name="backup_restore">备份与恢复</string>
+    <string name="system">系统</string>
+    <string name="home_fix">Home 键修复（Google TV）</string>
+    <string name="start_on_boot">开机时启动 (Google TV / Fire TV)</string>
+    <string name="continue_watching">继续观看</string>
+    <string name="app_info">应用信息</string>
+    <string name="all_apps">应用</string>
+    <string name="show_clock">时间</string>
+    <string name="time_wallpaper">按时间切换壁纸</string>
+    <string name="restore_backup">导入备份</string>
+    <string name="android_settings">系统设置</string>
+    <string name="unhide">显示</string>
+    <string name="add_to_category">类别</string>
+    <string name="data_usage">数据使用</string>
+    <string name="network_indicator">网络指示器</string>
+    <string name="notification_bell">通知铃铛</string>
+    <string name="auto_hide_notification_bell">自动隐藏通知铃铛</string>
+    <string name="show_weather_warnings">显示降雨及天气预警</string>
+    <string name="temperature_unit">温度单位</string>
+    <string name="celsius">摄氏度 (°C)</string>
+    <string name="fahrenheit">华氏度 (°F)</string>
+    <string name="breezy_weather_setup_hint">安装 Breezy Weather 并在其设置中开启“本地数据共享”/“Gadgetbridge”以显示天气和降雨预警。</string>
+</resources>

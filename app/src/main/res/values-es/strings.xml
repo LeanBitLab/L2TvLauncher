@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">Abrir</string>
+    <string name="hide">Ocultar</string>
+    <string name="uninstall">Desinstalar</string>
+    <string name="theme">Temas</string>
+    <string name="accent">Color de acento</string>
+    <string name="app_names">Mostrar nombres debajo de los iconos</string>
+    <string name="category_titles">Mostrar títulos de categorías</string>
+    <string name="show_date">Fecha</string>
+    <string name="auto_add">Añadir aplicaciones recién instaladas al iniciador</string>
+    <string name="categories">Categorías</string>
+    <string name="add_category">Agregar categoría</string>
+    <string name="hidden_apps">Aplicaciones ocultas</string>
+    <string name="export_backup">Exportar copia de seguridad</string>
+    <string name="sort">Orden</string>
+    <string name="sort_manual">Manual</string>
+    <string name="sort_name">Nombre</string>
+    <string name="delete">Eliminar</string>
+    <string name="status_bar">Barra de estado</string>
+    <string name="inputs">Entradas</string>
+    <string name="weather">Clima</string>
+    <string name="backup_restore">Copia de seguridad y restauración</string>
+    <string name="system">Sistema</string>
+    <string name="home_fix">Corrección del botón Inicio (Google TV)</string>
+    <string name="start_on_boot">Iniciar al encender (Google TV / Fire TV)</string>
+    <string name="continue_watching">Continuar viendo</string>
+    <string name="app_info">Datos de la aplicación</string>
+    <string name="all_apps">Aplicaciones</string>
+    <string name="show_clock">Hora</string>
+    <string name="time_wallpaper">Fondo de pantalla según hora</string>
+    <string name="restore_backup">Importar copia de seguridad</string>
+    <string name="android_settings">Ajustes del sistema</string>
+    <string name="unhide">Mostrar</string>
+    <string name="add_to_category">Categorías</string>
+    <string name="data_usage">Uso de datos</string>
+    <string name="network_indicator">Indicador de red</string>
+    <string name="notification_bell">Campana de notificaciones</string>
+    <string name="auto_hide_notification_bell">Ocultar campana de notificaciones automáticamente</string>
+    <string name="show_weather_warnings">Mostrar alertas de lluvia y clima</string>
+    <string name="temperature_unit">Unidad de temperatura</string>
+    <string name="celsius">Celsius (°C)</string>
+    <string name="fahrenheit">Fahrenheit (°F)</string>
+    <string name="breezy_weather_setup_hint">Instala Breezy Weather y activa \'Compartir datos locales\' / \'Gadgetbridge\' en sus ajustes para ver el clima y avisos de lluvia.</string>
+</resources>

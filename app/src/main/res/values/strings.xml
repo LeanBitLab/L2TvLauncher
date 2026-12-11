@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">LTvLauncher</string>
     <color name="ic_launcher_background">#000000</color>
     <string name="open">Open</string>

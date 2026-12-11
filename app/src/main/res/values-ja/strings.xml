@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">開く</string>
+    <string name="hide">非表示</string>
+    <string name="uninstall">アンインストール</string>
+    <string name="theme">テーマ</string>
+    <string name="accent">アクセントカラー</string>
+    <string name="app_names">アイコンの下にアプリ名を表示</string>
+    <string name="category_titles">カテゴリタイトルを表示</string>
+    <string name="show_date">日付</string>
+    <string name="auto_add">新しくインストールしたアプリをランチャーに追加</string>
+    <string name="categories">カテゴリ</string>
+    <string name="add_category">カテゴリを追加</string>
+    <string name="hidden_apps">非表示のアプリ</string>
+    <string name="export_backup">バックアップをエクスポート</string>
+    <string name="sort">並べ替え</string>
+    <string name="sort_manual">手動</string>
+    <string name="sort_name">名前</string>
+    <string name="delete">削除</string>
+    <string name="status_bar">ステータスバー</string>
+    <string name="inputs">入力</string>
+    <string name="weather">天気</string>
+    <string name="backup_restore">バックアップと復元</string>
+    <string name="system">システム</string>
+    <string name="home_fix">ホームボタン修正 (Google TV)</string>
+    <string name="start_on_boot">起動時に開始 (Google TV / Fire TV)</string>
+    <string name="continue_watching">続きを見る</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="all_apps">アプリケーション</string>
+    <string name="show_clock">時刻</string>
+    <string name="time_wallpaper">時間ベースの壁紙</string>
+    <string name="restore_backup">バックアップをインポート</string>
+    <string name="android_settings">システム設定</string>
+    <string name="unhide">表示</string>
+    <string name="add_to_category">カテゴリ</string>
+    <string name="data_usage">データ使用量</string>
+    <string name="network_indicator">ネットワークインジケーター</string>
+    <string name="notification_bell">通知ベル</string>
+    <string name="auto_hide_notification_bell">通知ベルを自動非表示</string>
+    <string name="show_weather_warnings">天気と雨の警告を表示</string>
+    <string name="temperature_unit">温度単位</string>
+    <string name="celsius">摂氏 (°C)</string>
+    <string name="fahrenheit">華氏 (°F)</string>
+    <string name="breezy_weather_setup_hint">Breezy Weather をインストールし、設定で「ローカルデータ共有」/「Gadgetbridge」を有効にすると、天気と雨の警告が表示されます。</string>
+</resources>

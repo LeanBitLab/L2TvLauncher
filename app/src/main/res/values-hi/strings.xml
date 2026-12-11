@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">खोलें</string>
+    <string name="hide">छिपाएं</string>
+    <string name="uninstall">अनइंस्टॉल करें</string>
+    <string name="theme">थीम</string>
+    <string name="accent">एक्सेंट रंग</string>
+    <string name="app_names">आइकन के नीचे ऐप नाम दिखाएं</string>
+    <string name="category_titles">श्रेणी शीर्षक दिखाएं</string>
+    <string name="show_date">दिनांक</string>
+    <string name="auto_add">नए इंस्टॉल किए गए ऐप्स को लॉन्चर में जोड़ें</string>
+    <string name="categories">श्रेणियाँ</string>
+    <string name="add_category">श्रेणी जोड़ें</string>
+    <string name="hidden_apps">छिपे हुए ऐप्स</string>
+    <string name="export_backup">बैकअप निर्यात करें</string>
+    <string name="sort">क्रमबद्ध करें</string>
+    <string name="sort_manual">मैनुअल</string>
+    <string name="sort_name">नाम</string>
+    <string name="delete">हटाएं</string>
+    <string name="status_bar">स्टेटस बार</string>
+    <string name="inputs">इनपुट</string>
+    <string name="weather">मौसम</string>
+    <string name="backup_restore">बैकअप और पुनर्स्थापना</string>
+    <string name="system">सिस्टम</string>
+    <string name="home_fix">होम बटन फिक्स (Google TV)</string>
+    <string name="start_on_boot">बूट पर शुरू करें (Google TV / Fire TV)</string>
+    <string name="continue_watching">देखना जारी रखें</string>
+    <string name="app_info">ऐप जानकारी</string>
+    <string name="all_apps">एप्लिकेशन</string>
+    <string name="show_clock">समय</string>
+    <string name="time_wallpaper">समय आधारित वॉलपेपर</string>
+    <string name="restore_backup">बैकअप आयात करें</string>
+    <string name="android_settings">सिस्टम सेटिंग्स</string>
+    <string name="unhide">दिखाएं</string>
+    <string name="add_to_category">श्रेणियाँ</string>
+    <string name="data_usage">डेटा उपयोग</string>
+    <string name="network_indicator">नेटवर्क संकेतक</string>
+    <string name="notification_bell">सूचना घंटी</string>
+    <string name="auto_hide_notification_bell">सूचना घंटी को स्वचालित रूप से छिपाएं</string>
+    <string name="show_weather_warnings">मौसम और बारिश की चेतावनी दिखाएं</string>
+    <string name="temperature_unit">तापमान इकाई</string>
+    <string name="celsius">सेल्सियस (°C)</string>
+    <string name="fahrenheit">फ़ारेनहाइट (°F)</string>
+    <string name="breezy_weather_setup_hint">मौसम और बारिश की चेतावनी देखने के लिए Breezy Weather इंस्टॉल करें और उसकी सेटिंग्स में \'स्थानीय डेटा साझाकरण\' सक्षम करें।</string>
+</resources>

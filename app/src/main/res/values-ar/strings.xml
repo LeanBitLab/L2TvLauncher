@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">فتح</string>
+    <string name="hide">إخفاء</string>
+    <string name="uninstall">إلغاء التثبيت</string>
+    <string name="theme">السمات</string>
+    <string name="accent">لون التمييز</string>
+    <string name="app_names">إظهار أسماء التطبيقات أسفل الأيقونات</string>
+    <string name="category_titles">إظهار عناوين الفئات</string>
+    <string name="show_date">التاريخ</string>
+    <string name="auto_add">إضافة التطبيقات المثبتة حديثاً إلى المشغل</string>
+    <string name="categories">الفئات</string>
+    <string name="add_category">إضافة فئة</string>
+    <string name="hidden_apps">التطبيقات المخفية</string>
+    <string name="export_backup">تصدير النسخ الاحتياطي</string>
+    <string name="sort">فرز</string>
+    <string name="sort_manual">يدوي</string>
+    <string name="sort_name">الاسم</string>
+    <string name="delete">حذف</string>
+    <string name="status_bar">شريط الحالة</string>
+    <string name="inputs">المدخلات</string>
+    <string name="weather">الطقس</string>
+    <string name="backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="system">النظام</string>
+    <string name="home_fix">إصلاح زر الصفحة الرئيسية (Google TV)</string>
+    <string name="start_on_boot">التشغيل عند بدء الجهاز (Google TV / Fire TV)</string>
+    <string name="continue_watching">متابعة المشاهدة</string>
+    <string name="app_info">معلومات التطبيق</string>
+    <string name="all_apps">التطبيقات</string>
+    <string name="show_clock">الوقت</string>
+    <string name="time_wallpaper">خلفية تعتمد على الوقت</string>
+    <string name="restore_backup">استيراد النسخ الاحتياطي</string>
+    <string name="android_settings">إعدادات النظام</string>
+    <string name="unhide">إظهار</string>
+    <string name="add_to_category">الفئات</string>
+    <string name="data_usage">استخدام البيانات</string>
+    <string name="network_indicator">مؤشر الشبكة</string>
+    <string name="notification_bell">جرس الإشعارات</string>
+    <string name="auto_hide_notification_bell">إخفاء جرس الإشعارات تلقائياً</string>
+    <string name="show_weather_warnings">إظهار تحذيرات الطقس والأمطار</string>
+    <string name="temperature_unit">وحدة درجة الحرارة</string>
+    <string name="celsius">مئوية (°C)</string>
+    <string name="fahrenheit">فهرنهايت (°F)</string>
+    <string name="breezy_weather_setup_hint">قم بتثبيت تطبيق Breezy Weather وتفعيل \'مشاركة البيانات المحلية\' في إعداداته لعرض الطقس وتحذيرات الأمطار.</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open">פתיחה</string>
+    <string name="hide">הסתרה</string>
+    <string name="uninstall">הסרת התקנה</string>
+    <string name="theme">ערכות נושא</string>
+    <string name="accent">צבע הדגשה</string>
+    <string name="app_names">הצגת שמות אפליקציות מתחת לסמלים</string>
+    <string name="category_titles">הצגת שמות קטגוריות</string>
+    <string name="show_date">תאריך</string>
+    <string name="auto_add">הוספת אפליקציות חדשות שהותקנו למסך הבית</string>
+    <string name="categories">קטגוריות</string>
+    <string name="add_category">הוספת קטגוריה</string>
+    <string name="hidden_apps">אפליקציות מוסתרות</string>
+    <string name="export_backup">ייצוא גיבוי</string>
+    <string name="sort">מיון</string>
+    <string name="sort_manual">ידני</string>
+    <string name="sort_name">שם</string>
+    <string name="delete">מחיקה</string>
+    <string name="status_bar">שורת מצב</string>
+    <string name="inputs">כניסות</string>
+    <string name="weather">מזג אוויר</string>
+    <string name="backup_restore">גיבוי ושחזור</string>
+    <string name="system">מערכת</string>
+    <string name="home_fix">תיקון כפתור הבית (Google TV)</string>
+    <string name="start_on_boot">הפעלה בעת אתחול המכשיר (Google TV / Fire TV)</string>
+    <string name="continue_watching">המשך צפייה</string>
+    <string name="app_info">פרטי אפליקציה</string>
+    <string name="all_apps">אפליקציות</string>
+    <string name="show_clock">שעה</string>
+    <string name="time_wallpaper">טפט מבוסס זמן</string>
+    <string name="restore_backup">ייבוא גיבוי</string>
+    <string name="android_settings">הגדרות מערכת</string>
+    <string name="unhide">הצגה</string>
+    <string name="add_to_category">קטגוריות</string>
+    <string name="data_usage">שימוש בנתונים</string>
+    <string name="network_indicator">מחוון רשת</string>
+    <string name="notification_bell">פעמון התראות</string>
+    <string name="auto_hide_notification_bell">הסתרה אוטומטית של פעמון ההתראות</string>
+    <string name="show_weather_warnings">הצגת התראות מזג אוויר וגשם</string>
+    <string name="temperature_unit">יחידת טמפרטורה</string>
+    <string name="celsius">צלזיוס (°C)</string>
+    <string name="fahrenheit">פרנהייט (°F)</string>
+    <string name="breezy_weather_setup_hint">יש להתקין את Breezy Weather ולהפעיל את \'Local data sharing\' / \'Gadgetbridge\' בהגדרות שלו כדי לראות התראות מזג אוויר וגשם.</string>
+</resources>
