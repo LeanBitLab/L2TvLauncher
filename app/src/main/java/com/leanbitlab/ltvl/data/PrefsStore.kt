@@ -81,4 +81,41 @@ class PrefsStore(context: Context) {
     var dateFormat: String
         get() = prefs.getString("date_format", null) ?: "EEEE d"
         set(value) = prefs.edit().putString("date_format", value).apply()
+
+    var showData: Boolean
+        get() = prefs.getBoolean("show_wifi_widget_in_status_bar", false)
+        set(value) = prefs.edit().putBoolean("show_wifi_widget_in_status_bar", value).apply()
+
+    var showNetwork: Boolean
+        get() = prefs.getBoolean("show_network_indicator_in_status_bar", true)
+        set(value) = prefs.edit().putBoolean("show_network_indicator_in_status_bar", value).apply()
+
+    var showInputs: Boolean
+        get() = prefs.getBoolean("show_inputs_widget_in_status_bar", true)
+        set(value) = prefs.edit().putBoolean("show_inputs_widget_in_status_bar", value).apply()
+
+    var showNotifications: Boolean
+        get() = prefs.getBoolean("show_notifications_widget_in_status_bar", true)
+        set(value) = prefs.edit().putBoolean("show_notifications_widget_in_status_bar", value).apply()
+
+    var autoHideNotifications: Boolean
+        get() = prefs.getBoolean("auto_hide_notifications_widget", false)
+        set(value) = prefs.edit().putBoolean("auto_hide_notifications_widget", value).apply()
+
+    var showWeather: Boolean
+        get() = prefs.getBoolean("show_weather_in_status_bar", false)
+        set(value) = prefs.edit().putBoolean("show_weather_in_status_bar", value).apply()
+
+    var showWeatherWarnings: Boolean
+        get() = prefs.getBoolean("show_weather_warnings", true)
+        set(value) = prefs.edit().putBoolean("show_weather_warnings", value).apply()
+
+    var fahrenheit: Boolean
+        get() = prefs.getString("temperature_unit", null) == "fahrenheit"
+        set(value) = prefs.edit().putString("temperature_unit", if (value) "fahrenheit" else "celsius").apply()
+
+    /** "daily", "weekly" or "monthly". */
+    var dataPeriod: String
+        get() = prefs.getString("wifi_usage_period", null) ?: "daily"
+        set(value) = prefs.edit().putString("wifi_usage_period", value).apply()
 }

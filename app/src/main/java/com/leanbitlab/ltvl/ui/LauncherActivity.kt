@@ -78,8 +78,12 @@ class LauncherActivity : Activity(), HomeHost {
 
     private var packageReceiver: BroadcastReceiver? = null
     private val clockReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = updateClock()
+        override fun onReceive(context: Context, intent: Intent) {
+            updateClock()
+            statusBar.refresh() // data usage changes while we sit here
+        }
     }
+    private lateinit var statusBar: StatusBar
     private val handler = Handler(Looper.getMainLooper())
     private val idle = Runnable { startActivity(Intent(this, OledScreensaverActivity::class.java)) }
 
@@ -88,6 +92,7 @@ class LauncherActivity : Activity(), HomeHost {
         views = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(views.root)
         style = cardStyle(app.prefs)
+        statusBar = StatusBar(this, views.statusBar)
         views.categories.layoutManager = LinearLayoutManager(this)
         views.categories.itemAnimator = null
         views.categories.isFocusable = false // only cards take focus: a list is an invisible stop
@@ -118,6 +123,7 @@ class LauncherActivity : Activity(), HomeHost {
         }
         ContextCompat.registerReceiver(this, clockReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         updateClock()
+        statusBar.start()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canReadWatchNext(this)) {
             contentResolver.registerContentObserver(TvContract.WatchNextPrograms.CONTENT_URI, true, watchObserver)
         }
@@ -139,6 +145,7 @@ class LauncherActivity : Activity(), HomeHost {
 
     override fun onStop() {
         unregisterReceiver(clockReceiver)
+        statusBar.stop()
         contentResolver.unregisterContentObserver(watchObserver) // a no-op if never registered
         views.wallpaper.setImageDrawable(null)
         super.onStop()
@@ -208,6 +215,7 @@ class LauncherActivity : Activity(), HomeHost {
         views.categories.adapter = categories
         render()
         updateClock()
+        statusBar.refresh()
         loadWallpaper()
     }
 

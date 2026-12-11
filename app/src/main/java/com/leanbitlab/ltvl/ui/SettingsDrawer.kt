@@ -32,6 +32,7 @@ import com.leanbitlab.ltvl.data.moveCategory
 import com.leanbitlab.ltvl.data.removeCategory
 import com.leanbitlab.ltvl.data.updateApp
 import com.leanbitlab.ltvl.data.updateCategory
+import com.leanbitlab.ltvl.system.WeatherReceiver
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -112,6 +113,22 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 toggle(R.string.show_clock, prefs.showTime) { prefs.showTime = it }
                 toggle(R.string.show_date, prefs.showDate) { prefs.showDate = it }
                 toggle(R.string.clock_24h, 'H' in prefs.timeFormat) { prefs.timeFormat = if (it) "H:mm" else "h:mm a" }
+                toggle(R.string.data_usage, prefs.showData) { prefs.showData = it }
+                toggle(R.string.network_indicator, prefs.showNetwork) { prefs.showNetwork = it }
+                toggle(R.string.inputs, prefs.showInputs) { prefs.showInputs = it }
+                toggle(R.string.notification_bell, prefs.showNotifications) { prefs.showNotifications = it }
+                if (prefs.showNotifications) toggle(R.string.auto_hide_notification_bell, prefs.autoHideNotifications) { prefs.autoHideNotifications = it }
+                toggle(R.string.weather, prefs.showWeather) { prefs.showWeather = it }
+                if (prefs.showWeather) {
+                    toggle(R.string.show_weather_warnings, prefs.showWeatherWarnings) { prefs.showWeatherWarnings = it }
+                    val unit = activity.getString(if (prefs.fahrenheit) R.string.fahrenheit else R.string.celsius)
+                    button("${activity.getString(R.string.temperature_unit)}: $unit") {
+                        prefs.fahrenheit = !prefs.fahrenheit
+                        activity.restyle()
+                        refresh()
+                    }
+                    if (WeatherReceiver.latest(activity) == null) hint(R.string.breezy_weather_setup_hint)
+                }
             }
             R.string.system -> {
                 val state = activity.getString(if (homeFixOn()) R.string.on else R.string.off)
@@ -162,6 +179,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         it.setText(label)
         it.setTextColor(Color.WHITE)
         it.textSize = 20f
+        items.addView(it)
+    }
+
+    private fun hint(label: Int) = TextView(activity).also {
+        it.setText(label)
+        it.setTextColor(0xB3FFFFFF.toInt())
+        it.textSize = 14f
         items.addView(it)
     }
 
