@@ -1,5 +1,6 @@
 package com.leanbitlab.ltvl.ui
 
+import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.data.watchIntent
 import com.leanbitlab.ltvl.data.visiblePrograms
 import com.leanbitlab.ltvl.data.queryWatchNext
@@ -9,14 +10,15 @@ import android.media.tv.TvContract
 import android.graphics.Bitmap
 import android.database.ContentObserver
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import androidx.core.content.pm.PackageInfoCompat
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.provider.Settings
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -90,12 +92,20 @@ class LauncherActivity : Activity(), HomeHost {
     private val handler = Handler(Looper.getMainLooper())
     private val idle = Runnable { startActivity(Intent(this, OledScreensaverActivity::class.java)) }
 
+    override fun attachBaseContext(base: Context) {
+        val tag = PrefsStore(base).appLanguage
+        if (tag.isNotEmpty()) applyOverrideConfiguration(Configuration().apply { setLocale(Locale.forLanguageTag(tag)) })
+        super.attachBaseContext(base)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         views = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(views.root)
         style = cardStyle(app.prefs)
-        statusBar = StatusBar(this, views.statusBar)
+        statusBar = StatusBar(this, views.statusLeft, views.statusRight)
+        views.root.viewTreeObserver.addOnGlobalFocusChangeListener { _, focus -> applyStatusBarVisibility(focus) }
+        applyStatusBarVisibility(null)
         views.categories.layoutManager = LinearLayoutManager(this)
         views.categories.itemAnimator = null
         views.categories.isFocusable = false // only cards take focus: a list is an invisible stop
@@ -143,6 +153,7 @@ class LauncherActivity : Activity(), HomeHost {
     }
 
     override fun onPause() {
+        drawer?.applyAccent() // a colour picked but not yet applied must survive leaving or recreating the activity
         handler.removeCallbacks(idle)
         super.onPause()
     }
@@ -202,6 +213,7 @@ class LauncherActivity : Activity(), HomeHost {
     private suspend fun reload() {
         layout = withContext(app.dbDispatcher) { app.db.readLayout() }
         render()
+        drawer?.refresh()
     }
 
     /** Applies a layout change and redraws. */
@@ -219,12 +231,14 @@ class LauncherActivity : Activity(), HomeHost {
         views.categories.adapter = categories
         render()
         updateClock()
+        applyStatusBarVisibility(currentFocus)
         statusBar.refresh()
         loadWallpaper()
     }
 
     private fun render() {
-        val focus = focusedCard() ?: lastFocus
+        // While a card is being moved it is the focus target, whatever the previous redraw left focused.
+        val focus = moving ?: focusedCard() ?: lastFocus
         val hadFocus = drawer?.isOpen != true
         var rows = layout.homeRows()
         // Nothing arranged yet (or migration pending): still show every app.
@@ -312,7 +326,16 @@ class LauncherActivity : Activity(), HomeHost {
     }
 
     override fun showActions(program: WatchProgram) {
-        menu(this, program.title, listOf(
+        val appName = layout.apps.firstOrNull { it.packageName == program.packageName }?.displayName ?: program.packageName
+        val percent = if (program.progress > 0) "${(program.progress * 100).toInt()}%" else null
+        val entries = listOf<Pair<String, () -> Unit>>(
+            getString(R.string.play_resume) to { open(program) },
+            getString(R.string.open_app, appName) to {
+                layout.apps.firstOrNull { it.packageName == program.packageName }?.let(::open)
+            },
+            getString(R.string.app_info) to {
+                tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", program.packageName, null)))
+            },
             getString(R.string.watch_remove) to {
                 app.prefs.hiddenWatchIds += program.id.toString()
                 render()
@@ -321,7 +344,18 @@ class LauncherActivity : Activity(), HomeHost {
                 app.prefs.hideWatchPackage(program.packageName)
                 render()
             },
-        ))
+        )
+        menu(this, program.title, entries,
+            listOfNotNull(appName, percent, program.description.takeIf { it.isNotBlank() }).joinToString("\n"))
+    }
+
+    /** Names of the home rows without Continue Watching, for choosing where it goes. */
+    fun rowNames(): List<String> = layout.homeRows().mapNotNull {
+        when (it) {
+            is HomeRow.Apps -> it.category.name
+            is HomeRow.Gap -> getString(R.string.spacer)
+            is HomeRow.Watch -> null
+        }
     }
 
     fun loadWatching() {
@@ -399,17 +433,25 @@ class LauncherActivity : Activity(), HomeHost {
                     if (open) closeDrawer() else openDrawer()
                     return true
                 }
-                open && code == endKey -> {
+                open && code == endKey && currentFocus !is GradientSlider -> {
                     closeDrawer()
-                    return true
-                }
-                !open && code == startKey && atStartEdge() -> {
-                    openDrawer()
                     return true
                 }
             }
         }
-        return super.dispatchKeyEvent(event)
+        // Touch mode (a phone) leaves nothing focused, so the first arrow would otherwise do nothing.
+        if (arrow && currentFocus == null && !open) {
+            if (down) restoreFocus(lastFocus)
+            return true
+        }
+        val before = currentFocus
+        val handled = super.dispatchKeyEvent(event)
+        // A hidden bar cannot be reached by focus search: Up at the top brings it back.
+        if (down && code == KeyEvent.KEYCODE_DPAD_UP && !open && currentFocus === before && views.statusBar.visibility == View.GONE) {
+            views.statusBar.visibility = View.VISIBLE
+            statusBar.focusFirst()
+        }
+        return handled
     }
 
     /** On the home screen Back only leaves move mode or the drawer. */
@@ -417,8 +459,30 @@ class LauncherActivity : Activity(), HomeHost {
         when {
             moving != null -> moving = null
             drawer?.isOpen == true && drawer?.back() == true -> Unit
-            else -> closeDrawer()
+            drawer?.isOpen == true -> closeDrawer()
+            app.prefs.backAction == "CLOCK" -> startActivity(Intent(this, OledScreensaverActivity::class.java))
+            app.prefs.backAction == "SCREENSAVER" -> startAmbient()
         }
+    }
+
+    /** The TV's own screensaver if it can be started, else ours. */
+    private fun startAmbient() {
+        val sleep = listOf("com.google.android.tv.settings", "com.android.tv.settings")
+            .map { Intent("com.google.android.pano.action.SLEEP").setPackage(it).addCategory(Intent.CATEGORY_DEFAULT) }
+        val dream = Intent(Intent.ACTION_MAIN).setClassName("com.android.systemui", "com.android.systemui.Somnambulator")
+        val target = (sleep + dream).firstOrNull { packageManager.resolveActivity(it, 0) != null }
+        if (target == null || !tryStart(target)) startActivity(Intent(this, OledScreensaverActivity::class.java))
+    }
+
+    /** With auto-hide the bar shows only while focus is inside it. */
+    private fun applyStatusBarVisibility(focus: View?) {
+        var inside = false
+        var view: View? = focus
+        while (view != null && !inside) {
+            inside = view === views.statusBar
+            view = view.parent as? View
+        }
+        views.statusBar.visibility = if (!app.prefs.autoHideStatusBar || inside) View.VISIBLE else View.GONE
     }
 
     // Only reached before Android 13: newer versions use the callback registered in onCreate,
@@ -427,13 +491,7 @@ class LauncherActivity : Activity(), HomeHost {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = handleBack()
 
-    private fun atStartEdge(): Boolean {
-        val card = currentFocus ?: return true
-        val cards = card.parent as? RecyclerView ?: return true
-        val position = cards.getChildAdapterPosition(card)
-        val columns = (cards.layoutManager as? GridLayoutManager)?.spanCount
-        return if (columns == null) position == 0 else position % columns == 0
-    }
+    fun toggleDrawer() = if (drawer?.isOpen == true) closeDrawer() else openDrawer()
 
     private fun openDrawer() {
         lastFocus = focusedCard()
@@ -442,8 +500,16 @@ class LauncherActivity : Activity(), HomeHost {
         current.open()
     }
 
-    private fun closeDrawer() {
+    /** A menu shown in the settings drawer: long-press actions, notices and offers. */
+    fun showMenu(title: CharSequence, entries: List<Pair<CharSequence, () -> Unit>>, message: CharSequence?, icons: List<android.graphics.drawable.Drawable?>?) {
+        val wasOpen = drawer?.isOpen == true
+        if (!wasOpen) openDrawer()
+        drawer?.menu(title, entries, message, icons, root = !wasOpen)
+    }
+
+    fun closeDrawer() {
         if (drawer?.isOpen != true) return
+        drawer?.applyAccent()
         drawer?.root?.visibility = View.GONE
         views.categories.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         restoreFocus(lastFocus)
@@ -453,6 +519,7 @@ class LauncherActivity : Activity(), HomeHost {
         val now = Date()
         fun format(pattern: String) =
             runCatching { SimpleDateFormat(pattern, Locale.getDefault()).format(now) }.getOrNull()
+        views.clock.textSize = app.prefs.clockSize.toFloat()
         views.clock.text = listOfNotNull(
             if (app.prefs.showDate) format(app.prefs.dateFormat) else null,
             if (app.prefs.showTime) format(app.prefs.timeFormat) else null,
@@ -538,19 +605,34 @@ class LauncherActivity : Activity(), HomeHost {
         restyle() // rebinds every card
     }
 
+    /** The wallpaper file the next picked picture is saved as: "wallpaper", "wallpaper_day" or "wallpaper_night". */
+    private var pictureTarget = "wallpaper"
+
+    fun pickPicture(target: String) {
+        pictureTarget = target
+        val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        @Suppress("DEPRECATION")
+        try {
+            startActivityForResult(pick, REQUEST_PICTURE)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun setPicture(uri: Uri) {
+        val target = pictureTarget
         scope.launch {
             val result = withContext(app.iconDispatcher) {
                 runCatching {
                     // Copy first, so a failed read keeps the old picture.
-                    val partial = File(filesDir, "wallpaper.part")
+                    val partial = File(filesDir, "$target.part")
                     (contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open"))
                         .use { input -> partial.outputStream().use { input.copyTo(it) } }
-                    check(partial.renameTo(File(filesDir, "wallpaper")))
+                    check(partial.renameTo(File(filesDir, target)))
                 }
             }
             if (result.isFailure) failed()
-            app.prefs.timeBasedWallpaper = false
+            if (target == "wallpaper") app.prefs.timeBasedWallpaper = false
             app.wallpaper.release()
             loadWallpaper()
         }
@@ -582,9 +664,9 @@ class LauncherActivity : Activity(), HomeHost {
             if (files.isEmpty()) {
                 Toast.makeText(this, getString(R.string.no_backups, backupDir().path), Toast.LENGTH_LONG).show()
             } else {
-                menu(this, getString(R.string.restore_backup), files.map { file ->
-                    file.name to { restore { file.inputStream() } }
-                })
+                val entries = files.map { file -> file.name to { restore { file.inputStream() } } }
+                val open = drawer?.takeIf { it.isOpen }
+                if (open != null) open.pick(getString(R.string.restore_backup), entries) else menu(this, getString(R.string.restore_backup), entries)
             }
         }
     }
@@ -600,15 +682,13 @@ class LauncherActivity : Activity(), HomeHost {
         showWhatsNew()
     }
 
-    fun showWhatsNew() {
-        val notes = runCatching { assets.open("whats_new.txt").bufferedReader().use { it.readText() } }.getOrNull()
-            ?.lines()?.map { it.trim().trimStart('-', '*', '•').trim() }?.filter { it.isNotEmpty() }
-        if (notes.isNullOrEmpty()) return
-        AlertDialog.Builder(this)
-            .setTitle("${getString(R.string.whats_new)} (${packageManager.getPackageInfo(packageName, 0).versionName})")
-            .setMessage(notes.joinToString("\n") { "•  $it" })
-            .setPositiveButton(R.string.got_it, null)
-            .show()
+    fun whatsNewNotes() = runCatching { assets.open("whats_new.txt").bufferedReader().use { it.readText() } }.getOrNull()
+        ?.lines()?.map { it.trim().trimStart('-', '*', '•').trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+
+    private fun showWhatsNew() {
+        val notes = whatsNewNotes() ?: return
+        menu(this, "${getString(R.string.whats_new)} (${packageManager.getPackageInfo(packageName, 0).versionName})",
+            listOf(getString(R.string.got_it) to {}), notes.joinToString("\n") { "•  $it" })
     }
 
     fun currentBuild() = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
@@ -616,11 +696,9 @@ class LauncherActivity : Activity(), HomeHost {
     private fun offerImport() {
         if (app.prefs.importOffered || layout.apps.none { it.packageName.startsWith(FLUTTER_ID) }) return
         app.prefs.importOffered = true
-        AlertDialog.Builder(this)
-            .setMessage(R.string.import_offer)
-            .setPositiveButton(R.string.restore_backup) { _, _ -> pickBackup() }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        menu(this, getString(R.string.restore_backup),
+            listOf(getString(R.string.restore_backup) to { pickBackup() }, getString(android.R.string.cancel) to {}),
+            getString(R.string.import_offer))
     }
 
     fun restore(open: () -> java.io.InputStream) {

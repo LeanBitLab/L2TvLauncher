@@ -10,10 +10,19 @@ import java.io.OutputStream
 internal const val PREFS = "ltv_prefs"
 internal const val MIGRATED_FLAG = "flutter_migrated"
 
+/** Drops rows that would break the database keys (duplicates, links to missing rows) so one bad row cannot block a restore. */
 internal fun LayoutData.withoutDanglingLinks(): LayoutData {
+    val apps = apps.distinctBy { it.packageName }
+    val categories = categories.distinctBy { it.id }
     val packages = apps.mapTo(HashSet()) { it.packageName }
     val ids = categories.mapTo(HashSet()) { it.id }
-    return copy(categoryApps = categoryApps.filter { it.categoryId in ids && it.packageName in packages })
+    return copy(
+        apps = apps,
+        categories = categories,
+        categoryApps = categoryApps.filter { it.categoryId in ids && it.packageName in packages }
+            .distinctBy { it.categoryId to it.packageName },
+        spacers = spacers.distinctBy { it.id },
+    )
 }
 
 internal fun SharedPreferences.Editor.putAny(key: String, value: Any) {
@@ -28,6 +37,70 @@ internal fun SharedPreferences.Editor.putAny(key: String, value: Any) {
         else -> throw IllegalArgumentException("Unsupported setting $key")
     }
 }
+
+/** The settings PrefsStore reads, by type. A backup value of another type would crash the next read, and any other key is not ours. */
+private val BOOLEANS = setOf(
+    "app_highlight_animation_enabled",
+    "app_key_click_enabled",
+    "app_selector_transition_animation_enabled",
+    "auto_add_new_apps",
+    "auto_hide_app_bar",
+    "auto_hide_notifications_widget",
+    "continue_watching_show_description",
+    "continue_watching_show_percentage",
+    "continue_watching_show_progress",
+    "defaults_created",
+    "hide_highlight_outline_on_homescreen",
+    "hide_persistent_notifications",
+    "import_offered",
+    "show_app_names_below_icons",
+    "show_category_app_count",
+    "show_category_titles",
+    "show_continue_watching",
+    "show_date_in_status_bar",
+    "show_inputs_widget_in_status_bar",
+    "show_network_indicator_in_status_bar",
+    "show_network_speed_in_status_bar",
+    "show_notifications_widget_in_status_bar",
+    "show_time_in_status_bar",
+    "show_weather_in_status_bar",
+    "show_weather_warnings",
+    "show_wifi_widget_in_status_bar",
+    "start_on_boot",
+    "time_based_wallpaper_enabled",
+)
+
+private val STRINGS = setOf(
+    "accent_color",
+    "app_banner_shape",
+    "app_language",
+    "back_button_action",
+    "continue_watching_card_size",
+    "date_format",
+    "gradient_uuid",
+    "screensaver_animation_style",
+    "screensaver_clock_style",
+    "temperature_unit",
+    "time_format",
+    "weather_cache",
+    "weather_place",
+    "wifi_usage_period",
+)
+
+private val NUMBERS = setOf(
+    "app_icon_opacity",
+    "continue_watching_hide_threshold",
+    "continue_watching_max_items",
+    "continue_watching_order",
+    "last_seen_build",
+    "status_bar_clock_size",
+)
+
+private val SETS = setOf(
+    "blocked_notification_packages",
+    "hidden_watch_next_packages",
+    "hidden_watch_next_program_ids",
+)
 
 /** Reads and writes the version 1 JSON of the Flutter app's backup_service.dart. */
 class BackupManager(context: Context, private val db: LtvDbHelper) {
@@ -90,7 +163,8 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
                 val raw = source.get(key)
                 if (key == MIGRATED_FLAG || raw == JSONObject.NULL) continue
                 val value = if (raw is JSONArray) List(raw.length()) { raw.get(it) as String } else raw
-                require(sameType(key, value)) { "Invalid value for setting '$key'" }
+                val old = expected(key) ?: continue
+                require(sameType(old, value)) { "Invalid value for setting '$key'" }
                 settings[key] = value
             }
         } catch (e: ClassCastException) {
@@ -103,18 +177,20 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
         editor.apply()
     }
 
-    private fun sameType(key: String, value: Any): Boolean {
-        val old = prefs.all[key] ?: when (key) {
-            "app_banner_shape", "accent_color", "time_format" -> ""
-            "show_time_in_status_bar" -> true
-            else -> return true
-        }
-        return when (old) {
-            is Boolean -> value is Boolean
-            is String -> value is String
-            is Set<*> -> value is List<*>
-            else -> value is Number
-        }
+    /** Null: not a setting of this app, skip it. */
+    private fun expected(key: String): Any? = prefs.all[key] ?: when (key) {
+        in BOOLEANS -> true
+        in STRINGS -> ""
+        in NUMBERS -> 0L
+        in SETS -> emptySet<String>()
+        else -> null
+    }
+
+    private fun sameType(old: Any, value: Any) = when (old) {
+        is Boolean -> value is Boolean
+        is String -> value is String
+        is Set<*> -> value is List<*>
+        else -> value is Number
     }
 
     private fun parse(json: JSONObject): LayoutData {

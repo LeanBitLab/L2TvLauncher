@@ -4,8 +4,8 @@ A native Kotlin rewrite of [LTvLauncher](https://github.com/LeanBitLab/LtvLaunch
 Work in progress, not released.
 
 - Android 5.0 and newer (`minSdk` 21)
-- Upgrades LTvLauncher in place: same application id, settings and layout carried over
-- Debug builds install next to it, as `com.leanbitlab.ltvL.l2`
+- Installs beside LTvLauncher (own application id); offers to import its backup
+- Debug builds install next to it, as `com.leanbitlab.l2tvlauncher.debug`
 
 ## Build
 

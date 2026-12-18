@@ -55,6 +55,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         b.progress.setBackgroundColor(host.style.accent)
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
+        b.root.setOnKeyListener { v, code, e -> stepFocus(v, code, e) }
         b.root.setOnClickListener { host.open(program) }
         b.root.setOnLongClickListener { host.showActions(program); true }
 

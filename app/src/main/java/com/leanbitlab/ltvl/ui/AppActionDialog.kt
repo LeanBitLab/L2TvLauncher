@@ -1,6 +1,6 @@
 package com.leanbitlab.ltvl.ui
 
-import android.app.AlertDialog
+import android.graphics.drawable.Drawable
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -14,13 +14,11 @@ import com.leanbitlab.ltvl.data.toggleFavorite
 import com.leanbitlab.ltvl.data.toggleMember
 import com.leanbitlab.ltvl.data.updateApp
 
-/** A list dialog whose entries run their own action. */
-fun menu(activity: LauncherActivity, title: CharSequence, entries: List<Pair<CharSequence, () -> Unit>>) {
-    AlertDialog.Builder(activity)
-        .setTitle(title)
-        .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
-        .show()
-}
+/** A page of choices in the settings drawer, so every popup looks like the settings. */
+fun menu(
+    activity: LauncherActivity, title: CharSequence, entries: List<Pair<CharSequence, () -> Unit>>,
+    message: CharSequence? = null, icons: List<Drawable?>? = null,
+) = activity.showMenu(title, entries, message, icons)
 
 fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category) {
     val layout = activity.layout

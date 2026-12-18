@@ -16,7 +16,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 class LtvApp : Application() {
     val db by lazy { LtvDbHelper(this) }
     val prefs by lazy { PrefsStore(this) }
-    val apps by lazy { AppRepository(this, db) }
+    val apps by lazy { AppRepository(this, db) { icons.remove(it); iconLoader.forget(it) } }
     val icons by lazy { IconDiskCache(cacheDir) }
     val bitmaps by lazy { BitmapMemoryCache() }
     val iconLoader by lazy { IconLoader(this, bitmaps, icons, prefs) }

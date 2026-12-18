@@ -14,16 +14,21 @@ import com.leanbitlab.ltvl.data.LtvDbHelper
  * The database is the source for the first frame; [refresh] then brings it in line with the system.
  * All calls except [watch] block: run them off the main thread.
  */
-class AppRepository(private val context: Context, private val db: LtvDbHelper) {
+class AppRepository(private val context: Context, private val db: LtvDbHelper, private val onRemoved: (String) -> Unit = {}) {
 
     /** Returns true if anything changed. */
     fun refresh(): Boolean {
         val installed = installedApps()
         // An empty answer means PackageManager failed: deleting everything would lose the layout.
         if (installed.isEmpty()) return false
-        val (changed, removed) = diff(db.apps(), installed)
+        val (changed, missing) = diff(db.apps(), installed)
+        // A partial list right after boot also omits apps that are still installed: delete only what PackageManager does not know.
+        val removed = missing.filter { !isInstalled(it) }
         if (changed.isNotEmpty()) db.upsertApps(changed)
-        if (removed.isNotEmpty()) db.deleteApps(removed)
+        if (removed.isNotEmpty()) {
+            db.deleteApps(removed)
+            removed.forEach(onRemoved) // a reinstall with the same version code must not show the old icon
+        }
         return changed.isNotEmpty() || removed.isNotEmpty()
     }
 
@@ -51,6 +56,10 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper) {
 
     /** Must go through the context that registered the receiver. */
     fun unwatch(receiver: BroadcastReceiver) = context.unregisterReceiver(receiver)
+
+    private fun isInstalled(name: String) = try {
+        context.packageManager.getPackageInfo(name, 0); true
+    } catch (_: PackageManager.NameNotFoundException) { false }
 
     private fun installedApps(): List<AppEntry> {
         val pm = context.packageManager

@@ -88,7 +88,7 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
 
     private fun bind(holder: AppsViewHolder, row: HomeRow.Apps, density: Float) {
         val category = row.category
-        holder.binding.title.text = category.name
+        holder.binding.title.text = if (host.style.showCount) "${category.name} (${row.apps.size})" else category.name
         holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
         val grid = category.layoutMode == LayoutMode.GRID
         val columns = category.columnsCount.coerceIn(2, 10)

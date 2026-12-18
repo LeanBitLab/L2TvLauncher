@@ -13,9 +13,10 @@ import android.media.tv.TvInputManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import android.net.wifi.WifiManager
+import android.net.TrafficStats
 import android.os.Build
 import android.provider.Settings
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -23,6 +24,7 @@ import androidx.core.content.ContextCompat
 import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.Weather
+import com.leanbitlab.ltvl.data.currentTempC
 import com.leanbitlab.ltvl.system.NotificationService
 import com.leanbitlab.ltvl.system.WeatherReceiver
 import kotlinx.coroutines.launch
@@ -30,46 +32,96 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 /** Weather, TV inputs, notification bell, network and data usage chips left of the clock. */
-class StatusBar(private val activity: LauncherActivity, private val bar: LinearLayout) {
+class StatusBar(private val activity: LauncherActivity, private val left: LinearLayout, private val right: LinearLayout) {
     private val app = activity.application as LtvApp
     private val prefs = app.prefs
+    // Same pill as the chips beside it.
+    private val clock = right.findViewById<TextView>(R.id.clock).apply {
+        val density = resources.displayMetrics.density
+        setPadding((12 * density).toInt(), (4 * density).toInt(), (12 * density).toInt(), (4 * density).toInt())
+    }
+    private val settings = chip(R.drawable.ic_status_settings, R.string.settings) { activity.toggleDrawer() }
     private val weather = chip { app.packageManager.getLaunchIntentForPackage("org.breezyweather")?.let { activity.tryStart(it) } }
-    private val inputs = chip { showInputs() }
-    private val bell = chip { showNotifications() }
-    private val network = chip { activity.tryStart(Intent(Settings.ACTION_WIFI_SETTINGS)) }
-    private val data = chip { dataClicked() }
+    private val inputs = chip(R.drawable.ic_status_tv, R.string.inputs) { showInputs() }
+    private val bell = chip(R.drawable.ic_status_bell, R.string.notification_bell) { showNotifications() }
+    private val network = chip(R.drawable.ic_status_wifi, R.string.network_indicator) { activity.tryStart(Intent(if (vpnActive) Settings.ACTION_VPN_SETTINGS else Settings.ACTION_WIFI_SETTINGS)) }
+    private val data = chip(R.drawable.ic_status_data, R.string.data_usage) { dataClicked() }
+    private val speed = chip(0, R.string.network_speed) {}
+    private var lastBytes = 0L
+    private var lastTime = 0L
+    private var ticking = false
+    private val tick = object : Runnable {
+        override fun run() {
+            val now = android.os.SystemClock.elapsedRealtime()
+            val bytes = TrafficStats.getTotalRxBytes() + TrafficStats.getTotalTxBytes()
+            val rate = if (lastTime == 0L || bytes < lastBytes) 0L else (bytes - lastBytes) * 1000 / (now - lastTime).coerceAtLeast(1)
+            lastBytes = bytes
+            lastTime = now
+            show(speed, formatBytes(rate) + "/s")
+            if (started && prefs.showNetworkSpeed) left.postDelayed(this, 1000) else ticking = false
+        }
+    }
     private var inputList: List<Pair<String, String>> = emptyList() // id to label
     private var usage: Long? = null // null: no usage access
     private var started = false
 
+    /** Kept from the callback: newer Android returns nothing from ConnectivityManager.allNetworks to an app. */
+    private val networks = HashMap<android.net.Network, NetworkCapabilities>()
+
     private val callback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(n: android.net.Network) = post()
-        override fun onLost(n: android.net.Network) = post()
-        override fun onCapabilitiesChanged(n: android.net.Network, c: NetworkCapabilities) = post()
-        private fun post() { bar.post { if (started) refresh() } }
+        override fun onCapabilitiesChanged(n: android.net.Network, c: NetworkCapabilities) = post { networks[n] = c }
+        override fun onLost(n: android.net.Network) = post { networks.remove(n) }
+        private fun post(change: () -> Unit) { left.post { change(); if (started) refresh() } }
     }
     private val weatherReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refresh()
     }
 
     init {
-        // Chips go before the clock, which is the last child.
-        listOf(weather, inputs, bell, network, data).forEachIndexed { i, chip -> bar.addView(chip, i, params()) }
+        // As in the Flutter app: settings and status icons on the left, weather beside the clock on the right.
+        listOf(settings, inputs, bell, network, data, speed).forEach { left.addView(it, params()) }
+        right.addView(weather, 0, params())
+        settings.visibility = android.view.View.VISIBLE
     }
+
+    private var lastWeatherTry = 0L
+
+    /** The built-in weather: the cached temperature, refreshed after 30 minutes (5 after a failure). */
+    private fun builtinWeather(): Weather? {
+        val place = prefs.place ?: return null
+        val cache = prefs.weatherCache
+        val now = System.currentTimeMillis()
+        if ((cache == null || now - cache.second > 30 * 60_000) && now - lastWeatherTry > 5 * 60_000) {
+            lastWeatherTry = now
+            activity.scope.launch {
+                val temp = withContext(app.iconDispatcher) { currentTempC(place) }
+                if (temp != null && prefs.place == place) {
+                    prefs.weatherCache = temp to System.currentTimeMillis()
+                    if (started) refresh()
+                }
+            }
+        }
+        return cache?.let { Weather(it.first, null) }
+    }
+
+    fun focusFirst() { settings.requestFocus() }
 
     fun start() {
         started = true
+        networks.clear() // the registration below replays every current network
         runCatching {
             val cm = ContextCompat.getSystemService(app, ConnectivityManager::class.java)!!
             cm.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
         }
         ContextCompat.registerReceiver(activity, weatherReceiver, IntentFilter(WeatherReceiver.ACTION_STORED), ContextCompat.RECEIVER_NOT_EXPORTED)
-        NotificationService.onChange = { bar.post { if (started) refresh() } }
+        NotificationService.onChange = { left.post { if (started) refresh() } }
         refresh()
     }
 
     fun stop() {
         started = false
+        left.removeCallbacks(tick)
+        ticking = false
         runCatching { ContextCompat.getSystemService(app, ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
         activity.unregisterReceiver(weatherReceiver)
         NotificationService.onChange = null
@@ -77,25 +129,26 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
 
     /** After a preference or a system state changed. */
     fun refresh() {
-        listOf(weather, inputs, bell, network, data).forEach { it.decorate() }
+        listOf(settings, weather, inputs, bell, network, data, speed, clock).forEach { it.decorate() }
         val warnings = prefs.showWeatherWarnings
         val parsed = if (prefs.showWeather) WeatherReceiver.latest(app)?.let { Weather.parse(it) } else null
-        show(weather, parsed?.text(prefs.fahrenheit, warnings))
+        show(weather, if (prefs.showWeather) (parsed ?: builtinWeather())?.text(prefs.fahrenheit, warnings) else null)
 
-        val count = NotificationService.active().size
-        show(bell, if (prefs.showNotifications && !(prefs.autoHideNotifications && count == 0))
-            activity.getString(R.string.notification_bell) + if (count > 0) " $count" else "" else null)
-
-        show(network, if (prefs.showNetwork) networkLabel() else null)
-        show(inputs, if (prefs.showInputs && inputList.isNotEmpty()) activity.getString(R.string.inputs) else null)
+        val count = NotificationService.active(prefs).size
+        show(bell, if (prefs.showNotifications && !(prefs.autoHideNotifications && count == 0)) (if (count > 0) "$count" else "") else null)
+        show(network, if (prefs.showNetwork) networkText() else null)
+        show(inputs, if (prefs.showInputs && inputList.isNotEmpty()) "" else null)
         show(data, if (prefs.showData) dataLabel() else null)
+        if (prefs.showNetworkSpeed) {
+            if (!ticking) { ticking = true; lastTime = 0L; left.post(tick) }
+        } else show(speed, null)
         activity.scope.launch {
             val list = if (prefs.showInputs) withContext(app.iconDispatcher) { loadInputs() } else emptyList()
             val bytes = if (prefs.showData) withContext(app.iconDispatcher) { dataUsage(prefs.dataPeriod) } else null
             if (list != inputList || bytes != usage) {
                 inputList = list
                 usage = bytes
-                show(inputs, if (prefs.showInputs && list.isNotEmpty()) activity.getString(R.string.inputs) else null)
+                show(inputs, if (prefs.showInputs && list.isNotEmpty()) "" else null)
                 show(data, if (prefs.showData) dataLabel() else null)
             }
         }
@@ -103,33 +156,33 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
 
     private fun show(view: TextView, text: String?) {
         view.text = text
+        // Drawable padding with no text beside the icon would leave the chip lopsided.
+        view.compoundDrawablePadding = if (text.isNullOrEmpty()) 0 else (6 * view.resources.displayMetrics.density).toInt()
         view.visibility = if (text == null) android.view.View.GONE else android.view.View.VISIBLE
     }
 
-    private fun networkLabel(): String = runCatching {
+    /** Sets the network icon and returns the text beside it: "" normally, "Offline" or "VPN" otherwise. */
+    private fun networkText(): String {
         // shortcut: first physical network with internet wins, not the system's default one
-        val cm = ContextCompat.getSystemService(app, ConnectivityManager::class.java)!!
-        var label: String? = null
+        var icon: Int? = null
         var vpn = false
-        for (n in cm.allNetworks) {
-            val c = cm.getNetworkCapabilities(n) ?: continue
+        for (c in networks.values) {
             if (!c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
             if (c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) vpn = true
-            else if (label == null) label = when {
-                c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi" + wifiBars()
-                c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile"
+            else if (icon == null) icon = when {
+                c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> R.drawable.ic_status_wifi
+                c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> R.drawable.ic_status_ethernet
+                c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> R.drawable.ic_status_cellular
                 else -> null
             }
         }
-        (label ?: activity.getString(R.string.offline)) + if (vpn) " VPN" else ""
-    }.getOrDefault(activity.getString(R.string.offline))
-
-    @Suppress("DEPRECATION")
-    private fun wifiBars(): String {
-        val rssi = ContextCompat.getSystemService(app, WifiManager::class.java)?.connectionInfo?.rssi ?: return ""
-        return " " + "▂▄▆█".take(WifiManager.calculateSignalLevel(rssi, 5))
+        network.setCompoundDrawablesRelativeWithIntrinsicBounds(icon ?: R.drawable.ic_status_wifi, 0, 0, 0)
+        network.alpha = if (icon == null) 0.5f else 1f
+        vpnActive = vpn
+        return if (icon == null) activity.getString(R.string.offline) else if (vpn) "VPN" else ""
     }
+
+    private var vpnActive = false
 
     private fun dataLabel(): String? {
         val bytes = usage
@@ -181,14 +234,25 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
 
     private fun loadInputs(): List<Pair<String, String>> = runCatching {
         val manager = app.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return emptyList()
-        manager.tvInputList.filter { it.isPassthroughInput }.map { it.id to (it.loadLabel(app)?.toString() ?: it.id) }
+        // Honour Settings > Inputs (API 24+): skip hidden inputs, use the user's custom name.
+        val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+        manager.tvInputList.filter { it.isPassthroughInput && !(modern && it.isHidden(app)) }.map {
+            val custom = if (modern) it.loadCustomLabel(app)?.toString()?.trim() else null
+            it.id to (custom?.takeIf(String::isNotEmpty) ?: it.loadLabel(app)?.toString() ?: it.id)
+        }
     }.getOrDefault(emptyList())
 
-    private fun showInputs() = menu(activity, activity.getString(R.string.inputs), inputList.map { (id, label) ->
-        label to {
-            activity.tryStart(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id)))
+    private fun showInputs() {
+        val manager = app.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager
+        // The input's own icon (HDMI, composite...), if the system gives one.
+        val icons = inputList.map { (id, _) ->
+            runCatching { manager?.getTvInputInfo(id)?.loadIcon(app) }.getOrNull()
         }
-    })
+        val size = (32 * activity.resources.displayMetrics.density).toInt()
+        menu(activity, activity.getString(R.string.inputs),
+            inputList.map { (id, label) -> label as CharSequence to { activity.tryStart(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id))) } },
+            icons = inputList.indices.map { i -> icons[i]?.constantState?.newDrawable()?.mutate()?.also { it.setBounds(0, 0, size, size) } })
+    }
 
     private fun showNotifications() {
         val service = NotificationService.instance
@@ -197,12 +261,17 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
             return
         }
         val entries = mutableListOf<Pair<CharSequence, () -> Unit>>()
-        val list = NotificationService.active()
+        val list = NotificationService.active(prefs)
         if (list.isNotEmpty()) entries += activity.getString(R.string.clear_all) to { service.cancelAllNotifications() }
         for (n in list) {
             val extras = n.notification.extras
             val text = extras?.getCharSequence("android.title") ?: n.packageName
-            entries += text to { runCatching { service.cancelNotification(n.key) } }
+            entries += text to {
+                menu(activity, text, listOf(
+                    activity.getString(R.string.dismiss) to { runCatching { service.cancelNotification(n.key) } },
+                    activity.getString(R.string.block_notifications) to { prefs.blockNotifications(n.packageName, true); refresh() },
+                ))
+            }
         }
         if (entries.isEmpty()) entries += activity.getString(R.string.no_notifications) to {}
         menu(activity, activity.getString(R.string.notification_bell), entries)
@@ -211,7 +280,11 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
     private fun params() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         .apply { marginEnd = (16 * activity.resources.displayMetrics.density).toInt() }
 
-    private fun chip(onClick: () -> Unit) = TextView(activity).apply {
+    private fun chip(icon: Int = 0, description: Int = 0, onClick: () -> Unit) = TextView(activity).apply {
+        if (icon != 0) {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+        }
+        if (description != 0) contentDescription = activity.getString(description)
         val density = resources.displayMetrics.density
         isFocusable = true
         isClickable = true
@@ -227,14 +300,15 @@ class StatusBar(private val activity: LauncherActivity, private val bar: LinearL
     /** The focus ring follows the accent colour, so it is rebuilt after a style change. */
     private fun TextView.decorate() {
         val density = resources.displayMetrics.density
-        fun shape(fill: Int, stroke: Int) = GradientDrawable().apply {
-            cornerRadius = 14 * density
-            setColor(fill)
-            setStroke(density.toInt().coerceAtLeast(1), stroke)
+        // Same as the Flutter app: a 2dp accent ring on a radius 8 box when focused.
+        fun shape(radius: Int, strokeDp: Int, stroke: Int) = GradientDrawable().apply {
+            cornerRadius = radius * density
+            setColor(0x4D000000)
+            setStroke((strokeDp * density).toInt().coerceAtLeast(1), stroke)
         }
         background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), shape(0x4D000000, cardStyle(prefs).accent))
-            addState(intArrayOf(), shape(0x4D000000, 0x1FFFFFFF))
+            addState(intArrayOf(android.R.attr.state_focused), shape(8, 2, cardStyle(prefs).accent))
+            addState(intArrayOf(), shape(14, 1, 0x1FFFFFFF))
         }
     }
 }

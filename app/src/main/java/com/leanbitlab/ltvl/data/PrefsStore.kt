@@ -65,7 +65,10 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean("show_continue_watching", false)
         set(value) = prefs.edit().putBoolean("show_continue_watching", value).apply()
 
-    val watchOrder: Int get() = prefs.getLong("continue_watching_order", 0).toInt()
+    /** Where the row sits among the home rows: 0 is the top. */
+    var watchOrder: Int
+        get() = prefs.getLong("continue_watching_order", 0).toInt()
+        set(value) = prefs.edit().putLong("continue_watching_order", value.toLong()).apply()
 
     var watchMax: Int
         get() = prefs.getLong("continue_watching_max_items", 15).toInt()
@@ -114,6 +117,16 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean("show_wifi_widget_in_status_bar", false)
         set(value) = prefs.edit().putBoolean("show_wifi_widget_in_status_bar", value).apply()
 
+    /** Percent, 10 to 100. */
+    var iconOpacity: Int
+        // A restored backup stores whole numbers as Long, like the Flutter settings.
+        get() = (prefs.all["app_icon_opacity"] as? Number)?.toInt() ?: 100
+        set(value) = prefs.edit().putLong("app_icon_opacity", value.toLong()).apply()
+
+    var showNetworkSpeed: Boolean
+        get() = prefs.getBoolean("show_network_speed_in_status_bar", false)
+        set(value) = prefs.edit().putBoolean("show_network_speed_in_status_bar", value).apply()
+
     var showNetwork: Boolean
         get() = prefs.getBoolean("show_network_indicator_in_status_bar", true)
         set(value) = prefs.edit().putBoolean("show_network_indicator_in_status_bar", value).apply()
@@ -141,6 +154,25 @@ class PrefsStore(context: Context) {
     var fahrenheit: Boolean
         get() = prefs.getString("temperature_unit", null) == "fahrenheit"
         set(value) = prefs.edit().putString("temperature_unit", if (value) "fahrenheit" else "celsius").apply()
+
+    /** The built-in weather location, stored as "lat|lon|name". Setting it drops the cached temperature. */
+    var place: Place?
+        get() = prefs.getString("weather_place", null)?.split('|', limit = 3)?.takeIf { it.size == 3 }?.let { p ->
+            val lat = p[0].toDoubleOrNull()
+            val lon = p[1].toDoubleOrNull()
+            if (lat == null || lon == null) null else Place(p[2], lat, lon)
+        }
+        set(value) = prefs.edit().putString("weather_place", value?.let { "${it.lat}|${it.lon}|${it.name}" })
+            .remove("weather_cache").apply()
+
+    /** Last temperature from the built-in weather and when it was read (millis). */
+    var weatherCache: Pair<Int, Long>?
+        get() = prefs.getString("weather_cache", null)?.split('|')?.takeIf { it.size == 2 }?.let { p ->
+            val t = p[0].toIntOrNull()
+            val at = p[1].toLongOrNull()
+            if (t == null || at == null) null else t to at
+        }
+        set(value) = prefs.edit().putString("weather_cache", value?.let { "${it.first}|${it.second}" }).apply()
 
     /** "daily", "weekly" or "monthly". */
     var dataPeriod: String
@@ -176,4 +208,46 @@ class PrefsStore(context: Context) {
     var hideHighlightOutline: Boolean
         get() = prefs.getBoolean("hide_highlight_outline_on_homescreen", false)
         set(value) = prefs.edit().putBoolean("hide_highlight_outline_on_homescreen", value).apply()
+
+    var clockSize: Int
+        get() = prefs.getLong("status_bar_clock_size", 18).toInt()
+        set(value) = prefs.edit().putLong("status_bar_clock_size", value.toLong()).apply()
+
+    var autoHideStatusBar: Boolean
+        get() = prefs.getBoolean("auto_hide_app_bar", false)
+        set(value) = prefs.edit().putBoolean("auto_hide_app_bar", value).apply()
+
+    var showCategoryCount: Boolean
+        get() = prefs.getBoolean("show_category_app_count", false)
+        set(value) = prefs.edit().putBoolean("show_category_app_count", value).apply()
+
+    /** "" does nothing, "CLOCK" shows the clock, "SCREENSAVER" starts the screensaver. */
+    var backAction: String
+        get() = prefs.getString("back_button_action", null).orEmpty()
+        set(value) = prefs.edit().putString("back_button_action", value).apply()
+
+    var screensaverClockStyle: String
+        get() = prefs.getString("screensaver_clock_style", null) ?: "minimal"
+        set(value) = prefs.edit().putString("screensaver_clock_style", value).apply()
+
+    var screensaverAnimation: String
+        get() = prefs.getString("screensaver_animation_style", null) ?: "bounce"
+        set(value) = prefs.edit().putString("screensaver_animation_style", value).apply()
+
+    /** A language tag such as "de", or "" for the system language. */
+    var appLanguage: String
+        get() = prefs.getString("app_language", null).orEmpty()
+        set(value) = prefs.edit().putString("app_language", value).apply()
+
+    var hidePersistentNotifications: Boolean
+        get() = prefs.getBoolean("hide_persistent_notifications", false)
+        set(value) = prefs.edit().putBoolean("hide_persistent_notifications", value).apply()
+
+    val blockedNotificationPackages: Set<String> get() = prefs.getStringSet("blocked_notification_packages", null).orEmpty()
+
+    fun blockNotifications(packageName: String, block: Boolean) = prefs.edit().putStringSet(
+        "blocked_notification_packages", if (block) blockedNotificationPackages + packageName else blockedNotificationPackages - packageName,
+    ).apply()
+
+    fun unblockAllNotifications() = prefs.edit().remove("blocked_notification_packages").apply()
 }

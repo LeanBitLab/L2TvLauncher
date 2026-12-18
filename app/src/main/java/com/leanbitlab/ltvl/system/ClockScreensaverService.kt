@@ -1,4 +1,4 @@
-package com.leanbitlab.ltvL // the Flutter app's name, so a chosen screensaver survives the upgrade
+package com.leanbitlab.ltvL // class name kept from the Flutter app
 
 import android.service.dreams.DreamService
 import com.leanbitlab.ltvl.LtvApp

@@ -16,7 +16,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.leanbitlab.ltvL"
+        applicationId = "com.leanbitlab.l2tvlauncher"
         minSdk = 21
         targetSdk = 36
         // Must stay above every Flutter release (8119 on 2026-12-06) for in-place upgrades.
@@ -47,7 +47,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".l2" // installs next to the Flutter app
+            applicationIdSuffix = ".debug" // installs next to the release build
         }
         release {
             isMinifyEnabled = true

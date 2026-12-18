@@ -60,8 +60,10 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         b.name.visibility = if (host.style.showNames) View.VISIBLE else View.GONE
         b.root.contentDescription = app.displayName
         decorate(b.frame, b.ring, host.style)
+        b.image.alpha = host.style.iconAlpha
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
+        b.root.setOnKeyListener { v, code, e -> stepFocus(v, code, e) }
         b.root.setOnClickListener { host.open(app) }
         b.root.setOnLongClickListener { host.showActions(app, category); true }
 
@@ -88,26 +90,68 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
 
 internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val density = frame.resources.displayMetrics.density
-    fun shape(color: Int, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
-        cornerRadius = style.cornerDp * density
+    fun shape(color: Int, radiusDp: Int, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
+        cornerRadius = radiusDp * density
         setColor(color)
         if (stroke > 0) setStroke((stroke * density).toInt(), strokeColor)
     }
-    frame.background = shape(Color.parseColor("#CC1E1E1E"))
+    frame.background = shape(Color.parseColor("#CC1E1E1E"), style.cornerDp)
     frame.clipToOutline = true
-    // Accent outside, white inside: visible on any accent, including white.
+    // As in the Flutter app: a 2dp accent line on the card edge, a 2dp black line inside it, concentric with the card.
     val ring = LayerDrawable(
-        arrayOf(shape(Color.TRANSPARENT, 4, style.accent), shape(Color.TRANSPARENT, 1, Color.WHITE))
+        arrayOf(
+            shape(Color.TRANSPARENT, style.cornerDp, 2, style.accent),
+            shape(Color.TRANSPARENT, (style.cornerDp - 2).coerceAtLeast(0), 2, Color.BLACK),
+        )
     )
-    val inset = (3 * density).toInt()
+    val inset = (2 * density).toInt()
     ring.setLayerInset(1, inset, inset, inset, inset)
     overlay.background =
         StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }
 }
 
+/**
+ * Arrow keys step through the row or grid by adapter position. The default focus search picks the
+ * geometrically nearest card, which skips cards or jumps rows (the "maze"). Returns false at the
+ * ends so the default search can leave the list (Up and Down only).
+ */
+internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): Boolean {
+    val horizontal = keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT || keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+    val vertical = keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP || keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+    if (!horizontal && !vertical) return false
+    val list = card.parent as? RecyclerView ?: return false
+    val manager = list.layoutManager
+    val position = list.getChildAdapterPosition(card)
+    val count = list.adapter?.itemCount ?: 0
+    if (position < 0) return false
+    val forward = keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
+        (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) != (list.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+    val delta = if (forward) 1 else -1
+    val target = when {
+        horizontal -> position + delta
+        manager is androidx.recyclerview.widget.GridLayoutManager -> {
+            val next = position + delta * manager.spanCount
+            // A short last row: Down lands on its last card instead of leaving the grid.
+            if (forward && next >= count && position / manager.spanCount < (count - 1) / manager.spanCount) count - 1 else next
+        }
+        else -> return false
+    }
+    if (target !in 0 until count) return horizontal // a row end keeps focus; vertical leaves the list
+    if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+        val holder = list.findViewHolderForAdapterPosition(target)
+        if (holder != null) holder.itemView.requestFocus() else {
+            list.scrollToPosition(target)
+            list.post { list.findViewHolderForAdapterPosition(target)?.itemView?.requestFocus() }
+        }
+    }
+    return true
+}
+
 internal fun lift(view: View, focused: Boolean, style: CardStyle) {
-    val scale = if (focused) 1.08f else 1f
+    val scale = if (focused) style.focusScale else 1f
     view.animate().scaleX(scale).scaleY(scale).setDuration(if (style.animateFocus) 120 else 0).start()
+    // Later cards draw over earlier ones: without this the enlarged card's right edge is cut off by its neighbour.
+    view.translationZ = if (focused) 8 * view.resources.displayMetrics.density else 0f
     val ring = view.findViewById<View>(R.id.ring) ?: return
     (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
     ring.alpha = 1f
@@ -128,6 +172,7 @@ internal fun reset(view: View) {
     view.animate().cancel()
     view.scaleX = 1f
     view.scaleY = 1f
+    view.translationZ = 0f
     view.findViewById<View>(R.id.ring)?.let { ring ->
         (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
         ring.alpha = 1f
