@@ -1,7 +1,6 @@
 package com.leanbitlab.ltvl.data
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,7 +9,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
-import java.io.File
 
 /** Customised layouts must survive a restart, new apps and a backup round trip (issues 46, 95, 111, 125, 143, 146). */
 @RunWith(RobolectricTestRunner::class)
@@ -91,22 +89,5 @@ class LayoutPersistenceTest {
         assertEquals(150, layout.categories.single().rowHeightDp)
         assertEquals(1, layout.categoryApps.size)
         assertEquals(1700000000000L, layout.apps.first { it.packageName == "b" }.lastLaunched)
-    }
-
-    @Test
-    fun legacyDuplicateRowsStillMigrate() {
-        val dir = File(context.applicationInfo.dataDir, "app_flutter").apply { mkdirs() }
-        SQLiteDatabase.openOrCreateDatabase(File(dir, "db.sqlite"), null).use {
-            it.execSQL("CREATE TABLE apps(package_name TEXT, name TEXT, version TEXT, hidden INTEGER, last_launched_at INTEGER)")
-            it.execSQL("CREATE TABLE categories(id INTEGER, name TEXT, sort INTEGER, type INTEGER, row_height INTEGER, columns_count INTEGER, \"order\" INTEGER)")
-            it.execSQL("CREATE TABLE apps_categories(category_id INTEGER, app_package_name TEXT, \"order\" INTEGER)")
-            it.execSQL("INSERT INTO apps VALUES('a.b', 'App', '1.0', 0, 0), ('a.b', 'App', '1.0', 0, 0)")
-            it.execSQL("INSERT INTO categories VALUES(1, 'Mine', 0, 0, 100, 5, 0)")
-            it.execSQL("INSERT INTO apps_categories VALUES(1, 'a.b', 0), (1, 'a.b', 1)")
-        }
-        val db = LtvDbHelper(context)
-        assertTrue(FlutterMigrator(context, db).migrate())
-        assertEquals(1, db.readLayout().categoryApps.size)
-        assertEquals(1, db.readLayout().categories.size)
     }
 }

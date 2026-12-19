@@ -12,15 +12,7 @@ import com.leanbitlab.ltvl.ui.LauncherActivity
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED || !enabled(context)) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED || !PrefsStore(context).startOnBoot) return
         context.startActivity(Intent(context, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-
-    private fun enabled(context: Context): Boolean {
-        if (PrefsStore(context).startOnBoot) return true
-        // Boot can come before the first launch has migrated an upgrader's settings.
-        return !PrefsStore(context).migrated &&
-            context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-                .getBoolean("flutter.start_on_boot", false)
     }
 }

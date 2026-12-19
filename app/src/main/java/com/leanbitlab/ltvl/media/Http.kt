@@ -12,7 +12,7 @@ internal fun openHttp(address: String): HttpURLConnection? {
     var current = URL(address)
     val secure = current.protocol == "https"
     repeat(5) {
-        if (current.protocol != "https" && (secure || current.protocol != "http")) return null
+        if (!allowed(secure, current.protocol)) return null
         val conn = current.openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
@@ -32,6 +32,9 @@ internal fun openHttp(address: String): HttpURLConnection? {
     }
     return null
 }
+
+/** https stays https; an http start may follow http or https; nothing else (file, ftp) is followed. */
+internal fun allowed(secure: Boolean, protocol: String) = protocol == "https" || (!secure && protocol == "http")
 
 /** The body as text, or null if it is longer than [max] bytes: reading stops there, so a huge reply never fills memory. */
 internal fun HttpURLConnection.readCapped(max: Int): String? {

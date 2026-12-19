@@ -18,7 +18,7 @@ class WeatherReceiver : BroadcastReceiver() {
         const val ACTION_STORED = "com.leanbitlab.ltvl.WEATHER_STORED"
         private const val PREFS = "ltv_weather"
         private const val KEY = "weather_json"
-        private const val MAX_JSON = 256 * 1024
+        private const val MAX_JSON = 64 * 1024
 
         fun latest(context: Context): String? =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)

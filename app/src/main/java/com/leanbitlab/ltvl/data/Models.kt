@@ -28,7 +28,7 @@ data class CategoryApp(val categoryId: Long, val packageName: String, val positi
 
 data class Spacer(val id: Long, val heightDp: Int, val position: Int)
 
-/** Everything the user arranged: used by migration and backup. */
+/** Everything the user arranged: used by backup. */
 data class LayoutData(
     val apps: List<AppEntry>,
     val categories: List<Category>,

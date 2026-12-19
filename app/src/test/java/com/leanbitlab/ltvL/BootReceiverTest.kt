@@ -27,12 +27,4 @@ class BootReceiverTest {
         boot()
         assertNotNull(shadowOf(context).nextStartedActivity)
     }
-
-    @Test
-    fun honoursTheFlutterSettingBeforeMigration() {
-        context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-            .edit().putBoolean("flutter.start_on_boot", true).commit()
-        boot()
-        assertNotNull(shadowOf(context).nextStartedActivity)
-    }
 }

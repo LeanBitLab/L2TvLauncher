@@ -58,9 +58,6 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean("start_on_boot", false)
         set(value) = prefs.edit().putBoolean("start_on_boot", value).apply()
 
-    val migrated: Boolean
-        get() = prefs.getBoolean(MIGRATED_FLAG, false)
-
     var showContinueWatching: Boolean
         get() = prefs.getBoolean("show_continue_watching", false)
         set(value) = prefs.edit().putBoolean("show_continue_watching", value).apply()
@@ -184,9 +181,6 @@ class PrefsStore(context: Context) {
 
     fun setCustomBanner(packageName: String, path: String?) =
         prefs.edit().apply { if (path == null) remove("custom_banner_$packageName") else putString("custom_banner_$packageName", path) }.apply()
-
-    /** True before anything was ever saved, i.e. a fresh install. */
-    val isEmpty: Boolean get() = prefs.all.isEmpty()
 
     /** The build whose notes were last shown (same key as the Flutter app, which stores it as an int or a long). */
     var lastSeenBuild: Long?

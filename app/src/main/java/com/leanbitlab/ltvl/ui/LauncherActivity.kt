@@ -40,7 +40,6 @@ import com.leanbitlab.ltvl.data.BackupManager
 import com.leanbitlab.ltvl.data.Category
 import com.leanbitlab.ltvl.media.IconLoader
 import com.leanbitlab.ltvl.data.CategoryKind
-import com.leanbitlab.ltvl.data.FlutterMigrator
 import com.leanbitlab.ltvl.data.HomeRow
 import com.leanbitlab.ltvl.data.LayoutData
 import com.leanbitlab.ltvl.data.LayoutMode
@@ -189,14 +188,12 @@ class LauncherActivity : Activity(), HomeHost {
     /** Brings the database in line with the installed apps, then redraws. */
     suspend fun sync() {
         withContext(app.dbDispatcher) {
-            val migrated = FlutterMigrator(this@LauncherActivity, app.db).migrate()
             val known = app.db.apps().mapTo(HashSet()) { it.packageName }
             app.apps.refresh()
             val data = app.db.readLayout()
             when {
                 data.apps.isEmpty() -> Unit
-                // A failed migration is retried next start; defaults now would block it.
-                data.categories.isEmpty() && !app.prefs.defaultsCreated && migrated -> {
+                data.categories.isEmpty() && !app.prefs.defaultsCreated -> {
                     app.db.replaceLayout(data.withDefaultCategories())
                     app.prefs.defaultsCreated = true
                 }
@@ -301,7 +298,9 @@ class LauncherActivity : Activity(), HomeHost {
     override fun open(app: AppEntry) {
         val intent = packageManager.getLeanbackLaunchIntentForPackage(app.packageName)
             ?: packageManager.getLaunchIntentForPackage(app.packageName)
-        if (intent == null || !tryStart(intent)) return
+        // No intent: the app was disabled or removed since the last sync, so say so instead of doing nothing.
+        if (intent == null) { failed(); return }
+        if (!tryStart(intent)) return
         lastFocus = focusedCard()
         val now = System.currentTimeMillis()
         edit { data -> data.updateApp(app.packageName) { it.copy(lastLaunched = now) } }
@@ -365,7 +364,7 @@ class LauncherActivity : Activity(), HomeHost {
             return
         }
         scope.launch {
-            val found = withContext(app.dbDispatcher) { queryWatchNext(applicationContext) }
+            val found = withContext(app.iconDispatcher) { queryWatchNext(applicationContext) } // a slow TV provider must not block layout writes
             if (found != watching) {
                 watching = found
                 render()
@@ -595,7 +594,8 @@ class LauncherActivity : Activity(), HomeHost {
     fun hasCustomBanner(packageName: String) = app.prefs.customBanner(packageName) != null
 
     fun clearBanner(packageName: String) {
-        app.prefs.customBanner(packageName)?.let { File(it).delete() }
+        // Only our own copy: the stored path is a setting, never trusted to point elsewhere.
+        app.prefs.customBanner(packageName)?.let { File(it).takeIf { f -> f.canonicalFile.parentFile == filesDir.canonicalFile }?.delete() }
         app.prefs.setCustomBanner(packageName, null)
         bannersChanged(packageName)
     }
@@ -676,9 +676,8 @@ class LauncherActivity : Activity(), HomeHost {
     private fun showWhatsNewIfDue() {
         val build = currentBuild()
         val last = app.prefs.lastSeenBuild
-        val fresh = app.prefs.isEmpty
         app.prefs.lastSeenBuild = build
-        if (fresh || last == null || last >= build) return
+        if (last == null || last >= build) return // null: a fresh install
         showWhatsNew()
     }
 

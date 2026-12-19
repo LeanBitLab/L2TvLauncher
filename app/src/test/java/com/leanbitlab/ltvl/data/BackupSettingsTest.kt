@@ -45,4 +45,23 @@ class BackupSettingsTest {
         backup.import(exported { put("not_ours", "x") })
         assertFalse(raw.contains("not_ours"))
     }
+
+    @Test
+    fun wholeDecimalIsStoredAsWholeNumber() {
+        backup.import(exported { put("status_bar_clock_size", 24.0) })
+        assertEquals(24, prefs.clockSize) // a float here would throw in getLong
+    }
+
+    @Test
+    fun fractionForAWholeNumberSettingIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) { backup.import(exported { put("status_bar_clock_size", 24.5) }) }
+    }
+
+    @Test
+    fun bannerPathsAreNeitherExportedNorRestored() {
+        prefs.setCustomBanner("a.b", "/data/x")
+        assertFalse(JSONObject(ByteArrayOutputStream().also(backup::export).toString()).getJSONObject("settings").has("custom_banner_a.b"))
+        backup.import(exported { put("custom_banner_a.b", "/etc/hosts") })
+        assertEquals("/data/x", prefs.customBanner("a.b"))
+    }
 }

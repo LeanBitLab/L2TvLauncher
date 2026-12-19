@@ -8,7 +8,6 @@ import java.io.InputStream
 import java.io.OutputStream
 
 internal const val PREFS = "ltv_prefs"
-internal const val MIGRATED_FLAG = "flutter_migrated"
 
 /** Drops rows that would break the database keys (duplicates, links to missing rows) so one bad row cannot block a restore. */
 internal fun LayoutData.withoutDanglingLinks(): LayoutData {
@@ -110,7 +109,8 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
         val data = db.readLayout()
         val settings = JSONObject()
         prefs.all.forEach { (key, value) ->
-            if (key != MIGRATED_FLAG && value != null) {
+            // Only our own settings: a banner path or a cache entry means nothing on another device.
+            if (expected(key) != null && value != null) {
                 settings.put(key, if (value is Set<*>) JSONArray(value) else value)
             }
         }
@@ -161,9 +161,11 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
             val source = json.getJSONObject("settings")
             for (key in source.keys()) {
                 val raw = source.get(key)
-                if (key == MIGRATED_FLAG || raw == JSONObject.NULL) continue
-                val value = if (raw is JSONArray) List(raw.length()) { raw.get(it) as String } else raw
+                if (raw == JSONObject.NULL) continue
                 val old = expected(key) ?: continue
+                var value = if (raw is JSONArray) List(raw.length()) { raw.get(it) as String } else raw
+                // Whole numbers may arrive as 18.0; a real fraction is rejected below.
+                if (old is Long && value is Double && value % 1.0 == 0.0) value = value.toLong()
                 require(sameType(old, value)) { "Invalid value for setting '$key'" }
                 settings[key] = value
             }
@@ -178,7 +180,7 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
     }
 
     /** Null: not a setting of this app, skip it. */
-    private fun expected(key: String): Any? = prefs.all[key] ?: when (key) {
+    private fun expected(key: String): Any? = when (key) {
         in BOOLEANS -> true
         in STRINGS -> ""
         in NUMBERS -> 0L
@@ -190,7 +192,7 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
         is Boolean -> value is Boolean
         is String -> value is String
         is Set<*> -> value is List<*>
-        else -> value is Number
+        else -> value is Int || value is Long // a float would crash the getLong reads
     }
 
     private fun parse(json: JSONObject): LayoutData {

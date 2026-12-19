@@ -114,7 +114,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
             cm.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
         }
         ContextCompat.registerReceiver(activity, weatherReceiver, IntentFilter(WeatherReceiver.ACTION_STORED), ContextCompat.RECEIVER_NOT_EXPORTED)
-        NotificationService.onChange = { left.post { if (started) refresh() } }
+        NotificationService.onChange = { left.post { if (started) updateBell() } } // busy apps post often: not a full refresh
         refresh()
     }
 
@@ -134,8 +134,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         val parsed = if (prefs.showWeather) WeatherReceiver.latest(app)?.let { Weather.parse(it) } else null
         show(weather, if (prefs.showWeather) (parsed ?: builtinWeather())?.text(prefs.fahrenheit, warnings) else null)
 
-        val count = NotificationService.active(prefs).size
-        show(bell, if (prefs.showNotifications && !(prefs.autoHideNotifications && count == 0)) (if (count > 0) "$count" else "") else null)
+        updateBell()
         show(network, if (prefs.showNetwork) networkText() else null)
         show(inputs, if (prefs.showInputs && inputList.isNotEmpty()) "" else null)
         show(data, if (prefs.showData) dataLabel() else null)
@@ -152,6 +151,11 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
                 show(data, if (prefs.showData) dataLabel() else null)
             }
         }
+    }
+
+    private fun updateBell() {
+        val count = NotificationService.active(prefs).size
+        show(bell, if (prefs.showNotifications && !(prefs.autoHideNotifications && count == 0)) (if (count > 0) "$count" else "") else null)
     }
 
     private fun show(view: TextView, text: String?) {
