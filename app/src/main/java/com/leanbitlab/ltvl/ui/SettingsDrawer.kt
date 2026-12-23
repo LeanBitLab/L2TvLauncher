@@ -843,7 +843,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             label to { activity.tryStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
         val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
         val entries = listOf(
-            link("GitHub Repository", "https://github.com/leanbitlab-org/LtvLauncher"),
+            link("GitHub Repository", "https://github.com/LeanBitLab/L2TvLauncher"),
             link("Website", "https://leanbitlab.github.io/LeanBitLab/"),
             link("Telegram (@LeanBitLab)", "https://t.me/LeanBitLab"),
             link("Reddit (r/LeanBitLab_)", "https://www.reddit.com/r/LeanBitLab_/"),
