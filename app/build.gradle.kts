@@ -21,7 +21,7 @@ android {
         targetSdk = 36
         // Must stay above every Flutter release (8119 on 2026-12-06) for in-place upgrades.
         versionCode = 10000
-        versionName = "2026.12.11"
+        versionName = "1.0.0"
     }
 
     // No dependency metadata blob in the APK (IzzyOnDroid/F-Droid)

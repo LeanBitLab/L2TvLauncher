@@ -15,7 +15,7 @@ private const val MAX_JSON = 1024 * 1024
 
 class Release(val version: String, val apkUrl: String)
 
-/** True if [latest] (a tag such as "v2026.12.17") is a higher version than [current]. */
+/** True if [latest] (a tag such as "v1.0.1") is a higher version than [current]. */
 internal fun isNewer(latest: String, current: String): Boolean {
     fun parts(v: String) = v.trimStart('v', 'V').split('.', '-').map { it.toIntOrNull() ?: 0 }
     val a = parts(latest)
@@ -29,7 +29,7 @@ internal fun isNewer(latest: String, current: String): Boolean {
 
 /** The APK for this device's CPU, else the universal one. */
 internal fun pickApk(names: List<String>, abis: Array<String>): String? =
-    abis.firstNotNullOfOrNull { abi -> names.firstOrNull { abi in it && it.endsWith(".apk") } }
+    abis.firstNotNullOfOrNull { abi -> names.firstOrNull { Regex(Regex.escape(abi) + "(?![A-Za-z0-9_])") in it && it.endsWith(".apk") } }
         ?: names.firstOrNull { "universal" in it && it.endsWith(".apk") }
 
 /** Blocks: run off the main thread. Null if the check failed. */
