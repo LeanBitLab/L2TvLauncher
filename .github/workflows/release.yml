@@ -2,6 +2,7 @@ name: Release
 
 # A version tag (v1.0.0) tests, builds, signs and publishes the APK.
 # A manual run does the same without publishing: the APK is attached to the run.
+# Needs the secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD.
 on:
   push:
     tags: ['v*']
