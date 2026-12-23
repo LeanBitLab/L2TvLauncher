@@ -5,21 +5,33 @@ build/
 *.apk
 *.aab
 *.hprof
+*.log
+.cxx/
 
 # Machine-local files and signing material
 local.properties
 key.properties
+keystore.properties
+signing.properties
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+.env
+.env.*
 
 # IDE and OS
 .idea/
+.vscode/
 *.iml
 captures/
 .DS_Store
 
-# AI working files, kept local
+# Working notes and assistant files, kept local
+*.draft.md
 CLAUDE.md
+CLAUDE.local.md
 AGENTS.md
 GEMINI.md
 PLAN.md
@@ -27,6 +39,13 @@ outline.md
 .claude/
 .agents/
 .pi/
+.gemini/
+.qwen/
+.cursor/
+.cursorrules
+.codex/
+.aider*
+.mcp.json
 docs/
 Pdoc/
 pdocs/
