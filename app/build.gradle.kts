@@ -19,7 +19,7 @@ android {
         applicationId = "com.leanbitlab.l2tvlauncher"
         minSdk = 21
         targetSdk = 36
-        // Must stay above every Flutter release (8119 on 2026-12-06) for in-place upgrades.
+        // Raise both for every release; the tag must be "v" + versionName
         versionCode = 10000
         versionName = "1.0.0"
     }
