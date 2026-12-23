@@ -233,7 +233,11 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         }
         // Keep the arrow keys inside the drawer: an edge press must not move focus to the cards behind it.
         // A page with only text takes focus too, so that it can be scrolled.
-        if ((0 until items.childCount).none { items.getChildAt(it).isFocusable }) items.getChildAt(items.childCount - 1)?.apply { isFocusable = true; id = View.generateViewId() }
+        if ((0 until items.childCount).none { items.getChildAt(it).isFocusable }) items.getChildAt(items.childCount - 1)?.apply {
+            isFocusable = true
+            id = View.generateViewId()
+            if (Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false // plain text: nothing to select
+        }
         val focusable = (0 until items.childCount).map(items::getChildAt).filter { it.isFocusable }
         // Bring the page title back into view with the first row.
         focusable.firstOrNull()?.setOnFocusChangeListener { _, focused -> if (focused) root.post { (root as ScrollView).smoothScrollTo(0, 0) } }
@@ -590,17 +594,12 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
 
     private fun focusBackground(): StateListDrawable {
         val density = activity.resources.displayMetrics.density
-        fun shape(color: Int, border: Int) = GradientDrawable().apply {
-            cornerRadius = 8 * density
-            setColor(color)
-            setStroke((border * density).toInt(), Color.WHITE)
-        }
-        val accent = cardStyle(prefs).accent
-        // Half-strength accent keeps white text readable on light accents.
-        val tint = Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2)
         return StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), shape(tint, 2))
-            addState(intArrayOf(), shape(0xFF2A2A2A.toInt(), 0))
+            addState(intArrayOf(android.R.attr.state_focused), focusedBox(cardStyle(prefs).accent, density))
+            addState(intArrayOf(), GradientDrawable().apply {
+                cornerRadius = 8 * density
+                setColor(0xFF2A2A2A.toInt())
+            })
         }
     }
 

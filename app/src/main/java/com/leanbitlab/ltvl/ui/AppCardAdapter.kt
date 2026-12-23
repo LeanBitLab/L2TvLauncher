@@ -95,6 +95,14 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
 private const val CARD_COLOR = 0xCC1E1E1E.toInt()
 private const val ICON_CARD_COLOR = 0xCC505358.toInt()
 
+/** The focused look of settings rows and status bar buttons: filled with the accent colour, with a white border. */
+internal fun focusedBox(accent: Int, density: Float) = GradientDrawable().apply {
+    cornerRadius = 8 * density
+    // Half-strength accent keeps white text readable on light accents.
+    setColor(Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2))
+    setStroke((2 * density).toInt(), Color.WHITE)
+}
+
 internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val density = frame.resources.displayMetrics.density
     fun shape(color: Int, radiusDp: Int, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
@@ -104,14 +112,14 @@ internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     }
     frame.background = shape(CARD_COLOR, style.cornerDp)
     frame.clipToOutline = true
-    // As in the Flutter app: a 2dp accent line on the card edge, a 2dp black line inside it, concentric with the card.
+    // A 3dp accent line on the card edge and a 2dp white line inside it, concentric with the card: one of them stands out on any picture.
     val ring = LayerDrawable(
         arrayOf(
-            shape(Color.TRANSPARENT, style.cornerDp, 2, style.accent),
-            shape(Color.TRANSPARENT, (style.cornerDp - 2).coerceAtLeast(0), 2, Color.BLACK),
+            shape(Color.TRANSPARENT, style.cornerDp, 3, style.accent),
+            shape(Color.TRANSPARENT, (style.cornerDp - 3).coerceAtLeast(0), 2, Color.WHITE),
         )
     )
-    val inset = (2 * density).toInt()
+    val inset = (3 * density).toInt()
     ring.setLayerInset(1, inset, inset, inset, inset)
     overlay.background =
         StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }
