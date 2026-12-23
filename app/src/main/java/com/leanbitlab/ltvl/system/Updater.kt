@@ -9,7 +9,7 @@ import com.leanbitlab.ltvl.media.readCapped
 import org.json.JSONObject
 import java.io.File
 
-private const val LATEST = "https://api.github.com/repos/leanbitlab-org/L2TvLauncher/releases/latest"
+private const val LATEST = "https://api.github.com/repos/LeanBitLab/L2TvLauncher/releases/latest"
 
 private const val MAX_JSON = 1024 * 1024
 

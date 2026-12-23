@@ -8,9 +8,9 @@
 
 <div align="center">
 
-[![Latest Release](https://img.shields.io/github/v/release/leanbitlab-org/L2TvLauncher?style=flat-square&color=4f46e5&label=Release)](https://github.com/leanbitlab-org/L2TvLauncher/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/leanbitlab-org/L2TvLauncher/total?style=flat-square&color=059669&label=Downloads)](https://github.com/leanbitlab-org/L2TvLauncher/releases)
-[![Stars](https://img.shields.io/github/stars/leanbitlab-org/L2TvLauncher?style=flat-square&color=dc2626&label=Stars)](https://github.com/leanbitlab-org/L2TvLauncher/stargazers)
+[![Latest Release](https://img.shields.io/github/v/release/LeanBitLab/L2TvLauncher?style=flat-square&color=4f46e5&label=Release)](https://github.com/LeanBitLab/L2TvLauncher/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/LeanBitLab/L2TvLauncher/total?style=flat-square&color=059669&label=Downloads)](https://github.com/LeanBitLab/L2TvLauncher/releases)
+[![Stars](https://img.shields.io/github/stars/LeanBitLab/L2TvLauncher?style=flat-square&color=dc2626&label=Stars)](https://github.com/LeanBitLab/L2TvLauncher/stargazers)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LeanBitLab-db2777?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/LeanBitLab)
 [![Donate on Open Collective](https://img.shields.io/badge/Donate-Open_Collective-1f6feb?style=flat-square&logo=opencollective&logoColor=white)](https://opencollective.com/leanbitlab-org)
@@ -43,7 +43,7 @@
 ## Download
 
 <p>
-  <a href="https://github.com/leanbitlab-org/L2TvLauncher/releases/latest"><img alt="Get it on GitHub" src=".github/assets/get_it_on_github.png" height="70"></a>
+  <a href="https://github.com/LeanBitLab/L2TvLauncher/releases/latest"><img alt="Get it on GitHub" src=".github/assets/get_it_on_github.png" height="70"></a>
 </p>
 
 Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google TV and Fire TV device with Android 5.0 or newer.
@@ -118,7 +118,7 @@ See [all LeanBitLab projects](https://github.com/LeanBitLab#-android-apps).
 
 ## Community
 
-[Issues](https://github.com/leanbitlab-org/L2TvLauncher/issues) • [Discussions](https://github.com/leanbitlab-org/L2TvLauncher/discussions)
+[Issues](https://github.com/LeanBitLab/L2TvLauncher/issues) • [Discussions](https://github.com/LeanBitLab/L2TvLauncher/discussions)
 
 <p align="center">
   <a href="https://discord.gg/StrXS7PZqm"><img src="https://raw.githubusercontent.com/LeanBitLab/LeanBitLab/main/badges/social-discord.svg" alt="Discord"></a>
