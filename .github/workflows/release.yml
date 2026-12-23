@@ -1,0 +1,74 @@
+name: Release
+
+# A version tag (v1.0.0) tests, builds, signs and publishes the APK.
+# A manual run does the same without publishing: the APK is attached to the run.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The app's update check only finds APKs with "universal" or a CPU type in the name
+      APK: L2TvLauncher-universal-release.apk
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches versionName
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+          cache: gradle
+
+      - name: Check translations
+        run: python3 tools/check-strings.py
+
+      - name: Test
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is empty, refusing to build an unsigned APK"
+            exit 1
+          fi
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          ./gradlew :app:assembleRelease
+          mv app/build/outputs/apk/release/app-release.apk "$APK"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$APK"
+
+      - name: Attach the APK to the run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: L2TvLauncher
+          path: ${{ env.APK }}
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$APK" --verify-tag --title "L2TvLauncher $GITHUB_REF_NAME" --notes-file app/src/main/assets/whats_new.txt
