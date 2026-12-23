@@ -54,4 +54,26 @@ class LayoutEditsTest {
         assertEquals(40, moved.updateSpacer(2, 40).spacers.first { it.id == 2L }.heightDp)
         assertEquals(listOf(2L), moved.removeSpacer(1).spacers.map { it.id })
     }
+
+    @Test
+    fun deletingACategoryKeepsItsAppsReachable() {
+        val tv = fresh.categories.first { it.name == "TV Apps" }
+        val left = fresh.toggleFavorite("a").removeCategory(tv.id).names().toMap()
+        assertEquals(listOf("s", "b"), left["Non-TV Apps"]) // "a" is still in Favorites, "b" was nowhere else
+        assertEquals(listOf("a"), left["Favorites"])
+    }
+
+    @Test
+    fun movingSkipsAppsWithoutACard() {
+        val three = LayoutData(listOf(app("a"), app("b"), app("c")), emptyList(), emptyList(), emptyList()).withDefaultCategories()
+        val tv = three.categories.first { it.name == "TV Apps" }
+        assertEquals(listOf("c", "b", "a"), three.moveApp(tv.id, "a", 1, skip = setOf("b")).appsIn(tv).map { it.packageName })
+    }
+
+    @Test
+    fun defaultRowCardsMatchTheGridCardsOnATv() {
+        val categories = LayoutData(listOf(app("a")), emptyList(), emptyList(), emptyList()).withDefaultCategories().categories
+        val gridWidth = (960 - 80) / categories.first { it.layoutMode == LayoutMode.GRID }.columnsCount.toDouble() - 12
+        for (row in categories.filter { it.layoutMode == LayoutMode.ROW }) assertEquals(gridWidth, row.rowHeightDp * 0.82 * 16 / 9, 1.0)
+    }
 }

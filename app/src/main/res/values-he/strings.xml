@@ -7,6 +7,7 @@
     <string name="accent">צבע הדגשה</string>
     <string name="app_names">הצג שמות אפליקציות</string>
     <string name="category_titles">כותרות קטגוריות</string>
+    <string name="apps_at_bottom">אפליקציות בתחתית</string>
     <string name="show_date">תאריך</string>
     <string name="auto_add">הוסף אפליקציות חדשות</string>
     <string name="categories">קטגוריות</string>
@@ -19,7 +20,7 @@
     <string name="delete">מחיקה</string>
     <string name="spacer">מרווח</string>
     <string name="height">גובה</string>
-    <string name="about">אודות LTvLauncher</string>
+    <string name="about">אודות L2TvLauncher</string>
     <string name="whats_new">מה חדש</string>
     <string name="support_us">תמכו בנו</string>
     <string name="got_it">הבנתי</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">ניקוי הכול</string>
     <string name="no_notifications">אין התראות</string>
     <string name="import_offer">LTvLauncher מותקן. כדי להעביר את הפריסה שלך, יש לייצא שם גיבוי ואז לבחור את הקובץ כאן.</string>
-    <string name="home_fix_description">פותח את LTvLauncher בלחיצה על כפתור הבית. קורא רק את מקש הבית.</string>
+    <string name="home_fix_description">פותח את L2TvLauncher בלחיצה על כפתור הבית. קורא רק את מקש הבית.</string>
     <string name="watch_remove">הסרה מהשורה הזו</string>
     <string name="watch_hide_app">הסתרת הכול מהאפליקציה הזו</string>
     <string name="hue">גוון</string>

@@ -7,6 +7,7 @@
     <string name="accent">Poudarjena barva</string>
     <string name="app_names">Pokaži imena aplikacij</string>
     <string name="category_titles">Naslovi kategorij</string>
+    <string name="apps_at_bottom">Aplikacije na dnu</string>
     <string name="show_date">Datum</string>
     <string name="auto_add">Dodaj nove aplikacije</string>
     <string name="categories">Kategorije</string>
@@ -19,7 +20,7 @@
     <string name="delete">Izbriši</string>
     <string name="spacer">Presledek</string>
     <string name="height">Višina</string>
-    <string name="about">O programu LTvLauncher</string>
+    <string name="about">O programu L2TvLauncher</string>
     <string name="whats_new">Novosti</string>
     <string name="support_us">Podprite nas</string>
     <string name="got_it">Razumem</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Počisti vse</string>
     <string name="no_notifications">Ni obvestil</string>
     <string name="import_offer">LTvLauncher je nameščen. Če želite prenesti svojo postavitev, tam izvozite varnostno kopijo in nato tukaj izberite to datoteko.</string>
-    <string name="home_fix_description">Odpre LTvLauncher ob pritisku gumba Domov. Bere samo tipko Domov.</string>
+    <string name="home_fix_description">Odpre L2TvLauncher ob pritisku gumba Domov. Bere samo tipko Domov.</string>
     <string name="watch_remove">Odstrani iz te vrstice</string>
     <string name="watch_hide_app">Skrij vse iz te aplikacije</string>
     <string name="hue">Odtenek</string>

@@ -6,6 +6,7 @@ import com.leanbitlab.ltvl.data.visiblePrograms
 import com.leanbitlab.ltvl.data.queryWatchNext
 import com.leanbitlab.ltvl.data.canReadWatchNext
 import com.leanbitlab.ltvl.data.WatchProgram
+import android.animation.ValueAnimator
 import android.media.tv.TvContract
 import android.graphics.Bitmap
 import android.database.ContentObserver
@@ -23,6 +24,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.SoundEffectConstants
 import android.view.View
@@ -30,6 +32,7 @@ import android.view.ViewGroup
 import android.window.OnBackInvokedDispatcher
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.os.ConfigurationCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -52,6 +55,8 @@ import com.leanbitlab.ltvl.data.withDefaultCategories
 import com.leanbitlab.ltvl.databinding.ActivityLauncherBinding
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,6 +71,7 @@ class LauncherActivity : Activity(), HomeHost {
     private val app by lazy { application as LtvApp }
     private lateinit var views: ActivityLauncherBinding
     private val categories by lazy { CategoryAdapter(this) }
+    private val homeLayout by lazy { HomeLayoutManager(this, categories::firstRowBelowClock) }
     private var drawer: SettingsDrawer? = null
 
     override val scope = MainScope()
@@ -101,11 +107,25 @@ class LauncherActivity : Activity(), HomeHost {
         super.onCreate(savedInstanceState)
         views = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(views.root)
+        // The picker can outlive this process.
+        savedInstanceState?.getString("pictureTarget")?.let { pictureTarget = it }
+        bannerFor = savedInstanceState?.getString("bannerFor")
         style = cardStyle(app.prefs)
         statusBar = StatusBar(this, views.statusLeft, views.statusRight)
-        views.root.viewTreeObserver.addOnGlobalFocusChangeListener { _, focus -> applyStatusBarVisibility(focus) }
+        // A chip that changes width leaves the clock more or less room.
+        for (beside in listOf(views.statusLeft, statusBar.weather)) beside.addOnLayoutChangeListener { v, l, _, r, _, oldL, _, oldR, _ ->
+            if (r - l != oldR - oldL) v.post { updateClock() }
+        }
+        views.root.viewTreeObserver.addOnGlobalFocusChangeListener { _, focus ->
+            applyStatusBarVisibility(focus)
+            if (focus != null) views.categories.post { showBigClockAbove(focus) }
+        }
         applyStatusBarVisibility(null)
-        views.categories.layoutManager = LinearLayoutManager(this)
+        views.categories.layoutManager = homeLayout
+        views.categories.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = fadeClocks()
+        })
+        views.categories.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fadeClocks() }
         views.categories.itemAnimator = null
         views.categories.isFocusable = false // only cards take focus: a list is an invisible stop
         views.categories.adapter = categories
@@ -118,8 +138,25 @@ class LauncherActivity : Activity(), HomeHost {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
-        packageReceiver = app.apps.watch { scope.launch { sync() } }
+        packageReceiver = app.apps.watch {
+            // A store updating many apps sends a burst: one scan covers it.
+            if (syncQueued) return@watch
+            syncQueued = true
+            scope.launch {
+                delay(500)
+                syncQueued = false
+                sync(onlyIfChanged = true)
+            }
+        }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("pictureTarget", pictureTarget)
+        outState.putString("bannerFor", bannerFor)
+    }
+
+    private var syncQueued = false
 
     private var watching: List<WatchProgram> = emptyList()
 
@@ -129,6 +166,9 @@ class LauncherActivity : Activity(), HomeHost {
 
     override fun onStart() {
         super.onStart()
+        // Before the first frame, or the gradient shows until the picture is loaded again.
+        app.wallpaper.cached(app.prefs.timeBasedWallpaper)?.let(views.wallpaper::setImageBitmap)
+        focusAnimator()?.resume()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
             addAction(Intent.ACTION_TIME_CHANGED)
@@ -137,7 +177,9 @@ class LauncherActivity : Activity(), HomeHost {
         ContextCompat.registerReceiver(this, clockReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         updateClock()
         statusBar.start()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canReadWatchNext(this)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canReadWatchNext(this) &&
+            packageManager.resolveContentProvider(TvContract.AUTHORITY, 0) != null // some boxes have none, and registering would throw
+        ) {
             contentResolver.registerContentObserver(TvContract.WatchNextPrograms.CONTENT_URI, true, watchObserver)
         }
     }
@@ -157,11 +199,16 @@ class LauncherActivity : Activity(), HomeHost {
         super.onPause()
     }
 
+    /** The breathing ring of the focused card, which would otherwise keep running behind other apps. */
+    private fun focusAnimator() = currentFocus?.findViewById<View>(R.id.ring)?.getTag(R.id.ring) as? ValueAnimator
+
     override fun onStop() {
+        focusAnimator()?.pause()
         unregisterReceiver(clockReceiver)
         statusBar.stop()
         contentResolver.unregisterContentObserver(watchObserver) // a no-op if never registered
         views.wallpaper.setImageDrawable(null)
+        dropPictures(views.categories) // onResume draws the rows again
         super.onStop()
     }
 
@@ -174,9 +221,16 @@ class LauncherActivity : Activity(), HomeHost {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         moving = null
+        // Home pressed while already on the home screen: go to the top. Coming back from an app keeps its card focused.
+        goToTop = intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0
+        if (goToTop) lastFocus = null
         closeDrawer()
-        views.categories.scrollToPosition(0)
     }
+
+    private var goToTop = false
+
+    /** A card has had focus, so a focused status chip is the user's choice and not the initial state. */
+    private var cardsFocused = false
 
     override fun onUserInteraction() = resetIdle()
 
@@ -186,10 +240,10 @@ class LauncherActivity : Activity(), HomeHost {
     }
 
     /** Brings the database in line with the installed apps, then redraws. */
-    suspend fun sync() {
-        withContext(app.dbDispatcher) {
+    suspend fun sync(onlyIfChanged: Boolean = false) {
+        val changed = withContext(app.dbDispatcher) {
             val known = app.db.apps().mapTo(HashSet()) { it.packageName }
-            app.apps.refresh()
+            val changed = app.apps.refresh()
             val data = app.db.readLayout()
             when {
                 data.apps.isEmpty() -> Unit
@@ -202,15 +256,19 @@ class LauncherActivity : Activity(), HomeHost {
                     if (new.isNotEmpty()) app.db.replaceLayout(data.placeNewApps(new))
                 }
             }
+            changed
         }
+        if (onlyIfChanged && !changed) return
         style = cardStyle(app.prefs)
         reload()
     }
 
     private suspend fun reload() {
-        layout = withContext(app.dbDispatcher) { app.db.readLayout() }
+        val stored = withContext(app.dbDispatcher) { app.db.readLayout() }
+        layout = stored.copy(apps = stored.apps.filterNot { it.packageName in app.apps.disabled })
+        if (layout.apps.none { it.packageName == moving?.second }) moving = null // uninstalled while being moved
         render()
-        drawer?.refresh()
+        drawer?.refresh() // its page shows what changed
     }
 
     /** Applies a layout change and redraws. */
@@ -235,8 +293,10 @@ class LauncherActivity : Activity(), HomeHost {
 
     private fun render() {
         // While a card is being moved it is the focus target, whatever the previous redraw left focused.
-        val focus = moving ?: focusedCard() ?: lastFocus
-        val hadFocus = drawer?.isOpen != true
+        val focus = if (goToTop) null else moving ?: focusedCard() ?: lastFocus
+        val onChip = cardsFocused && !goToTop && views.statusBar.hasFocus()
+        val hadFocus = drawer?.isOpen != true && !onChip
+        goToTop = false
         var rows = layout.homeRows()
         // Nothing arranged yet (or migration pending): still show every app.
         if (layout.categories.isEmpty()) {
@@ -251,6 +311,7 @@ class LauncherActivity : Activity(), HomeHost {
             rows = rows.toMutableList()
                 .apply { add(app.prefs.watchOrder.coerceIn(0, size), HomeRow.Watch(shown)) }
         }
+        if (app.prefs.appsAtBottom && rows.any { it !is HomeRow.Gap }) rows = listOf(HomeRow.Clock) + rows
         categories.submit(rows)
         if (hadFocus) views.categories.post { restoreFocus(focus) }
     }
@@ -274,9 +335,9 @@ class LauncherActivity : Activity(), HomeHost {
         val rows = categories.rows
         val row = rows.indexOfFirst {
             (it is HomeRow.Apps && it.category.id == focus?.first) || (it is HomeRow.Watch && focus?.first == WATCH_ROW_ID)
-        }.takeIf { it >= 0 } ?: rows.indexOfFirst { it !is HomeRow.Gap }
+        }.takeIf { it >= 0 } ?: rows.indexOfFirst { it is HomeRow.Apps || it is HomeRow.Watch }
         if (row < 0) return
-        views.categories.scrollToPosition(row)
+        views.categories.scrollToPosition(if (focus == null || row == categories.firstRowBelowClock()) 0 else row) // a leading spacer or clock belongs to the top
         views.categories.post {
             val holder = views.categories.findViewHolderForAdapterPosition(row)
             val (cards, found) = when (holder) {
@@ -287,7 +348,7 @@ class LauncherActivity : Activity(), HomeHost {
             val position = found?.coerceAtLeast(0) ?: 0
             cards.scrollToPosition(position)
             cards.post {
-                cards.findViewHolderForAdapterPosition(position)?.itemView?.requestFocusFromTouch() // also after a touch or mouse
+                if (cards.findViewHolderForAdapterPosition(position)?.itemView?.requestFocusFromTouch() == true) cardsFocused = true // also after a touch or mouse
             }
         }
     }
@@ -314,7 +375,7 @@ class LauncherActivity : Activity(), HomeHost {
     override val showDescription get() = app.prefs.watchDescription
 
     override suspend fun loadPoster(program: WatchProgram, width: Int, height: Int): Bitmap? =
-        withContext(app.iconDispatcher) { app.posters.load(program, width, height) }
+        withContext(app.netDispatcher) { app.posters.load(program, width, height) }
 
     override fun open(program: WatchProgram) {
         val intent = watchIntent(program.intentUri)
@@ -353,7 +414,7 @@ class LauncherActivity : Activity(), HomeHost {
         when (it) {
             is HomeRow.Apps -> it.category.name
             is HomeRow.Gap -> getString(R.string.spacer)
-            is HomeRow.Watch -> null
+            HomeRow.Clock, is HomeRow.Watch -> null
         }
     }
 
@@ -415,7 +476,7 @@ class LauncherActivity : Activity(), HomeHost {
                 else -> 0
             }
             if (step != 0) {
-                if (down) edit { it.moveApp(categoryId, packageName, step) }
+                if (down) edit { it.moveApp(categoryId, packageName, step, app.apps.disabled) }
                 return true
             }
             if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
@@ -425,7 +486,6 @@ class LauncherActivity : Activity(), HomeHost {
         }
         val open = drawer?.isOpen == true
         val arrow = code in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT
-        if (down && arrow && app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
         if (down && event.repeatCount == 0) {
             when {
                 code == KeyEvent.KEYCODE_MENU -> {
@@ -433,6 +493,7 @@ class LauncherActivity : Activity(), HomeHost {
                     return true
                 }
                 open && code == endKey && currentFocus !is GradientSlider -> {
+                    if (app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
                     closeDrawer()
                     return true
                 }
@@ -445,6 +506,8 @@ class LauncherActivity : Activity(), HomeHost {
         }
         val before = currentFocus
         val handled = super.dispatchKeyEvent(event)
+        // An arrow nobody handled moves focus the system's way, which plays its own sound.
+        if (down && arrow && handled && app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
         // A hidden bar cannot be reached by focus search: Up at the top brings it back.
         if (down && code == KeyEvent.KEYCODE_DPAD_UP && !open && currentFocus === before && views.statusBar.visibility == View.GONE) {
             views.statusBar.visibility = View.VISIBLE
@@ -493,6 +556,7 @@ class LauncherActivity : Activity(), HomeHost {
     fun toggleDrawer() = if (drawer?.isOpen == true) closeDrawer() else openDrawer()
 
     private fun openDrawer() {
+        moving = null
         lastFocus = focusedCard()
         val current = drawer ?: SettingsDrawer(this, views.drawerStub.inflate() as ViewGroup).also { drawer = it }
         views.categories.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
@@ -514,24 +578,65 @@ class LauncherActivity : Activity(), HomeHost {
         restoreFocus(lastFocus)
     }
 
+    /** The language chosen in the app, which can differ from the system's. */
+    val locale: Locale get() = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+
+    override var clock = "" to ""
+        private set
+
     private fun updateClock() {
         val now = Date()
         fun format(pattern: String) =
-            runCatching { SimpleDateFormat(pattern, Locale.getDefault()).format(now) }.getOrNull()
+            runCatching { SimpleDateFormat(pattern, locale).format(now) }.getOrDefault("")
+        val shown = (if (app.prefs.showTime) format(app.prefs.timeFormat) else "") to (if (app.prefs.showDate) format(app.prefs.dateFormat) else "")
+        if (shown != clock) {
+            clock = shown
+            if (categories.firstRowBelowClock() > 0) categories.notifyItemChanged(0)
+        }
         views.clock.textSize = app.prefs.clockSize.toFloat()
-        views.clock.text = listOfNotNull(
-            if (app.prefs.showDate) format(app.prefs.dateFormat) else null,
-            if (app.prefs.showTime) format(app.prefs.timeFormat) else null,
-        ).joinToString("   ")
+        views.clock.text = listOf(shown.second, shown.first).filter { it.isNotEmpty() }.joinToString("   ")
+        views.clock.visibility = if (views.clock.text.isEmpty()) View.GONE else View.VISIBLE
+        // Shrinks to one line when many chips are on, instead of wrapping and pushing the apps down.
+        val bar = views.statusBar
+        val weather = statusBar.weather.let { if (it.visibility == View.VISIBLE) it.width + (it.layoutParams as ViewGroup.MarginLayoutParams).run { marginStart + marginEnd } else 0 }
+        val free = bar.width - bar.paddingStart - bar.paddingEnd - views.statusLeft.width - weather - views.clock.paddingStart - views.clock.paddingEnd
+        val wanted = views.clock.paint.measureText(views.clock.text.toString())
+        if (free in 1 until wanted.toInt()) views.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, views.clock.textSize * free / wanted) // no widths before the first layout
     }
+
+    /** Going back up to the first row brings the big clock back, unless the row is too tall and a lower line of it has focus. */
+    private fun showBigClockAbove(card: View) {
+        val row = views.categories.findContainingItemView(card) ?: return
+        if (views.categories.getChildAdapterPosition(row) != categories.firstRowBelowClock() || !views.categories.canScrollVertically(-1)) return
+        if (homeLayout.fits || card.top <= (card.parent as View).paddingTop) views.categories.smoothScrollToPosition(0)
+    }
+
+    /** The small clock takes over while the big one is scrolled away, and the next rows appear as they come up instead of being cut off below the first. */
+    private fun fadeClocks() {
+        val on = categories.firstRowBelowClock() > 0
+        val distance = 40 * resources.displayMetrics.density
+        val end = views.categories.height - views.categories.paddingBottom
+        for (i in 0 until views.categories.childCount) views.categories.getChildAt(i).let { it.alpha = if (on) ((end - it.top) / distance).coerceIn(0f, 1f) else 1f }
+        val row = if (on) homeLayout.findViewByPosition(0) as? ViewGroup else null
+        val top = row?.let { r -> (0 until r.childCount).map(r::getChildAt).firstOrNull { it.visibility == View.VISIBLE }?.let { r.top + it.top } }
+        val big = if (top == null) 0f else (1 + top / distance).coerceIn(0f, 1f)
+        row?.alpha = big
+        views.clock.alpha = 1 - big
+    }
+
+    private var wallpaperJob: Job? = null
 
     private fun loadWallpaper() {
         val backdrop = BACKDROPS.find { it.id == app.prefs.gradientId } ?: BACKDROPS.first()
-        views.root.background = backdrop.drawable(resources.displayMetrics)
+        val gradient = backdrop.drawable(resources.displayMetrics)
+        views.root.background = gradient
         val timeBased = app.prefs.timeBasedWallpaper
-        scope.launch {
+        wallpaperJob?.cancel() // an older, slower load must not replace this one
+        wallpaperJob = scope.launch {
             val bitmap = withContext(app.iconDispatcher) { app.wallpaper.load(timeBased) }
             views.wallpaper.setImageBitmap(bitmap)
+            // A picture covers the whole screen: do not paint the gradient under it on every frame.
+            views.root.background = if (bitmap == null || bitmap.hasAlpha()) gradient else null
         }
     }
 
@@ -551,7 +656,7 @@ class LauncherActivity : Activity(), HomeHost {
 
     /** A gradient replaces any picture, which would otherwise stay on top of it. */
     fun setBackdrop(id: String) {
-        listOf("wallpaper", "wallpaper_day", "wallpaper_night").forEach { File(filesDir, it).delete() }
+        File(filesDir, "wallpaper").delete() // the day and night pictures stay for when that mode is turned on again
         app.prefs.gradientId = id
         app.prefs.timeBasedWallpaper = false
         app.wallpaper.release()
@@ -686,7 +791,7 @@ class LauncherActivity : Activity(), HomeHost {
 
     private fun showWhatsNew() {
         val notes = whatsNewNotes() ?: return
-        menu(this, "${getString(R.string.whats_new)} (${packageManager.getPackageInfo(packageName, 0).versionName})",
+        menu(this, "${getString(R.string.whats_new)} (v${packageManager.getPackageInfo(packageName, 0).versionName})",
             listOf(getString(R.string.got_it) to {}), notes.joinToString("\n") { "•  $it" })
     }
 

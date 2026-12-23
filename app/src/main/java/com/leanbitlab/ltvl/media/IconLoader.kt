@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.PrefsStore
@@ -32,7 +33,11 @@ class IconLoader(
         }
         val image = listOf(true, false).firstNotNullOfOrNull { banner ->
             disk.get(app.packageName, app.versionCode, banner)?.let { CardImage(it, banner) }
-        } ?: render(app)?.also { disk.put(app.packageName, app.versionCode, it.bitmap, it.isBanner) }
+        } ?: render(app)?.let {
+            disk.put(app.packageName, app.versionCode, it.bitmap, it.isBanner)
+            // Half the memory, as when it is read back from the disk cache.
+            if (it.isBanner && !it.bitmap.hasAlpha()) it.copy(bitmap = it.bitmap.copy(Bitmap.Config.RGB_565, false)) else it
+        }
         image?.let { memory.put(key(app, it.isBanner), it.bitmap) }
         return image
     }
@@ -40,7 +45,7 @@ class IconLoader(
     /** The user's own banner, if one is set and its file still opens. */
     private fun custom(app: AppEntry): Bitmap? {
         val file = prefs.customBanner(app.packageName)?.let(::File)?.takeIf { it.isFile } ?: return null
-        return decode(file)
+        return decode(file, Bitmap.Config.RGB_565)
     }
 
     /** After a custom banner was set or cleared. */
@@ -75,17 +80,19 @@ class IconLoader(
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
             drawable.setBounds(0, 0, width, height)
             drawable.draw(Canvas(it))
+            if ((drawable as? BitmapDrawable)?.bitmap?.hasAlpha() == false) it.setHasAlpha(false)
         }
     }
 
     companion object {
-        /** Reads an image no wider than a card needs: a photo straight from a camera would not fit in memory. */
-        fun decode(file: File, maxWidth: Int = 640): Bitmap? {
+        /** Reads an image no larger than a card needs: a photo straight from a camera would not fit in memory. */
+        fun decode(file: File, config: Bitmap.Config = Bitmap.Config.ARGB_8888): Bitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
-            return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+            return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply {
+                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, 640, 1280)
+                inPreferredConfig = config // ignored for pictures with transparency
+            })
         }
     }
 }

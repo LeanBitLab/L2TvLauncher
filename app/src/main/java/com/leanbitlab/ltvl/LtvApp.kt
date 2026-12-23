@@ -23,6 +23,9 @@ class LtvApp : Application() {
     val posters by lazy { PosterLoader(this, bitmaps) }
     @OptIn(ExperimentalCoroutinesApi::class)
     val iconDispatcher = Dispatchers.IO.limitedParallelism(2)
+    /** Network waits must not hold up icons and the wallpaper. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val netDispatcher = Dispatchers.IO.limitedParallelism(2)
     /** One writer at a time, so layout edits cannot overwrite each other. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -31,11 +34,12 @@ class LtvApp : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) evictBitmaps()
+        // Kept (about 4 MB) while merely hidden, so the home screen returns with its picture; dropped when memory runs short.
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) wallpaper.release()
     }
 
     /** Also for the screensaver to call when it starts. */
     fun evictBitmaps() {
         bitmaps.evictAll()
-        wallpaper.release()
     }
 }

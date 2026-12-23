@@ -20,24 +20,25 @@
             android:id="@+id/status_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:gravity="top"
             android:orientation="horizontal"
             android:paddingHorizontal="48dp"
             android:paddingTop="27dp">
 
             <LinearLayout
                 android:id="@+id/status_left"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_vertical|start"
+                android:gravity="top|start"
                 android:orientation="horizontal" />
 
             <LinearLayout
                 android:id="@+id/status_right"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical|end"
+                android:layout_weight="1"
+                android:baselineAligned="false"
+                android:gravity="top|end"
                 android:orientation="horizontal">
 
                 <TextView

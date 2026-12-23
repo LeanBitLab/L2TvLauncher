@@ -7,6 +7,7 @@
     <string name="accent">لون التمييز</string>
     <string name="app_names">إظهار أسماء التطبيقات</string>
     <string name="category_titles">إظهار عناوين الفئات</string>
+    <string name="apps_at_bottom">التطبيقات في الأسفل</string>
     <string name="show_date">التاريخ</string>
     <string name="auto_add">إضافة التطبيقات الجديدة تلقائياً</string>
     <string name="categories">الفئات</string>
@@ -19,7 +20,7 @@
     <string name="delete">حذف</string>
     <string name="spacer">فاصل</string>
     <string name="height">الارتفاع</string>
-    <string name="about">حول LTvLauncher</string>
+    <string name="about">حول L2TvLauncher</string>
     <string name="whats_new">ما الجديد</string>
     <string name="support_us">ادعمنا</string>
     <string name="got_it">حسنًا</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">مسح الكل</string>
     <string name="no_notifications">لا توجد إشعارات</string>
     <string name="import_offer">LTvLauncher مثبت. لنقل تخطيطك، صدّر نسخة احتياطية هناك ثم اختر الملف هنا.</string>
-    <string name="home_fix_description">يفتح LTvLauncher عند الضغط على زر الصفحة الرئيسية. يقرأ هذا الزر فقط.</string>
+    <string name="home_fix_description">يفتح L2TvLauncher عند الضغط على زر الصفحة الرئيسية. يقرأ هذا الزر فقط.</string>
     <string name="watch_remove">إزالة من هذا الصف</string>
     <string name="watch_hide_app">إخفاء كل شيء من هذا التطبيق</string>
     <string name="hue">تدرج اللون</string>

@@ -7,6 +7,7 @@
     <string name="accent">强调色</string>
     <string name="app_names">显示应用名称</string>
     <string name="category_titles">分类标题</string>
+    <string name="apps_at_bottom">应用显示在底部</string>
     <string name="show_date">日期</string>
     <string name="auto_add">自动添加新应用</string>
     <string name="categories">类别</string>
@@ -19,7 +20,7 @@
     <string name="delete">删除</string>
     <string name="spacer">间隔</string>
     <string name="height">高度</string>
-    <string name="about">关于 LTvLauncher</string>
+    <string name="about">关于 L2TvLauncher</string>
     <string name="whats_new">新功能</string>
     <string name="support_us">支持我们</string>
     <string name="got_it">知道了</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">全部清除</string>
     <string name="no_notifications">没有通知</string>
     <string name="import_offer">已安装 LTvLauncher。要迁移您的布局，请先在其中导出备份，然后在此选择该文件。</string>
-    <string name="home_fix_description">按下 Home 键时打开 LTvLauncher。它只读取 Home 键。</string>
+    <string name="home_fix_description">按下 Home 键时打开 L2TvLauncher。它只读取 Home 键。</string>
     <string name="watch_remove">从此行移除</string>
     <string name="watch_hide_app">隐藏此应用的所有内容</string>
     <string name="hue">色相</string>

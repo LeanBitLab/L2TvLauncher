@@ -7,6 +7,7 @@
     <string name="accent">Vurgu Rengi</string>
     <string name="app_names">Uygulama adlarını göster</string>
     <string name="category_titles">Kategori başlıkları</string>
+    <string name="apps_at_bottom">Uygulamalar altta</string>
     <string name="show_date">Tarih</string>
     <string name="auto_add">Yeni uygulamaları ekle</string>
     <string name="categories">Kategoriler</string>
@@ -19,7 +20,7 @@
     <string name="delete">Sil</string>
     <string name="spacer">Ayırıcı</string>
     <string name="height">Yükseklik</string>
-    <string name="about">LTvLauncher Hakkında</string>
+    <string name="about">L2TvLauncher Hakkında</string>
     <string name="whats_new">Yenilikler</string>
     <string name="support_us">Bizi destekleyin</string>
     <string name="got_it">Anladım</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Tümünü temizle</string>
     <string name="no_notifications">Bildirim yok</string>
     <string name="import_offer">LTvLauncher yüklü. Düzeninizi taşımak için orada bir yedek dışa aktarın, ardından o dosyayı burada seçin.</string>
-    <string name="home_fix_description">Ana Sayfa tuşuna bastığınızda LTvLauncher\'ı açar. Yalnızca Ana Sayfa tuşunu okur.</string>
+    <string name="home_fix_description">Ana Sayfa tuşuna bastığınızda L2TvLauncher\'ı açar. Yalnızca Ana Sayfa tuşunu okur.</string>
     <string name="watch_remove">Bu satırdan kaldır</string>
     <string name="watch_hide_app">Bu uygulamanın her şeyini gizle</string>
     <string name="hue">Ton</string>

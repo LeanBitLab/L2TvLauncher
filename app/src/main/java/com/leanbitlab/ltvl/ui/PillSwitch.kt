@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
+import androidx.core.graphics.ColorUtils
 
 /** A rounded on/off switch in the Material 3 look: outlined with a small thumb when off, filled with a ticked thumb when on. Drawn, so it works on every API level. */
 class PillSwitch(context: Context, private val on: Boolean, private val accent: Int) : View(context) {
@@ -32,9 +33,10 @@ class PillSwitch(context: Context, private val on: Boolean, private val accent: 
             rect.set(stroke / 2, stroke / 2, w - stroke / 2, h - stroke / 2)
             canvas.drawRoundRect(rect, h / 2, h / 2, paint)
         }
-        val cx = if (on) w - h / 2 else h / 2
+        val cx = if (on != (layoutDirection == LAYOUT_DIRECTION_RTL)) w - h / 2 else h / 2
         paint.style = Paint.Style.FILL
-        paint.color = if (on) Color.WHITE else OUTLINE
+        // A white thumb would vanish on a light accent.
+        paint.color = if (!on) OUTLINE else if (ColorUtils.calculateLuminance(accent) > 0.6) Color.BLACK else Color.WHITE
         canvas.drawCircle(cx, h / 2, (if (on) 12 else 8) * d, paint)
         if (on) {
             paint.style = Paint.Style.STROKE

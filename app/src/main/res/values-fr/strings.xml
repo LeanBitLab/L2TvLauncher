@@ -7,6 +7,7 @@
     <string name="accent">Couleur d\'accentuation</string>
     <string name="app_names">Afficher les noms d’apps</string>
     <string name="category_titles">Titres de catégories</string>
+    <string name="apps_at_bottom">Applications en bas</string>
     <string name="show_date">Date</string>
     <string name="auto_add">Ajouter les nouvelles apps</string>
     <string name="categories">Catégories</string>
@@ -19,7 +20,7 @@
     <string name="delete">Supprimer</string>
     <string name="spacer">Espace</string>
     <string name="height">Hauteur</string>
-    <string name="about">À propos de LTvLauncher</string>
+    <string name="about">À propos de L2TvLauncher</string>
     <string name="whats_new">Nouveautés</string>
     <string name="support_us">Nous soutenir</string>
     <string name="got_it">Compris</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Tout effacer</string>
     <string name="no_notifications">Aucune notification</string>
     <string name="import_offer">LTvLauncher est installé. Pour reprendre votre disposition, exportez-y une sauvegarde, puis choisissez ce fichier ici.</string>
-    <string name="home_fix_description">Ouvre LTvLauncher quand vous appuyez sur Accueil. Seule la touche Accueil est lue.</string>
+    <string name="home_fix_description">Ouvre L2TvLauncher quand vous appuyez sur Accueil. Seule la touche Accueil est lue.</string>
     <string name="watch_remove">Retirer de cette ligne</string>
     <string name="watch_hide_app">Tout masquer de cette application</string>
     <string name="hue">Teinte</string>

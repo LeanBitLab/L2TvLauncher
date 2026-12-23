@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
@@ -15,6 +16,10 @@ import com.leanbitlab.ltvl.data.LtvDbHelper
  * All calls except [watch] block: run them off the main thread.
  */
 class AppRepository(private val context: Context, private val db: LtvDbHelper, private val onRemoved: (String) -> Unit = {}) {
+
+    /** Installed but disabled: their place in the layout is kept, but they cannot be opened, so they are not shown. */
+    @Volatile var disabled: Set<String> = emptySet()
+        private set
 
     /** Returns true if anything changed. */
     fun refresh(): Boolean {
@@ -29,7 +34,10 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
             db.deleteApps(removed)
             removed.forEach(onRemoved) // a reinstall with the same version code must not show the old icon
         }
-        return changed.isNotEmpty() || removed.isNotEmpty()
+        val nowDisabled = (missing - removed.toSet()).filterTo(HashSet(), ::isDisabled)
+        val toggled = nowDisabled != disabled
+        disabled = nowDisabled
+        return changed.isNotEmpty() || removed.isNotEmpty() || toggled
     }
 
     /** Calls [onChange] on the main thread after a package changes. Pass the result to [unwatch] when done. */
@@ -57,9 +65,15 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
     /** Must go through the context that registered the receiver. */
     fun unwatch(receiver: BroadcastReceiver) = context.unregisterReceiver(receiver)
 
+    // The flag also finds apps on an unmounted drive or in the middle of an update: deleting those would lose their place.
     private fun isInstalled(name: String) = try {
-        context.packageManager.getPackageInfo(name, 0); true
+        context.packageManager.getPackageInfo(name, PackageManager.GET_UNINSTALLED_PACKAGES); true
     } catch (_: PackageManager.NameNotFoundException) { false }
+
+    private fun isDisabled(name: String) = try {
+        val info = context.packageManager.getApplicationInfo(name, PackageManager.GET_UNINSTALLED_PACKAGES)
+        !info.enabled || info.flags and ApplicationInfo.FLAG_INSTALLED == 0
+    } catch (_: PackageManager.NameNotFoundException) { true }
 
     private fun installedApps(): List<AppEntry> {
         val pm = context.packageManager

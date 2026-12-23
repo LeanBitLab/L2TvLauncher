@@ -7,6 +7,7 @@
     <string name="accent">Cor de destaque</string>
     <string name="app_names">Mostrar nomes dos apps</string>
     <string name="category_titles">Títulos de categoria</string>
+    <string name="apps_at_bottom">Aplicativos na parte inferior</string>
     <string name="show_date">Data</string>
     <string name="auto_add">Adicionar apps novos</string>
     <string name="categories">Categorias</string>
@@ -19,7 +20,7 @@
     <string name="delete">Excluir</string>
     <string name="spacer">Espaçador</string>
     <string name="height">Altura</string>
-    <string name="about">Sobre o LTvLauncher</string>
+    <string name="about">Sobre o L2TvLauncher</string>
     <string name="whats_new">Novidades</string>
     <string name="support_us">Apoie-nos</string>
     <string name="got_it">Entendi</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Limpar tudo</string>
     <string name="no_notifications">Nenhuma notificação</string>
     <string name="import_offer">O LTvLauncher está instalado. Para trazer seu layout, exporte um backup lá e escolha esse arquivo aqui.</string>
-    <string name="home_fix_description">Abre o LTvLauncher quando você pressiona Home. Ele só lê a tecla Home.</string>
+    <string name="home_fix_description">Abre o L2TvLauncher quando você pressiona Home. Ele só lê a tecla Home.</string>
     <string name="watch_remove">Remover desta linha</string>
     <string name="watch_hide_app">Ocultar tudo deste app</string>
     <string name="hue">Matiz</string>

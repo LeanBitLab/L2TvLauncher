@@ -27,6 +27,7 @@ class PosterLoader(private val context: Context, private val memory: BitmapMemor
                 options.inSampleSize *= 2
             }
             options.inJustDecodeBounds = false
+            options.inPreferredConfig = Bitmap.Config.RGB_565 // half the memory; ignored for pictures with transparency
             decode()?.also { memory.put(key, it) }
         } catch (_: Exception) {
             null // another app's file: the card stays plain

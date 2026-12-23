@@ -72,4 +72,14 @@ class LtvDbHelperTest {
         ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getLong(1)) } }
         assertEquals(listOf(50L to 5L, 40L to 4L), rows)
     }
+
+    @Test
+    fun usageSurvivesAWrongClock() {
+        db.recordUsage(20261231, 100, 10)
+        db.recordUsage(20261223, 150, 15) // the clock was a week ahead and is corrected
+        db.recordUsage(20261223, 170, 17)
+        val rx = db.readableDatabase.rawQuery("SELECT rx_bytes FROM daily_data_usage WHERE day_key = 20261223", null)
+            .use { c -> c.moveToFirst(); c.getLong(0) }
+        assertEquals(70L, rx)
+    }
 }

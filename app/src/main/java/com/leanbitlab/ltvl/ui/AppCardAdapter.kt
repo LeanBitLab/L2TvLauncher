@@ -69,9 +69,9 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
 
         holder.job?.cancel()
         val cached = host.icons.cached(app)
-        show(b.image, cached)
+        show(b, app, cached)
         if (cached == null) {
-            holder.job = host.scope.launch { show(b.image, host.loadIcon(app)) }
+            holder.job = host.scope.launch { show(b, app, host.loadIcon(app)) }
         }
     }
 
@@ -80,13 +80,20 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         reset(holder.binding.root)
     }
 
-    private fun show(view: ImageView, image: CardImage?) {
+    private fun show(b: ItemCardBinding, app: AppEntry, image: CardImage?) {
+        val view = b.image
+        // Many plain icons are dark discs, which vanish on the dark card. Until the picture is here, go by the kind of app.
+        val isBanner = image?.isBanner ?: !app.isSideloaded
+        (b.frame.background as GradientDrawable).setColor(if (isBanner) CARD_COLOR else ICON_CARD_COLOR)
         val padding = if (image?.isBanner == false) height / 8 else 0
         view.setPadding(padding, padding, padding, padding)
         view.scaleType = if (image?.isBanner == true) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
         view.setImageBitmap(image?.bitmap)
     }
 }
+
+private const val CARD_COLOR = 0xCC1E1E1E.toInt()
+private const val ICON_CARD_COLOR = 0xCC505358.toInt()
 
 internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val density = frame.resources.displayMetrics.density
@@ -95,7 +102,7 @@ internal fun decorate(frame: View, overlay: View, style: CardStyle) {
         setColor(color)
         if (stroke > 0) setStroke((stroke * density).toInt(), strokeColor)
     }
-    frame.background = shape(Color.parseColor("#CC1E1E1E"), style.cornerDp)
+    frame.background = shape(CARD_COLOR, style.cornerDp)
     frame.clipToOutline = true
     // As in the Flutter app: a 2dp accent line on the card edge, a 2dp black line inside it, concentric with the card.
     val ring = LayerDrawable(
@@ -156,11 +163,11 @@ internal fun lift(view: View, focused: Boolean, style: CardStyle) {
     (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
     ring.alpha = 1f
     if (focused && style.pulse && !style.hideRing) {
-        // The ring breathes between 40% and full opacity while the card has focus.
+        // The ring breathes between 40% and full opacity, then stays: an endless animation redraws the idle screen on every frame.
         ring.setTag(R.id.ring, ValueAnimator.ofFloat(1f, 0.4f).apply {
             duration = 700
             repeatMode = ValueAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
+            repeatCount = 7 // four breaths, 5.6 seconds, ending at full opacity
             addUpdateListener { ring.alpha = it.animatedValue as Float }
             start()
         })

@@ -44,14 +44,17 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
             "${(program.progress * 100).toInt()}%".takeIf { host.showPercentage && program.progress > 0 },
             program.description.takeIf { host.showDescription && it.isNotBlank() },
         ).joinToString(" • ")
+        b.name.isSingleLine = details.isEmpty() // before maxLines, which it resets
         b.name.maxLines = if (details.isEmpty()) 1 else 2
         b.name.text = if (details.isEmpty()) program.title else program.title + "\n" + details
         b.root.contentDescription = program.title
         decorate(b.frame, b.ring, host.style)
-        val track = width - (16 * b.root.resources.displayMetrics.density).toInt() // inside the focus ring
+        // Inside the focus ring, and clear of the clipped corners of very round cards.
+        val inset = (maxOf(8f, host.style.cornerDp * 0.4f) * b.root.resources.displayMetrics.density).toInt()
+        val track = width - 2 * inset
         val watched = if (host.showProgress) (track * program.progress).toInt() else 0
         b.progress.visibility = if (watched > 0) View.VISIBLE else View.GONE
-        b.progress.layoutParams = b.progress.layoutParams.also { it.width = watched }
+        b.progress.layoutParams = (b.progress.layoutParams as ViewGroup.MarginLayoutParams).also { it.width = watched; it.marginStart = inset }
         b.progress.setBackgroundColor(host.style.accent)
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }

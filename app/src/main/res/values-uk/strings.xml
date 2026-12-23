@@ -7,6 +7,7 @@
     <string name="accent">Акцентний колір</string>
     <string name="app_names">Показувати назви застосунків</string>
     <string name="category_titles">Заголовки категорій</string>
+    <string name="apps_at_bottom">Програми внизу</string>
     <string name="show_date">Дата</string>
     <string name="auto_add">Додавати нові застосунки</string>
     <string name="categories">Категорії</string>
@@ -19,7 +20,7 @@
     <string name="delete">Видалити</string>
     <string name="spacer">Роздільник</string>
     <string name="height">Висота</string>
-    <string name="about">Про LTvLauncher</string>
+    <string name="about">Про L2TvLauncher</string>
     <string name="whats_new">Що нового</string>
     <string name="support_us">Підтримати проєкт</string>
     <string name="got_it">Зрозуміло</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Очистити все</string>
     <string name="no_notifications">Немає сповіщень</string>
     <string name="import_offer">LTvLauncher установлено. Щоб перенести ваше розташування, експортуйте там резервну копію, потім виберіть цей файл тут.</string>
-    <string name="home_fix_description">Відкриває LTvLauncher під час натискання кнопки «Домівка». Зчитує лише цю кнопку.</string>
+    <string name="home_fix_description">Відкриває L2TvLauncher під час натискання кнопки «Домівка». Зчитує лише цю кнопку.</string>
     <string name="watch_remove">Прибрати з цього рядка</string>
     <string name="watch_hide_app">Приховати все з цього застосунку</string>
     <string name="hue">Відтінок</string>

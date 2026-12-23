@@ -25,14 +25,24 @@ class WallpaperLoader(private val dir: File) {
     @Volatile private var cached: Pair<String, Bitmap>? = null
     @Volatile private var generation = 0
 
+    private fun file(timeBased: Boolean, hour: Int) = File(dir, wallpaperName(timeBased, hour) { File(dir, it).isFile })
+
+    private fun key(file: File) = "${file.name}:${file.lastModified()}:${file.length()}"
+
+    fun exists(timeBased: Boolean) = file(timeBased, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)).isFile
+
+    /** The current picture if it is still in memory. Cheap enough for the main thread. */
+    fun cached(timeBased: Boolean, hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)): Bitmap? =
+        cached?.takeIf { it.first == key(file(timeBased, hour)) }?.second
+
     fun load(
         timeBased: Boolean,
         hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     ): Bitmap? {
-        val file = File(dir, wallpaperName(timeBased, hour) { File(dir, it).isFile })
+        cached(timeBased, hour)?.let { return it }
+        val file = file(timeBased, hour)
         if (!file.isFile) return null.also { cached = null }
-        val key = "${file.name}:${file.lastModified()}:${file.length()}"
-        cached?.let { if (it.first == key) return it.second }
+        val key = key(file)
 
         val startGeneration = generation
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }

@@ -174,6 +174,7 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
         }
         // Check every value is storable before the layout is replaced.
         val editor = prefs.edit()
+        if ("weather_place" in settings) editor.remove("weather_cache") // the old temperature belongs to the old city
         settings.forEach { (key, value) -> editor.putAny(key, value) }
         db.replaceLayout(data)
         editor.apply()
@@ -230,7 +231,7 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
             categoryApps = list("appsCategories") {
                 CategoryApp(it.long("categoryId"), it.string("appPackageName"), it.int("order"))
             },
-            spacers = list("spacers") { Spacer(it.long("id"), it.int("height"), it.int("order")) },
+            spacers = list("spacers") { Spacer(it.long("id"), it.int("height").coerceIn(10, 150), it.int("order")) },
         ).withoutDanglingLinks()
     }
 }

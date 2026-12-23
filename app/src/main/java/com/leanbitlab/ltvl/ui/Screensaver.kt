@@ -109,6 +109,14 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         }
     }
 
+    /** Fade and scatter only redraw every [SHIFT_MS]: keep the minute right in between. */
+    private val minute = object : Runnable {
+        override fun run() {
+            setText(now())
+            postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000)
+        }
+    }
+
     private fun jitter() = (Random.nextFloat() - 0.5f) * 60f * density
 
     private val scatter = object : Runnable {
@@ -145,6 +153,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         post {
             setText(now())
             moveToRandomSpot()
+            if (prefs.screensaverAnimation in setOf("fade", "scatter")) post(minute)
             when (prefs.screensaverAnimation) {
                 "fade" -> postDelayed(fade, SHIFT_MS)
                 "scatter" -> postDelayed(scatter, SHIFT_MS)
@@ -156,6 +165,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     override fun onDetachedFromWindow() {
         removeCallbacks(fade)
         removeCallbacks(scatter)
+        removeCallbacks(minute)
         Choreographer.getInstance().removeFrameCallback(bounce)
         row.animate().cancel()
         super.onDetachedFromWindow()
@@ -168,6 +178,12 @@ class OledScreensaverActivity : Activity() {
         (application as LtvApp).evictBitmaps()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(DriftingClock(this))
+    }
+
+    /** Another app opened on top: the clock would keep animating behind it. */
+    override fun onStop() {
+        super.onStop()
+        finish()
     }
 
     private val pressed = HashSet<Int>()

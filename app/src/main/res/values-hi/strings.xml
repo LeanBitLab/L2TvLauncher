@@ -7,6 +7,7 @@
     <string name="accent">एक्सेंट रंग</string>
     <string name="app_names">ऐप के नाम दिखाएँ</string>
     <string name="category_titles">श्रेणी शीर्षक</string>
+    <string name="apps_at_bottom">ऐप्स नीचे</string>
     <string name="show_date">दिनांक</string>
     <string name="auto_add">नए ऐप जोड़ें</string>
     <string name="categories">श्रेणियाँ</string>
@@ -19,7 +20,7 @@
     <string name="delete">हटाएं</string>
     <string name="spacer">स्पेसर</string>
     <string name="height">ऊंचाई</string>
-    <string name="about">LTvLauncher के बारे में</string>
+    <string name="about">L2TvLauncher के बारे में</string>
     <string name="whats_new">नया क्या है</string>
     <string name="support_us">हमें सपोर्ट करें</string>
     <string name="got_it">समझ गया</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">सभी साफ़ करें</string>
     <string name="no_notifications">कोई सूचना नहीं</string>
     <string name="import_offer">LTvLauncher इंस्टॉल है। अपना लेआउट लाने के लिए, वहां से बैकअप निर्यात करें, फिर यहां वह फ़ाइल चुनें।</string>
-    <string name="home_fix_description">होम दबाने पर LTvLauncher खोलता है। यह केवल होम कुंजी को पढ़ता है।</string>
+    <string name="home_fix_description">होम दबाने पर L2TvLauncher खोलता है। यह केवल होम कुंजी को पढ़ता है।</string>
     <string name="watch_remove">इस पंक्ति से हटाएं</string>
     <string name="watch_hide_app">इस ऐप की सभी चीज़ें छिपाएं</string>
     <string name="hue">रंगत</string>

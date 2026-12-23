@@ -7,6 +7,7 @@
     <string name="accent">Акцентный цвет</string>
     <string name="app_names">Показывать названия приложений</string>
     <string name="category_titles">Заголовки категорий</string>
+    <string name="apps_at_bottom">Приложения внизу</string>
     <string name="show_date">Дата</string>
     <string name="auto_add">Добавлять новые приложения</string>
     <string name="categories">Категории</string>
@@ -19,7 +20,7 @@
     <string name="delete">Удалить</string>
     <string name="spacer">Разделитель</string>
     <string name="height">Высота</string>
-    <string name="about">О программе LTvLauncher</string>
+    <string name="about">О программе L2TvLauncher</string>
     <string name="whats_new">Что нового</string>
     <string name="support_us">Поддержать нас</string>
     <string name="got_it">Понятно</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">Очистить все</string>
     <string name="no_notifications">Нет уведомлений</string>
     <string name="import_offer">LTvLauncher установлен. Чтобы перенести ваш макет, экспортируйте там резервную копию, затем выберите этот файл здесь.</string>
-    <string name="home_fix_description">Открывает LTvLauncher при нажатии кнопки «Домой». Считывает только эту кнопку.</string>
+    <string name="home_fix_description">Открывает L2TvLauncher при нажатии кнопки «Домой». Считывает только эту кнопку.</string>
     <string name="watch_remove">Убрать из этой строки</string>
     <string name="watch_hide_app">Скрыть всё из этого приложения</string>
     <string name="hue">Оттенок</string>

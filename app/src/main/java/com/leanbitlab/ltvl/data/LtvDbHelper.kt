@@ -40,15 +40,20 @@ class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 
     fun recordUsage(day: Int, bootRx: Long, bootTx: Long) = transaction { db ->
         // day_key, rx, tx, last_boot_rx, last_boot_tx
         val last = db.rawQuery(Sql.LATEST_USAGE, null).map { c -> LongArray(5) { c.getLong(it) } }.firstOrNull()
-        val today = last?.takeIf { it[0] == day.toLong() }
+        val today = db.rawQuery("SELECT rx_bytes, tx_bytes FROM daily_data_usage WHERE day_key = ?", arrayOf(day.toString()))
+            .map { c -> LongArray(2) { c.getLong(it) } }.firstOrNull()
         val values = ContentValues().apply {
             put("day_key", day)
-            put("rx_bytes", (today?.get(1) ?: 0) + counterDelta(last?.get(3), bootRx))
-            put("tx_bytes", (today?.get(2) ?: 0) + counterDelta(last?.get(4), bootTx))
+            put("rx_bytes", (today?.get(0) ?: 0) + counterDelta(last?.get(3), bootRx))
+            put("tx_bytes", (today?.get(1) ?: 0) + counterDelta(last?.get(4), bootTx))
             put("last_boot_rx", bootRx)
             put("last_boot_tx", bootTx)
         }
         db.insertWithOnConflict("daily_data_usage", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        // The clock was wrong before or is wrong now (a TV boots in 1970): the newest day stays the baseline, so keep its counters current.
+        if (last != null && last[0] > day) {
+            db.execSQL("UPDATE daily_data_usage SET last_boot_rx = ?, last_boot_tx = ? WHERE day_key = ?", arrayOf<Any>(bootRx, bootTx, last[0]))
+        }
     }
 
     fun apps(): List<AppEntry> = readableDatabase.rawQuery(Sql.ALL_APPS, null).map(::app)

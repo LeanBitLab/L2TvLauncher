@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="320dp"
     android:layout_height="match_parent"
-    android:background="#F2121212">
+    android:background="#FF121212">
 
     <LinearLayout
         android:id="@+id/drawer_items"

@@ -26,14 +26,16 @@ fun searchPlaces(query: String): List<Place> {
     val results = json?.optJSONArray("results") ?: return emptyList()
     return (0 until results.length()).mapNotNull { i ->
         val r = results.optJSONObject(i) ?: return@mapNotNull null
-        if (!r.has("latitude") || !r.has("longitude")) return@mapNotNull null
+        val lat = r.optDouble("latitude")
+        val lon = r.optDouble("longitude")
+        if (lat.isNaN() || lon.isNaN()) return@mapNotNull null
         val name = listOf(r.optString("name"), r.optString("admin1"), r.optString("country")).filter { it.isNotEmpty() }.joinToString(", ")
-        Place(name, r.getDouble("latitude"), r.getDouble("longitude"))
+        Place(name, lat, lon)
     }
 }
 
 /** Blocks: run off the main thread. Null if the request failed. */
 fun currentTempC(place: Place): Int? {
     val json = getJson("https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude=${place.lat}&longitude=${place.lon}")
-    return json?.optJSONObject("current")?.takeIf { it.has("temperature_2m") }?.let { Math.round(it.getDouble("temperature_2m")).toInt() }
+    return json?.optJSONObject("current")?.optDouble("temperature_2m")?.takeUnless { it.isNaN() }?.let { Math.round(it).toInt() }
 }

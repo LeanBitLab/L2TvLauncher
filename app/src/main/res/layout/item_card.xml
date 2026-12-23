@@ -41,6 +41,8 @@
         android:ellipsize="end"
         android:gravity="center"
         android:paddingTop="4dp"
+        android:shadowColor="#E6000000"
+        android:shadowRadius="4"
         android:singleLine="true"
         android:textColor="#FFFFFF"
         android:textSize="13sp" />

@@ -7,6 +7,7 @@
     <string name="accent">アクセントカラー</string>
     <string name="app_names">アプリ名を表示</string>
     <string name="category_titles">カテゴリ名</string>
+    <string name="apps_at_bottom">アプリを下に表示</string>
     <string name="show_date">日付</string>
     <string name="auto_add">新しいアプリを自動追加</string>
     <string name="categories">カテゴリ</string>
@@ -19,7 +20,7 @@
     <string name="delete">削除</string>
     <string name="spacer">スペーサー</string>
     <string name="height">高さ</string>
-    <string name="about">LTvLauncherについて</string>
+    <string name="about">L2TvLauncherについて</string>
     <string name="whats_new">新機能</string>
     <string name="support_us">サポートする</string>
     <string name="got_it">OK</string>
@@ -140,7 +141,7 @@
     <string name="clear_all">すべて消去</string>
     <string name="no_notifications">通知なし</string>
     <string name="import_offer">LTvLauncherがインストールされています。レイアウトを引き継ぐには、そちらでバックアップをエクスポートし、ここでそのファイルを選択してください。</string>
-    <string name="home_fix_description">ホームを押したときにLTvLauncherを開きます。ホームキーの読み取りのみ行います。</string>
+    <string name="home_fix_description">ホームを押したときにL2TvLauncherを開きます。ホームキーの読み取りのみ行います。</string>
     <string name="watch_remove">この行から削除</string>
     <string name="watch_hide_app">このアプリのすべてを非表示</string>
     <string name="hue">色相</string>

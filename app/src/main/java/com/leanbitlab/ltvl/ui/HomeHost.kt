@@ -41,6 +41,9 @@ interface HomeHost {
     suspend fun loadIcon(app: AppEntry): CardImage?
     fun open(app: AppEntry)
     fun showActions(app: AppEntry, category: Category)
+
+    /** The formatted time and date, empty when turned off. */
+    val clock: Pair<String, String>
     val showProgress: Boolean
     val showPercentage: Boolean
     val watchCardHeight: Int

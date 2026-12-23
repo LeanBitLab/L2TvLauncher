@@ -1,0 +1,38 @@
+package com.leanbitlab.ltvl.ui
+
+import android.animation.ValueAnimator
+import android.os.Looper
+import android.view.View
+import android.widget.FrameLayout
+import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.PrefsStore
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
+
+@RunWith(RobolectricTestRunner::class)
+class FocusRingTest {
+    @Test
+    fun theRingStopsBreathingAtFullOpacity() {
+        val app = RuntimeEnvironment.getApplication()
+        val ring = View(app).apply { id = R.id.ring }
+        val card = FrameLayout(app).apply { addView(ring) }
+        val prefs = PrefsStore(app)
+        lift(card, true, cardStyle(prefs))
+        assertNull(ring.getTag(R.id.ring)) // off by default
+        prefs.highlightAnimation = true
+        lift(card, true, cardStyle(prefs))
+        val breathing = ring.getTag(R.id.ring) as ValueAnimator
+        assertTrue(breathing.isRunning)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(7))
+        assertFalse(breathing.isRunning)
+        assertEquals(1f, ring.alpha, 0.001f)
+    }
+}

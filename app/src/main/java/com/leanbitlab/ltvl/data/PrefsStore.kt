@@ -26,6 +26,10 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean("show_date_in_status_bar", true)
         set(value) = prefs.edit().putBoolean("show_date_in_status_bar", value).apply()
 
+    var appsAtBottom: Boolean
+        get() = prefs.getBoolean("apps_at_bottom", false)
+        set(value) = prefs.edit().putBoolean("apps_at_bottom", value).apply()
+
     var showAppNames: Boolean
         get() = prefs.getBoolean("show_app_names_below_icons", false)
         set(value) = prefs.edit().putBoolean("show_app_names_below_icons", value).apply()
@@ -188,7 +192,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putLong("last_seen_build", value ?: 0).apply()
 
     var highlightAnimation: Boolean
-        get() = prefs.getBoolean("app_highlight_animation_enabled", true)
+        get() = prefs.getBoolean("app_highlight_animation_enabled", false)
         set(value) = prefs.edit().putBoolean("app_highlight_animation_enabled", value).apply()
 
     var keyClick: Boolean
@@ -204,7 +208,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("hide_highlight_outline_on_homescreen", value).apply()
 
     var clockSize: Int
-        get() = prefs.getLong("status_bar_clock_size", 18).toInt()
+        get() = prefs.getLong("status_bar_clock_size", 18).toInt().coerceAtMost(32) // the Flutter app went up to 128
         set(value) = prefs.edit().putLong("status_bar_clock_size", value.toLong()).apply()
 
     var autoHideStatusBar: Boolean
