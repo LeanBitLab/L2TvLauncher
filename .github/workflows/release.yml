@@ -31,6 +31,10 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version"
             exit 1
           fi
+          if ! grep -qxF "## L2TvLauncher $version" docs2/release_notes.md; then
+            echo "::error::docs2/release_notes.md is not about $version"
+            exit 1
+          fi
           # Android refuses an update without a higher versionCode
           code() { sed -n 's/^ *versionCode = \([0-9_]*\).*/\1/p' | tr -d _; }
           new=$(code < app/build.gradle.kts)
@@ -88,4 +92,16 @@ jobs:
           # A tag such as v1.1.0-beta must not become the latest release, which the app offers as an update
           pre=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then pre=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" "$APK" "${pre[@]}" --verify-tag --title "L2TvLauncher $GITHUB_REF_NAME" --notes-file app/src/main/assets/whats_new.txt
+          gh release create "$GITHUB_REF_NAME" "$APK" "${pre[@]}" --verify-tag --title "L2TvLauncher $GITHUB_REF_NAME" --notes-file docs2/release_notes.md
+
+      # Stable releases only. Needs the secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, and does nothing without them.
+      # The script lives in LeanBitLab/LeanType. A failure here must not fail the release.
+      - name: Post to Telegram
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/LeanBitLab/LeanType/df99a141ab35ee3b79e4adb3d565e5eacef71141/docs/scripts/telegram_post.py -o "$RUNNER_TEMP/telegram_post.py"
+          python3 "$RUNNER_TEMP/telegram_post.py" --app L2TvLauncher --repo LeanBitLab/L2TvLauncher --version "${GITHUB_REF_NAME#v}" --tagline "Ultra-lightweight open-source Android TV launcher" --notes docs2/release_notes.md
