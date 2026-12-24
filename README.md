@@ -23,12 +23,12 @@
 </div>
 
 <p align="center">
-  <img src="docs2/images/screenshot_1.png" width="15%" alt="Home screen"/>
-  <img src="docs2/images/screenshot_2.png" width="15%" alt="Apps at the bottom"/>
-  <img src="docs2/images/screenshot_3.png" width="15%" alt="Settings"/>
-  <img src="docs2/images/screenshot_4.png" width="15%" alt="Appearance settings"/>
-  <img src="docs2/images/screenshot_5.png" width="15%" alt="Status bar settings"/>
-  <img src="docs2/images/screenshot_6.png" width="15%" alt="OLED screensaver"/>
+  <img src="docs2/images/screenshot_1.jpg" width="15%" alt="Home screen"/>
+  <img src="docs2/images/screenshot_2.jpg" width="15%" alt="Apps at the bottom"/>
+  <img src="docs2/images/screenshot_3.jpg" width="15%" alt="Settings"/>
+  <img src="docs2/images/screenshot_4.jpg" width="15%" alt="Appearance settings"/>
+  <img src="docs2/images/screenshot_5.jpg" width="15%" alt="Status bar settings"/>
+  <img src="docs2/images/screenshot_6.jpg" width="15%" alt="OLED screensaver"/>
 </p>
 
 ## Why L2TvLauncher
@@ -139,5 +139,7 @@ L2TvLauncher is community-funded. If it improves your daily TV experience, consi
 ## Credits and license
 
 A rewrite of [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher), which is forked from [FLauncher](https://github.com/osrosal/flauncher) by [osrosal](https://github.com/osrosal), originally created as [FLauncher](https://gitlab.com/flauncher/flauncher) by [etienn01](https://github.com/etienn01).
+
+The aurora photo in the screenshots is by the U.S. Air Force, in the [public domain](https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg).
 
 Licensed under [GPL-3.0](LICENSE).
