@@ -163,4 +163,9 @@
     <string name="style_pixel">픽셀</string>
     <string name="style_digital">디지털</string>
     <string name="focus_animations">포커스 효과</string>
+    <string name="weather_rain">비</string>
+    <string name="weather_snow">눈</string>
+    <string name="weather_storm">폭풍우</string>
+    <string name="weather_today">오늘</string>
+    <string name="weather_tomorrow">내일</string>
 </resources>

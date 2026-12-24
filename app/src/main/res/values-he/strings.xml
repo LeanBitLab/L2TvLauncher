@@ -163,4 +163,9 @@
     <string name="style_pixel">פיקסל</string>
     <string name="style_digital">דיגיטלי</string>
     <string name="focus_animations">אפקטי מיקוד</string>
+    <string name="weather_rain">גשם</string>
+    <string name="weather_snow">שלג</string>
+    <string name="weather_storm">סערה</string>
+    <string name="weather_today">היום</string>
+    <string name="weather_tomorrow">מחר</string>
 </resources>

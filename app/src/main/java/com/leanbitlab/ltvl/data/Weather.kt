@@ -1,49 +1,64 @@
 package com.leanbitlab.ltvl.data
 
+import android.content.Context
+import android.text.BidiFormatter
+import com.leanbitlab.ltvl.R
 import org.json.JSONObject
+import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.util.Locale
+
+/** The first rain, snow or storm of the week. [kind] is a string id, [weekday] as in [Calendar.DAY_OF_WEEK]. */
+data class Warning(val kind: Int, val chance: Int?, val daysAhead: Int, val weekday: Int)
 
 /** What the status bar shows; parsed from the JSON Breezy Weather (or Gadgetbridge) broadcasts. */
-data class Weather(val tempC: Int?, val warning: String?) {
-    fun text(fahrenheit: Boolean, warnings: Boolean): String {
+data class Weather(val tempC: Double?, val warning: Warning?) {
+    fun text(context: Context, locale: Locale, fahrenheit: Boolean, warnings: Boolean): String {
         val temp = when {
             tempC == null -> "--°"
-            fahrenheit -> "${Math.round(tempC * 9f / 5 + 32)}°F"
-            else -> "$tempC°C"
+            fahrenheit -> "${Math.round(tempC * 9 / 5 + 32)}°F"
+            else -> "${Math.round(tempC)}°C"
         }
-        return if (warnings && warning != null) "$temp • $warning" else temp
+        if (!warnings || warning == null) return temp
+        val day = when (warning.daysAhead) {
+            0 -> context.getString(R.string.weather_today)
+            1 -> context.getString(R.string.weather_tomorrow)
+            else -> DateFormatSymbols.getInstance(locale).shortWeekdays[warning.weekday]
+        }
+        val what = listOfNotNull(warning.chance?.let { "$it%" }, context.getString(warning.kind), day).joinToString(" ")
+        val bidi = BidiFormatter.getInstance(locale) // the temperature reads left to right, the warning may not
+        return bidi.unicodeWrap(temp) + " • " + bidi.unicodeWrap(what)
     }
 
     companion object {
         private val RAIN = setOf(500, 501, 502, 503, 504, 511, 520, 521, 522, 531)
         private val SNOW = setOf(600, 601, 602, 611, 612, 615, 616, 620, 621, 622)
         private val STORM = setOf(200, 201, 202, 210, 211, 212, 221, 230, 231, 232)
-        private val DAYS = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
-        /** Temperatures above 100 are Kelvin (Gadgetbridge WeatherSpec). */
-        private fun temp(value: Any?): Int? {
-            val n = (value as? Number)?.toDouble() ?: (value as? String)?.toDoubleOrNull() ?: return null
-            return Math.round(if (n > 100) n - 273.15 else n).toInt()
+        /** Temperatures above 100 are Kelvin (Gadgetbridge WeatherSpec), whole numbers there stand for whole degrees Celsius. */
+        private fun temp(value: Any?): Double? {
+            val n = ((value as? Number)?.toDouble() ?: (value as? String)?.toDoubleOrNull())?.takeIf { it.isFinite() } ?: return null
+            val c = if (n > 100) n - 273.15 else n
+            return if (n % 1.0 == 0.0) Math.rint(c) else c
         }
 
         fun parse(json: String, today: Calendar = Calendar.getInstance()): Weather? = runCatching {
             val root = JSONObject(json)
             val forecasts = root.optJSONArray("forecasts")
-            var warning: String? = null
+            var warning: Warning? = null
             for (i in 0 until minOf(forecasts?.length() ?: 0, 7)) {
                 val day = forecasts!!.optJSONObject(i) ?: continue
                 val code = if (day.has("conditionCode")) day.optInt("conditionCode") else continue
-                val kind = when (code) { in RAIN -> "Rain"; in SNOW -> "Snow"; in STORM -> "Storm"; else -> continue }
-                val chance = day.optInt("precipProbability", 0).takeIf { it > 0 }?.let { "$it% " }.orEmpty()
-                val when_ = when (i) {
-                    0 -> "today"
-                    1 -> "tomorrow"
-                    else -> "on " + DAYS[(today.get(Calendar.DAY_OF_WEEK) - 1 + i) % 7]
-                }
-                warning = "$chance$kind $when_"
+                val kind = when (code) { in RAIN -> R.string.weather_rain; in SNOW -> R.string.weather_snow; in STORM -> R.string.weather_storm; else -> continue }
+                val chance = day.optInt("precipProbability", 0).takeIf { it > 0 }
+                warning = Warning(kind, chance, i, (today.get(Calendar.DAY_OF_WEEK) - 1 + i) % 7 + 1)
                 break
             }
             Weather(temp(root.opt("currentTemp")), warning)
         }.getOrNull()
+
+        /** Asks again 30 minutes after the last answer, but at most every five minutes for the same city. */
+        fun due(readAt: Long?, now: Long, newPlace: Boolean, lastTry: Long) =
+            (readAt == null || now - readAt > 30 * 60_000) && (newPlace || now - lastTry > 5 * 60_000)
     }
 }

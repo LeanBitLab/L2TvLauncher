@@ -167,9 +167,9 @@ class PrefsStore(context: Context) {
             .remove("weather_cache").apply()
 
     /** Last temperature from the built-in weather and when it was read (millis). */
-    var weatherCache: Pair<Int, Long>?
+    var weatherCache: Pair<Double, Long>?
         get() = prefs.getString("weather_cache", null)?.split('|')?.takeIf { it.size == 2 }?.let { p ->
-            val t = p[0].toIntOrNull()
+            val t = p[0].toDoubleOrNull()?.takeIf { it.isFinite() }
             val at = p[1].toLongOrNull()
             if (t == null || at == null) null else t to at
         }

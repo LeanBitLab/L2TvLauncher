@@ -164,4 +164,9 @@
     <string name="pick_day_wallpaper">Day wallpaper</string>
     <string name="pick_night_wallpaper">Night wallpaper</string>
     <string name="focus_animations">Focus effects</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_storm">Storm</string>
+    <string name="weather_today">today</string>
+    <string name="weather_tomorrow">tomorrow</string>
 </resources>

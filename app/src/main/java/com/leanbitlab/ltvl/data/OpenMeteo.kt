@@ -35,7 +35,7 @@ fun searchPlaces(query: String): List<Place> {
 }
 
 /** Blocks: run off the main thread. Null if the request failed. */
-fun currentTempC(place: Place): Int? {
+fun currentTempC(place: Place): Double? {
     val json = getJson("https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude=${place.lat}&longitude=${place.lon}")
-    return json?.optJSONObject("current")?.optDouble("temperature_2m")?.takeUnless { it.isNaN() }?.let { Math.round(it).toInt() }
+    return json?.optJSONObject("current")?.optDouble("temperature_2m")?.takeUnless { it.isNaN() }
 }

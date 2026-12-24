@@ -26,10 +26,12 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.Place
 import com.leanbitlab.ltvl.data.Weather
 import com.leanbitlab.ltvl.data.currentTempC
 import com.leanbitlab.ltvl.system.NotificationService
 import com.leanbitlab.ltvl.system.WeatherReceiver
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -61,7 +63,9 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         }
     }
     private var inputList: List<Pair<String, String>> = emptyList() // id to label
-    private var usage: Long? = null // null: no usage access
+    /** The period and its bytes. Null: not loaded yet. No bytes: no usage access. */
+    private var usage: Pair<String, Long?>? = null
+    private var loading: Job? = null
     private var started = false
 
     /** Kept from the callback: newer Android returns nothing from ConnectivityManager.allNetworks to an app. */
@@ -93,14 +97,16 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
 
     private var bellQueued = false
     private var lastWeatherTry = 0L
+    private var triedPlace: Place? = null
 
     /** The built-in weather: the cached temperature, refreshed after 30 minutes (5 after a failure). */
     private fun builtinWeather(): Weather? {
         val place = prefs.place ?: return null
         val cache = prefs.weatherCache
         val now = System.currentTimeMillis()
-        if ((cache == null || now - cache.second > 30 * 60_000) && now - lastWeatherTry > 5 * 60_000) {
+        if (Weather.due(cache?.second, now, place != triedPlace, lastWeatherTry)) {
             lastWeatherTry = now
+            triedPlace = place
             activity.scope.launch {
                 val temp = withContext(app.netDispatcher) { currentTempC(place) }
                 if (temp != null && prefs.place == place) {
@@ -112,14 +118,16 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         return cache?.let { Weather(it.first, null) }
     }
 
-    fun focusFirst() { settings.requestFocus() }
+    fun focusFirst() { settings.requestFocusFromTouch() }
 
     fun start() {
         started = true
         networks.clear() // the registration below replays every current network
+        settling = true
+        main.postDelayed(settled, 1000)
         runCatching {
             val cm = ContextCompat.getSystemService(app, ConnectivityManager::class.java)!!
-            cm.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
+            cm.registerNetworkCallback(NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), callback)
         }
         ContextCompat.registerReceiver(activity, weatherReceiver, IntentFilter(WeatherReceiver.ACTION_STORED), ContextCompat.RECEIVER_NOT_EXPORTED)
         // Busy apps post many times a second: at most two updates a second, and not a full refresh.
@@ -134,6 +142,8 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
 
     fun stop() {
         started = false
+        loading?.cancel()
+        main.removeCallbacks(settled)
         left.removeCallbacks(tick)
         ticking = false
         runCatching { ContextCompat.getSystemService(app, ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
@@ -152,7 +162,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         }
         val warnings = prefs.showWeatherWarnings
         val parsed = if (prefs.showWeather) WeatherReceiver.latest(app)?.let { Weather.parse(it) } else null
-        show(weather, if (prefs.showWeather) (parsed ?: builtinWeather())?.text(prefs.fahrenheit, warnings) else null)
+        show(weather, if (prefs.showWeather) (parsed ?: builtinWeather())?.text(activity, activity.locale, prefs.fahrenheit, warnings) else null)
 
         updateBell()
         showNetwork()
@@ -165,19 +175,30 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
             ticking = false
             show(speed, null)
         }
-        activity.scope.launch {
+        loading?.cancel() // an older answer must not replace a newer one
+        loading = activity.scope.launch {
             val list = if (prefs.showInputs) withContext(app.iconDispatcher) { loadInputs() } else emptyList()
-            val bytes = if (prefs.showData) withContext(app.iconDispatcher) { dataUsage(prefs.dataPeriod) } else null
-            if (list != inputList || bytes != usage) {
+            val period = prefs.dataPeriod
+            val used = if (prefs.showData) withContext(app.iconDispatcher) { period to dataUsage(period) } else null
+            if (list != inputList || used != usage) {
                 inputList = list
-                usage = bytes
+                usage = used
                 show(inputs, if (prefs.showInputs && list.isNotEmpty()) "" else null)
                 show(data, if (prefs.showData) dataLabel() else null)
             }
         }
     }
 
-    private fun showNetwork() = show(network, if (prefs.showNetwork) networkText() else null)
+    /** Just after [start] Android has not named the networks yet: that is not "Offline". */
+    private var settling = false
+    private val settled = Runnable { settling = false; if (started) showNetwork() }
+
+    private fun showNetwork() {
+        if (prefs.showNetwork && settling && networks.values.none {
+                it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            }) return
+        show(network, if (prefs.showNetwork) networkText() else null)
+    }
 
     private fun updateBell() {
         val count = NotificationService.active(prefs).size
@@ -195,37 +216,31 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
 
     /** Sets the network icon and returns the text beside it: "" normally, "Offline" or "VPN" otherwise. */
     private fun networkText(): String {
-        // shortcut: first physical network with internet wins, not the system's default one
-        var icon: Int? = null
-        var vpn = false
-        for (c in networks.values) {
-            if (!c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
-            if (c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) vpn = true
-            else if (icon == null) icon = when {
-                c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> R.drawable.ic_status_wifi
-                c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> R.drawable.ic_status_ethernet
-                c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> R.drawable.ic_status_cellular
-                else -> null
-            }
-        }
+        val online = networks.values.filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+        vpnActive = online.any { it.hasTransport(NetworkCapabilities.TRANSPORT_VPN) }
+        // The order in which Android itself prefers them.
+        val icon = listOf(
+            NetworkCapabilities.TRANSPORT_ETHERNET to R.drawable.ic_status_ethernet,
+            NetworkCapabilities.TRANSPORT_WIFI to R.drawable.ic_status_wifi,
+            NetworkCapabilities.TRANSPORT_CELLULAR to R.drawable.ic_status_cellular,
+        ).firstOrNull { (type, _) -> online.any { it.hasTransport(type) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN) } }?.second
         network.setCompoundDrawablesRelativeWithIntrinsicBounds(icon ?: R.drawable.ic_status_wifi, 0, 0, 0)
         network.alpha = if (icon == null) 0.5f else 1f
-        vpnActive = vpn
-        return if (icon == null) activity.getString(R.string.offline) else if (vpn) "VPN" else ""
+        return if (icon == null) activity.getString(R.string.offline) else if (vpnActive) "VPN" else ""
     }
 
     private var vpnActive = false
 
     private fun dataLabel(): String? {
-        val bytes = usage
-        if (bytes == null) return if (Build.VERSION.SDK_INT >= 23) activity.getString(R.string.grant_usage_access) else null
-        val period = prefs.dataPeriod
+        if (Build.VERSION.SDK_INT < 23) return null
+        val (period, bytes) = usage ?: return ""
+        if (bytes == null) return activity.getString(R.string.grant_usage_access)
         val name = activity.getString(when (period) { "weekly" -> R.string.weekly; "monthly" -> R.string.monthly; else -> R.string.daily })
         return "$name: ${formatBytes(bytes)}"
     }
 
     private fun dataClicked() {
-        if (usage == null) {
+        if ((usage ?: return).second == null) {
             activity.tryStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
             return
         }

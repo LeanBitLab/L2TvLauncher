@@ -163,4 +163,9 @@
     <string name="style_pixel">ピクセル</string>
     <string name="style_digital">デジタル</string>
     <string name="focus_animations">フォーカス効果</string>
+    <string name="weather_rain">雨</string>
+    <string name="weather_snow">雪</string>
+    <string name="weather_storm">雷雨</string>
+    <string name="weather_today">今日</string>
+    <string name="weather_tomorrow">明日</string>
 </resources>

@@ -163,4 +163,9 @@
     <string name="style_pixel">Slikovni</string>
     <string name="style_digital">Digitalen</string>
     <string name="focus_animations">Učinki fokusa</string>
+    <string name="weather_rain">Dež</string>
+    <string name="weather_snow">Sneg</string>
+    <string name="weather_storm">Nevihta</string>
+    <string name="weather_today">danes</string>
+    <string name="weather_tomorrow">jutri</string>
 </resources>

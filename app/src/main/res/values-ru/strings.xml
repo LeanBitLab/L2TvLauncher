@@ -163,4 +163,9 @@
     <string name="style_pixel">Пиксельный</string>
     <string name="style_digital">Цифровой</string>
     <string name="focus_animations">Эффекты фокуса</string>
+    <string name="weather_rain">Дождь</string>
+    <string name="weather_snow">Снег</string>
+    <string name="weather_storm">Гроза</string>
+    <string name="weather_today">сегодня</string>
+    <string name="weather_tomorrow">завтра</string>
 </resources>

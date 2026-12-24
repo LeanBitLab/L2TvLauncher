@@ -21,8 +21,8 @@ class WeatherPlaceTest {
     @Test
     fun changingThePlaceDropsTheCachedTemperature() {
         prefs.place = Place("One", 1.0, 2.0)
-        prefs.weatherCache = 21 to 1000L
-        assertEquals(21 to 1000L, prefs.weatherCache)
+        prefs.weatherCache = 21.6 to 1000L
+        assertEquals(21.6 to 1000L, prefs.weatherCache)
         prefs.place = Place("Two", 3.0, 4.0)
         assertNull(prefs.weatherCache)
     }

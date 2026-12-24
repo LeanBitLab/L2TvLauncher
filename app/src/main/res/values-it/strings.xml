@@ -163,4 +163,9 @@
     <string name="style_pixel">Pixel</string>
     <string name="style_digital">Digitale</string>
     <string name="focus_animations">Effetti di focus</string>
+    <string name="weather_rain">Pioggia</string>
+    <string name="weather_snow">Neve</string>
+    <string name="weather_storm">Temporale</string>
+    <string name="weather_today">oggi</string>
+    <string name="weather_tomorrow">domani</string>
 </resources>

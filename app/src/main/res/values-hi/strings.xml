@@ -163,4 +163,9 @@
     <string name="style_pixel">पिक्सेल</string>
     <string name="style_digital">डिजिटल</string>
     <string name="focus_animations">फ़ोकस प्रभाव</string>
+    <string name="weather_rain">बारिश</string>
+    <string name="weather_snow">बर्फ़</string>
+    <string name="weather_storm">तूफ़ान</string>
+    <string name="weather_today">आज</string>
+    <string name="weather_tomorrow">कल</string>
 </resources>

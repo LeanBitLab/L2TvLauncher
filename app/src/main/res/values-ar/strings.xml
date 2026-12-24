@@ -163,4 +163,9 @@
     <string name="style_pixel">بكسل</string>
     <string name="style_digital">رقمي</string>
     <string name="focus_animations">التركيز والحركات</string>
+    <string name="weather_rain">مطر</string>
+    <string name="weather_snow">ثلج</string>
+    <string name="weather_storm">عاصفة</string>
+    <string name="weather_today">اليوم</string>
+    <string name="weather_tomorrow">غدًا</string>
 </resources>
