@@ -23,12 +23,12 @@
 </div>
 
 <p align="center">
-  <img src="docs2/images/screenshot_1.jpg" width="15%" alt="Home screen"/>
-  <img src="docs2/images/screenshot_2.jpg" width="15%" alt="Apps at the bottom"/>
-  <img src="docs2/images/screenshot_3.jpg" width="15%" alt="Settings"/>
-  <img src="docs2/images/screenshot_4.jpg" width="15%" alt="Appearance settings"/>
-  <img src="docs2/images/screenshot_5.jpg" width="15%" alt="Status bar settings"/>
-  <img src="docs2/images/screenshot_6.jpg" width="15%" alt="OLED screensaver"/>
+  <img src="docs2/images/screenshot_1.webp" width="15%" alt="Home screen"/>
+  <img src="docs2/images/screenshot_2.webp" width="15%" alt="Apps at the bottom"/>
+  <img src="docs2/images/screenshot_3.webp" width="15%" alt="Settings"/>
+  <img src="docs2/images/screenshot_4.webp" width="15%" alt="Appearance settings"/>
+  <img src="docs2/images/screenshot_5.webp" width="15%" alt="Status bar settings"/>
+  <img src="docs2/images/screenshot_6.webp" width="15%" alt="OLED screensaver"/>
 </p>
 
 ## Why L2TvLauncher
