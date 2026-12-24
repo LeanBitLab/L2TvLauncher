@@ -7,10 +7,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.provider.Settings
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import android.view.accessibility.AccessibilityEvent
 import com.leanbitlab.ltvl.ui.LauncherActivity
+
+private const val DREAM_BOOT = "dreaming_since_boot"
+private const val NO_BOOT = -1
 
 /** For TVs whose own launcher takes the Home button: catches it and opens this one. */
 class LauncherAccessibilityService : AccessibilityService() {
@@ -18,13 +22,24 @@ class LauncherAccessibilityService : AccessibilityService() {
     private val dreamReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             dreaming = intent.action == Intent.ACTION_DREAMING_STARTED
+            remembered = false
+            state.edit().putInt(DREAM_BOOT, if (dreaming) bootCount() else NO_BOOT).apply()
         }
     }
+
+    /** Android cannot be asked whether a screensaver runs, so a service restarted during one reads what the last one knew. */
+    private var remembered = false
+    private val state by lazy { getSharedPreferences("home_fix", Context.MODE_PRIVATE) }
+
+    /** Settings.Global.BOOT_COUNT, which Android 7 added. */
+    private fun bootCount() = Settings.Global.getInt(contentResolver, "boot_count", NO_BOOT)
 
     private var registered = false
 
     override fun onServiceConnected() {
         registered = true
+        val boot = bootCount()
+        remembered = boot != NO_BOOT && state.getInt(DREAM_BOOT, NO_BOOT) == boot
         ContextCompat.registerReceiver(this, dreamReceiver, IntentFilter(Intent.ACTION_DREAMING_STARTED).apply { addAction(Intent.ACTION_DREAMING_STOPPED) }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
@@ -39,10 +54,12 @@ class LauncherAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        val covered = dreaming || remembered
+        remembered = false // good for one key: the screensaver may have ended while no service ran
         if (event.keyCode != KeyEvent.KEYCODE_HOME) return super.onKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             // A consumed Home never wakes the screensaver, which would stay on top of us.
-            if (dreaming) performGlobalAction(GLOBAL_ACTION_BACK)
+            if (covered) performGlobalAction(GLOBAL_ACTION_BACK)
             startActivity(
                 Intent(this, LauncherActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
