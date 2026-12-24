@@ -18,7 +18,7 @@
 **An ultra-lightweight, private and customizable open-source launcher for Android TV.**<br>
 [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher) rebuilt fully in Kotlin: a 0.5 MB app that starts faster and uses less memory. No ads and no tracking.
 
-[Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
+[What is different](#what-is-different-from-ltvlauncher) • [Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
 
 </div>
 
@@ -40,13 +40,20 @@
 - **Built-in updates**: check for a new version, then download and install it from the settings.
 - **Easy move from LTvLauncher**: it installs beside it and restores its backup file.
 
-| Measured on the same TV | L2TvLauncher | LTvLauncher |
+## What is different from LTvLauncher
+
+| | L2TvLauncher | LTvLauncher |
 | :--- | :--- | :--- |
 | **Download** (universal APK) | 0.5 MB | 18.7 MB |
 | **Memory** on the home screen | about 59 MB | about 88 MB |
 | **Cold start** | about 0.35 s | about 0.65 s |
+| **Built with** | Kotlin and standard Android views | Flutter |
+| **Updates** | Built in: check, download and install from the settings | Download each new version yourself |
+| **Continue Watching** | Cards with the thumbnail of the show or film | Text cards |
+| **Settings** | Redesigned side panel with icons, current values and a live preview of the home screen | Original panel |
+| **Home layout** | Also a large clock with your apps at the bottom of the screen | Rows and grids |
 
-<sub>TCL TV with Android 11 and 1.5 GB of memory, L2TvLauncher 1.0.0 and LTvLauncher 2026.12.17, December 2026. Results depend on the TV, wallpaper and number of apps.</sub>
+<sub>Memory and start time measured on the same TCL TV with Android 11 and 1.5 GB of memory, L2TvLauncher 1.0.0 and LTvLauncher 2026.12.17, December 2026. Results depend on the TV, wallpaper and number of apps.</sub>
 
 ## Download
 
