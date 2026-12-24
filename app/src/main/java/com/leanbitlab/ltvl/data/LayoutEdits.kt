@@ -130,14 +130,19 @@ fun LayoutData.toggleFavorite(packageName: String): LayoutData {
     return if (contains(named.id, packageName)) adopted else adopted.toggleMember(named.id, packageName)
 }
 
-/** Moves an app among the visible apps of a manually sorted category. [skip]: apps without a card. */
+/**
+ * Swaps an app with the one [step] places away among the visible apps of a manually sorted category. In a grid a whole
+ * row is one step: above a short last row it stops at the last app. [skip]: apps without a card.
+ */
 fun LayoutData.moveApp(categoryId: Long, packageName: String, step: Int, skip: Set<String> = emptySet()): LayoutData {
     val category = categories.find { it.id == categoryId } ?: return this
     if (category.sortMode != SortMode.MANUAL || category.kind == CategoryKind.LAST_USED) return this
     val visible = appsIn(category).map { it.packageName }.filterNot { it in skip }
     val from = visible.indexOf(packageName)
-    val other = visible.getOrNull(from + step) ?: return this
     if (from < 0) return this
+    val last = visible.lastIndex
+    val to = if (step > 0 && last / step > from / step) minOf(from + step, last) else from + step
+    val other = visible.getOrNull(to) ?: return this
     val order = categoryApps.filter { it.categoryId == categoryId }.sortedBy { it.position }.map { it.packageName }.toMutableList()
     Collections.swap(order, order.indexOf(packageName), order.indexOf(other))
     // Numbered again, as moveRow does: positions in a restored backup can be equal.

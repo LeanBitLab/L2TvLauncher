@@ -7,7 +7,7 @@ class PrefsStore(context: Context) {
     private val prefs = context.getSharedPreferences("ltv_prefs", Context.MODE_PRIVATE)
 
     var theme: String
-        get() = prefs.getString("app_banner_shape", null) ?: "modern"
+        get() = prefs.getString("app_banner_shape", null).let { if (it == null || it == "minimal") "modern" else it } // too close to have both
         set(value) = prefs.edit().putString("app_banner_shape", value).apply()
 
     var accentColor: String
@@ -230,11 +230,20 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putString("back_button_action", value).apply()
 
     var screensaverClockStyle: String
-        get() = prefs.getString("screensaver_clock_style", null) ?: "minimal"
+        get() = when (val style = prefs.getString("screensaver_clock_style", null)) {
+            null, "neon" -> "minimal"
+            "digital", "pixel" -> "retro"
+            else -> style
+        } // LTvLauncher has more, some with the same font
         set(value) = prefs.edit().putString("screensaver_clock_style", value).apply()
 
+    /** In percent of the normal size. */
+    var screensaverClockSize: Int
+        get() = prefs.getLong("screensaver_clock_size", 100).toInt().coerceIn(50, 200)
+        set(value) = prefs.edit().putLong("screensaver_clock_size", value.toLong()).apply()
+
     var screensaverAnimation: String
-        get() = prefs.getString("screensaver_animation_style", null) ?: "bounce"
+        get() = prefs.getString("screensaver_animation_style", null).let { if (it == "still") "fade" else it ?: "bounce" }
         set(value) = prefs.edit().putString("screensaver_animation_style", value).apply()
 
     /** A language tag such as "de", or "" for the system language. The Flutter app also stored "zh_Hant" and "iw": here the only Chinese is "zh". */

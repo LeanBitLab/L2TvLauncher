@@ -12,14 +12,14 @@ import kotlinx.coroutines.CoroutineScope
 
 /** Corner radius per theme name stored by the Flutter app. */
 val THEMES = linkedMapOf(
-    "modern" to 8, "premium" to 16, "glow" to 12, "squircle" to 24, "classic" to 0, "minimal" to 4, "capsule" to 48,
+    "modern" to 8, "premium" to 16, "glow" to 12, "squircle" to 24, "classic" to 0, "capsule" to 48,
 )
 
 /** How far a focused card grows, per theme, as in the Flutter app (other themes: 1.1). */
-private val FOCUS_SCALE = mapOf("premium" to 1.15f, "classic" to 1f, "minimal" to 1.05f, "glow" to 1.12f, "squircle" to 1.12f)
+private val FOCUS_SCALE = mapOf("premium" to 1.15f, "classic" to 1f, "glow" to 1.12f, "squircle" to 1.12f)
 
 /** The shadow behind a focused card in dp (other themes: 16). */
-private val FOCUS_SHADOW = mapOf("minimal" to 6, "classic" to 8, "premium" to 24, "glow" to 24)
+private val FOCUS_SHADOW = mapOf("classic" to 8, "premium" to 24, "glow" to 24)
 
 /** The outline of a focused card in dp. The gap keeps it apart from the picture, which may have the same colour. */
 data class Ring(val width: Int, val gap: Int, val color: Int)
@@ -27,7 +27,6 @@ data class Ring(val width: Int, val gap: Int, val color: Int)
 private fun ringOf(theme: String, accent: Int) = when (theme) {
     "premium" -> Ring(3, 3, Color.WHITE)
     "glow", "classic" -> Ring(4, 2, accent)
-    "minimal" -> Ring(2, 3, accent)
     else -> Ring(3, 3, accent)
 }
 

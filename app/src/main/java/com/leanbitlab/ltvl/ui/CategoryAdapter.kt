@@ -116,7 +116,7 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
         holder.binding.title.text = if (host.style.showCount) "${category.name} (${row.apps.size})" else category.name
         holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
         val grid = category.layoutMode == LayoutMode.GRID
-        val columns = category.columnsCount.coerceIn(2, 10)
+        val columns = category.gridColumns
         val width: Int
         val height: Int
         val manager = holder.binding.cards.layoutManager

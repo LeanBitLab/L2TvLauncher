@@ -39,6 +39,7 @@ import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -95,22 +96,46 @@ class ScreenTest {
     @Config(qualifiers = "w360dp-h640dp")
     fun theClockFitsAPhoneHeldUpright() = assertEquals(51.4f, clockSize(), 0.5f)
 
-    private fun clockSize(): Float {
-        PrefsStore(app).screensaverAnimation = "still"
-        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
-        val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
-        return ((clock.getChildAt(0) as ViewGroup).getChildAt(0) as TextView).textSize / app.resources.displayMetrics.density
+    @Test
+    @Config(qualifiers = "w960dp-h540dp")
+    fun theClockSizeCanBeChosen() {
+        PrefsStore(app).screensaverClockSize = 150
+        assertEquals(132f, clockSize(), 0.5f)
     }
 
     @Test
-    fun theClockWithTheDateMovesAcrossTheScreenEveryMinute() {
-        PrefsStore(app).screensaverAnimation = "still"
+    @Config(qualifiers = "w360dp-h640dp")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // measures real letters
+    fun aLargeClockShrinksToFitTheScreen() {
+        PrefsStore(app).run {
+            screensaverClockSize = 150
+            dateFormat = "EEEE, MMMM d, yyyy"
+        }
+        assertTrue("${clockSize()}", clockSize() < 70f) // 77 would run off the screen
+        assertTrue("${shownRow.measuredWidth} of ${shownClock.width}", shownRow.measuredWidth <= shownClock.width * 0.9f + 2)
+    }
+
+    private lateinit var shownClock: DriftingClock
+    private val shownRow get() = shownClock.getChildAt(0)
+
+    private fun clockSize(): Float {
+        PrefsStore(app).screensaverAnimation = "fade"
+        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        shownClock = clock as DriftingClock
+        return clock.parts[0].textSize / app.resources.displayMetrics.density
+    }
+
+    @Test
+    fun theFadingClockShowsTheDateAndMovesAcrossTheScreen() {
+        PrefsStore(app).screensaverAnimation = "fade"
         val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val row = clock.getChildAt(0) as ViewGroup
-        assertEquals(2, (row.getChildAt(0) as TextView).text.lines().size)
+        val parts = (clock as DriftingClock).parts
+        assertEquals(java.text.SimpleDateFormat("EEEE d", java.util.Locale.getDefault()).format(java.util.Date()), parts.last().text)
         val spots = (1..20).map {
             val start = row.x to row.y
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
@@ -130,11 +155,13 @@ class ScreenTest {
         val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val row = clock.getChildAt(0) as ViewGroup
         val old = row.x
-        val seen = mutableListOf<Pair<Float, Float>>() // place and visibility of the first digit in every frame
+        val parts = (clock as DriftingClock).parts
+        assertTrue("${parts.size}", parts.size > 9) // the date comes apart too
+        val seen = mutableListOf<Pair<Float, Float>>() // place and visibility of the last date character in every frame
         val recorder = object : Choreographer.FrameCallback {
             override fun doFrame(time: Long) {
-                if (row.x != old) row.getChildAt(0).run { seen += row.x + translationX to alpha }
-                if (seen.isEmpty() || row.getChildAt(0).translationX != 0f || seen.size < 5) Choreographer.getInstance().postFrameCallback(this)
+                if (row.x != old) parts.last().run { seen += row.x + translationX to alpha }
+                if (seen.isEmpty() || parts.last().translationX != 0f || seen.size < 5) Choreographer.getInstance().postFrameCallback(this)
             }
         }
         Choreographer.getInstance().postFrameCallback(recorder)
@@ -143,7 +170,14 @@ class ScreenTest {
         val high = maxOf(old, row.x) - 1
         assertTrue("$old to ${row.x}: $seen", seen.count { it.first in low..high } > 5)
         assertTrue("$seen", seen.all { it.second > 0.5f }) // it stays visible
-        for (i in 0 until row.childCount) row.getChildAt(i).run { assertEquals(listOf(0f, 0f, 1f, 1f), listOf(translationX, translationY, scaleX, alpha)) }
+        for (part in parts) part.run { assertEquals(listOf(0f, 0f, 1f, 1f), listOf(translationX, translationY, scaleX, alpha)) }
+    }
+
+    @Test
+    fun removedStylesFallBackToTheClosestOne() {
+        app.getSharedPreferences("ltv_prefs", Context.MODE_PRIVATE).edit().putString("app_banner_shape", "minimal")
+            .putString("screensaver_clock_style", "digital").putString("screensaver_animation_style", "still").commit()
+        PrefsStore(app).run { assertEquals(listOf("modern", "retro", "fade"), listOf(theme, screensaverClockStyle, screensaverAnimation)) }
     }
 
     @Test

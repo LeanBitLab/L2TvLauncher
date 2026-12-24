@@ -172,9 +172,10 @@ private val ROW_ICONS = mapOf(
 
 private val DATE_FORMATS = listOf("EEEE d", "E d", "dd/MM/y", "dd.MM.y", "E, dd.MM.y", "MMM d, y", "d MMMM", "M/d/y")
 private val TIME_FORMATS = listOf("H:mm", "hh:mm", "h:mm a", "hh:mm a", "HH:mm")
+private val SCREENSAVER_SIZES = listOf(75, 100, 125, 150)
 private val CLOCK_SIZES = listOf(18, 24, 32) // the big clock is the "apps at the bottom" layout
 internal val THEME_NAMES = listOf("modern" to R.string.theme_modern, "premium" to R.string.theme_premium, "glow" to R.string.theme_glow,
-    "squircle" to R.string.theme_squircle, "classic" to R.string.theme_classic, "minimal" to R.string.style_minimal, "capsule" to R.string.theme_capsule)
+    "squircle" to R.string.theme_squircle, "classic" to R.string.theme_classic, "capsule" to R.string.theme_capsule)
 
 private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "tr", "uk", "zh")
 
@@ -367,10 +368,10 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                     activity.tryStart(*tv.toTypedArray(), Intent(Settings.ACTION_DREAM_SETTINGS), Intent(Settings.ACTION_DISPLAY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
                 }
                 val styles = listOf("minimal" to R.string.style_minimal, "bold" to R.string.style_bold, "retro" to R.string.style_retro,
-                    "elegant" to R.string.style_elegant, "neon" to R.string.style_neon, "pixel" to R.string.style_pixel,
-                    "digital" to R.string.style_digital)
+                    "elegant" to R.string.style_elegant)
                 setting(R.string.screensaver_clock_style, styles.map { (v, l) -> v to activity.getString(l) }, prefs.screensaverClockStyle) { prefs.screensaverClockStyle = it }
-                val animations = listOf("bounce" to R.string.animation_bounce, "fade" to R.string.animation_fade, "scatter" to R.string.animation_scatter, "still" to R.string.animation_still)
+                setting(R.string.clock_size, SCREENSAVER_SIZES.map { "$it" to "$it%" }, "${prefs.screensaverClockSize}") { prefs.screensaverClockSize = it.toInt() }
+                val animations = listOf("bounce" to R.string.animation_bounce, "fade" to R.string.animation_fade, "scatter" to R.string.animation_scatter)
                 setting(R.string.screensaver_animation, animations.map { (v, l) -> v to activity.getString(l) }, prefs.screensaverAnimation) { prefs.screensaverAnimation = it }
             }
             R.string.status_bar -> {

@@ -37,6 +37,20 @@ class LayoutEditsTest {
     }
 
     @Test
+    fun inAGridAnAppMovesByAWholeRow() {
+        val tv = fresh.categories.first { it.name == "TV Apps" }
+        val five = listOf("c", "d", "e").fold(fresh) { data, name -> data.copy(apps = data.apps + app(name)).toggleMember(tv.id, name) }
+        fun after(name: String, step: Int) = five.moveApp(tv.id, name, step).appsIn(tv).joinToString("") { it.packageName }
+        // Three columns: a b c / d e
+        assertEquals("dbcae", after("a", 3))
+        assertEquals("aecdb", after("e", -3))
+        assertEquals("abedc", after("c", 3)) // nothing below: the last app of the short row
+        assertEquals("abcde", after("b", -3))
+        assertEquals("abcde", after("d", 3)) // already in the last row
+        assertEquals("abcde", after("e", 3))
+    }
+
+    @Test
     fun movingACategoryKeepsSpacers() {
         val spaced = fresh.copy(spacers = listOf(Spacer(1, 40, 3)))
         val favorites = spaced.categories.first { it.name == "Favorites" }

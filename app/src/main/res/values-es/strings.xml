@@ -54,7 +54,6 @@
     <string name="animation_bounce">Rebote DVD</string>
     <string name="animation_fade">Desvanecimiento sutil</string>
     <string name="animation_scatter">Dispersión de caracteres</string>
-    <string name="animation_still">Reloj y fecha</string>
     <string name="display_screensaver">Pantalla y salvapantallas</string>
     <string name="time_heading">Hora</string>
     <string name="notifications_group">Notificaciones</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Añadir a favoritos</string>
     <string name="unfavorite">Quitar de favoritos</string>
     <string name="move">Mover</string>
-    <string name="move_hint">Izquierda o derecha para mover, OK para terminar</string>
+    <string name="move_hint">Flechas para mover, OK para terminar</string>
     <string name="cannot_open">Este televisor no puede abrir esa pantalla</string>
     <string name="no_hidden_apps">No hay aplicaciones ocultas</string>
     <string name="export_failed">Error en la copia de seguridad</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Negrita</string>
     <string name="style_retro">Retro</string>
     <string name="style_elegant">Elegante</string>
-    <string name="style_neon">Neón</string>
-    <string name="style_pixel">Píxel</string>
-    <string name="style_digital">Digital</string>
     <string name="focus_animations">Efectos de foco</string>
     <string name="weather_rain">Lluvia</string>
     <string name="weather_snow">Nieve</string>

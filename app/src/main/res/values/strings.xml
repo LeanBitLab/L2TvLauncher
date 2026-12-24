@@ -6,7 +6,7 @@
     <string name="unfavorite">Remove from Favorites</string>
     <string name="add_to_category">Categories…</string>
     <string name="move">Move</string>
-    <string name="move_hint">Left or right to move, OK to finish</string>
+    <string name="move_hint">Arrow keys to move, OK to finish</string>
     <string name="hide">Hide</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
@@ -145,15 +145,11 @@
     <string name="animation_bounce">DVD Bounce</string>
     <string name="animation_fade">Minimal Fade</string>
     <string name="animation_scatter">Character Scatter</string>
-    <string name="animation_still">Clock and Date</string>
     <string name="display_screensaver">Display &amp; Screensaver</string>
     <string name="style_minimal">Minimal</string>
     <string name="style_bold">Bold</string>
     <string name="style_retro">Retro</string>
     <string name="style_elegant">Elegant</string>
-    <string name="style_neon">Neon</string>
-    <string name="style_pixel">Pixel</string>
-    <string name="style_digital">Digital</string>
     <string name="time_heading">Time</string>
     <string name="notifications_group">Notifications</string>
     <string name="notification_access">Notification Access</string>

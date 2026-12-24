@@ -52,7 +52,7 @@ class FocusRingTest {
         val prefs = PrefsStore(app)
         val card = LayoutInflater.from(app).inflate(R.layout.item_card, FrameLayout(app), false)
         fun outline() = Outline().also { it.alpha = 1f; card.outlineProvider.getOutline(card, it) } // View sets the alpha first too
-        for ((theme, shadow, corner) in listOf(Triple("premium", 24f, 16f), Triple("classic", 8f, 0f), Triple("minimal", 6f, 4f), Triple("capsule", 16f, 45f))) {
+        for ((theme, shadow, corner) in listOf(Triple("premium", 24f, 16f), Triple("classic", 8f, 0f), Triple("capsule", 16f, 45f))) {
             prefs.theme = theme
             lift(card, true, cardStyle(prefs))
             assertEquals(theme, shadow, card.translationZ, 0.001f)
@@ -95,7 +95,7 @@ class FocusRingTest {
     fun theOutlineIsApartFromThePictureAllAround() {
         val app = RuntimeEnvironment.getApplication()
         val prefs = PrefsStore(app)
-        for ((theme, width) in listOf("modern" to 4, "premium" to 4, "glow" to 5, "squircle" to 4, "classic" to 5, "minimal" to 3, "capsule" to 4)) {
+        for ((theme, width) in listOf("modern" to 4, "premium" to 4, "glow" to 5, "squircle" to 4, "classic" to 5, "capsule" to 4)) {
             prefs.theme = theme
             val b = ItemCardBinding.inflate(LayoutInflater.from(app))
             b.name.visibility = View.GONE

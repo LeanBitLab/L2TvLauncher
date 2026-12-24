@@ -54,7 +54,6 @@
     <string name="animation_bounce">DVD odboj</string>
     <string name="animation_fade">Minimalno bledenje</string>
     <string name="animation_scatter">Razpršeni znaki</string>
-    <string name="animation_still">Ura in datum</string>
     <string name="display_screensaver">Zaslon in ohranjevalnik</string>
     <string name="time_heading">Čas</string>
     <string name="notifications_group">Obvestila</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Dodaj med priljubljene</string>
     <string name="unfavorite">Odstrani iz priljubljenih</string>
     <string name="move">Premakni</string>
-    <string name="move_hint">Levo ali desno za premik, OK za dokončanje</string>
+    <string name="move_hint">Smerne tipke za premik, OK za dokončanje</string>
     <string name="cannot_open">Ta televizor ne more odpreti tega zaslona</string>
     <string name="no_hidden_apps">Ni skritih aplikacij</string>
     <string name="export_failed">Varnostno kopiranje ni uspelo</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Krepak</string>
     <string name="style_retro">Retro</string>
     <string name="style_elegant">Eleganten</string>
-    <string name="style_neon">Neon</string>
-    <string name="style_pixel">Slikovni</string>
-    <string name="style_digital">Digitalen</string>
     <string name="focus_animations">Učinki fokusa</string>
     <string name="weather_rain">Dež</string>
     <string name="weather_snow">Sneg</string>

@@ -36,7 +36,7 @@
 - **Ultra lightweight**: a 0.5 MB download, written fully in Kotlin with standard Android views. It draws nothing while the home screen sits idle.
 - **Private and ad-free**: no analytics, tracking or ads. It goes online only for weather, Continue Watching posters and the update checks you start.
 - **Continue Watching**: resume shows and films from the apps that share them, with their posters, right on the home screen.
-- **Your layout and look**: rows, grids and categories, or a large clock with your apps at the bottom of the screen, in 7 themes.
+- **Your layout and look**: rows, grids and categories, or a large clock with your apps at the bottom of the screen, in 6 themes.
 - **Built-in updates**: check for a new version, then download and install it from the settings.
 - **Easy move from LTvLauncher**: it installs beside it and restores its backup file.
 
@@ -61,11 +61,11 @@ Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google 
 | Area | Highlights |
 | :--- | :--- |
 | **Home screen** | Categories as rows or grids, sorting by name, recent use or by hand, favorites, hidden apps, spacers, apps at the bottom with a large clock |
-| **Look & feel** | 7 card themes, any accent color, gradients or your own picture, day and night wallpapers, custom app banners, icon opacity, focus effects |
+| **Look & feel** | 6 card themes, any accent color, gradients or your own picture, day and night wallpapers, custom app banners, icon opacity, focus effects |
 | **Continue Watching** | Progress bar and percentage, episode details, card size and item limit, hide single programs or whole apps (Android 8.0 or newer) |
 | **Status bar** | Clock and date formats, weather from Open-Meteo or Breezy Weather, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
-| **Screensaver** | Black background for OLED screens, 7 clock styles, 3 moving animations and a clock with the date that moves to a new spot every minute |
+| **Screensaver** | Black background for OLED screens, time and date in 4 clock styles and 4 sizes, 3 moving animations |
 | **System** | Default launcher setting, Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
 
 ## Setup

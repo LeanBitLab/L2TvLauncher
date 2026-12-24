@@ -54,7 +54,6 @@
     <string name="animation_bounce">डीवीडी बाउंस</string>
     <string name="animation_fade">शांत फ़ेड</string>
     <string name="animation_scatter">अक्षर बिखराव</string>
-    <string name="animation_still">घड़ी और तारीख</string>
     <string name="display_screensaver">डिस्प्ले और स्क्रीनसेवर</string>
     <string name="time_heading">समय</string>
     <string name="notifications_group">सूचनाएं</string>
@@ -89,7 +88,7 @@
     <string name="favorite">पसंदीदा में जोड़ें</string>
     <string name="unfavorite">पसंदीदा से हटाएं</string>
     <string name="move">स्थानांतरित करें</string>
-    <string name="move_hint">बाएं या दाएं से स्थानांतरित करें, पूरा होने पर OK दबाएं</string>
+    <string name="move_hint">तीर कुंजियों से स्थानांतरित करें, पूरा होने पर OK दबाएं</string>
     <string name="cannot_open">यह टीवी वह स्क्रीन नहीं खोल सकता</string>
     <string name="no_hidden_apps">कोई छिपा हुआ ऐप नहीं</string>
     <string name="export_failed">बैकअप विफल रहा</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">बोल्ड</string>
     <string name="style_retro">रेट्रो</string>
     <string name="style_elegant">सुरुचिपूर्ण</string>
-    <string name="style_neon">नियॉन</string>
-    <string name="style_pixel">पिक्सेल</string>
-    <string name="style_digital">डिजिटल</string>
     <string name="focus_animations">फ़ोकस प्रभाव</string>
     <string name="weather_rain">बारिश</string>
     <string name="weather_snow">बर्फ़</string>

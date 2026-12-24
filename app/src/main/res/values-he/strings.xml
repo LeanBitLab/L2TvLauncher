@@ -54,7 +54,6 @@
     <string name="animation_bounce">הקפצת DVD</string>
     <string name="animation_fade">עמעום מינימלי</string>
     <string name="animation_scatter">פיזור תווים</string>
-    <string name="animation_still">שעון ותאריך</string>
     <string name="display_screensaver">תצוגה ושומר מסך</string>
     <string name="time_heading">שעה</string>
     <string name="notifications_group">התראות</string>
@@ -89,7 +88,7 @@
     <string name="favorite">הוספה למועדפים</string>
     <string name="unfavorite">הסרה מהמועדפים</string>
     <string name="move">העברה</string>
-    <string name="move_hint">שמאלה או ימינה להזזה, אישור לסיום</string>
+    <string name="move_hint">מקשי החצים להזזה, אישור לסיום</string>
     <string name="cannot_open">הטלוויזיה הזו לא יכולה לפתוח את המסך הזה</string>
     <string name="no_hidden_apps">אין אפליקציות מוסתרות</string>
     <string name="export_failed">הגיבוי נכשל</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">מודגש</string>
     <string name="style_retro">רטרו</string>
     <string name="style_elegant">אלגנטי</string>
-    <string name="style_neon">ניאון</string>
-    <string name="style_pixel">פיקסל</string>
-    <string name="style_digital">דיגיטלי</string>
     <string name="focus_animations">אפקטי מיקוד</string>
     <string name="weather_rain">גשם</string>
     <string name="weather_snow">שלג</string>

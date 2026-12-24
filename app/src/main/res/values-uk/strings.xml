@@ -54,7 +54,6 @@
     <string name="animation_bounce">Відбивання DVD</string>
     <string name="animation_fade">Мінімальне згасання</string>
     <string name="animation_scatter">Розсіювання символів</string>
-    <string name="animation_still">Годинник і дата</string>
     <string name="display_screensaver">Екран і заставка</string>
     <string name="time_heading">Час</string>
     <string name="notifications_group">Сповіщення</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Додати до вибраного</string>
     <string name="unfavorite">Видалити з вибраного</string>
     <string name="move">Перемістити</string>
-    <string name="move_hint">Вліво або вправо для переміщення, OK для завершення</string>
+    <string name="move_hint">Стрілки для переміщення, OK для завершення</string>
     <string name="cannot_open">Цей телевізор не може відкрити цей екран</string>
     <string name="no_hidden_apps">Немає прихованих застосунків</string>
     <string name="export_failed">Не вдалося створити резервну копію</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Жирний</string>
     <string name="style_retro">Ретро</string>
     <string name="style_elegant">Елегантний</string>
-    <string name="style_neon">Неон</string>
-    <string name="style_pixel">Піксельний</string>
-    <string name="style_digital">Цифровий</string>
     <string name="focus_animations">Ефекти фокуса</string>
     <string name="weather_rain">Дощ</string>
     <string name="weather_snow">Сніг</string>

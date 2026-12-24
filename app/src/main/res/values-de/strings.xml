@@ -54,7 +54,6 @@
     <string name="animation_bounce">DVD-Abprall</string>
     <string name="animation_fade">Sanftes Überblenden</string>
     <string name="animation_scatter">Zeichen-Streuung</string>
-    <string name="animation_still">Uhr und Datum</string>
     <string name="display_screensaver">Display &amp; Bildschirmschoner</string>
     <string name="time_heading">Zeit</string>
     <string name="notifications_group">Benachrichtigungen</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Zu Favoriten hinzufügen</string>
     <string name="unfavorite">Aus Favoriten entfernen</string>
     <string name="move">Verschieben</string>
-    <string name="move_hint">Links oder rechts zum Verschieben, OK zum Beenden</string>
+    <string name="move_hint">Pfeiltasten zum Verschieben, OK zum Beenden</string>
     <string name="cannot_open">Dieser Fernseher kann diesen Bildschirm nicht öffnen</string>
     <string name="no_hidden_apps">Keine ausgeblendeten Apps</string>
     <string name="export_failed">Sicherung fehlgeschlagen</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Fett</string>
     <string name="style_retro">Retro</string>
     <string name="style_elegant">Elegant</string>
-    <string name="style_neon">Neon</string>
-    <string name="style_pixel">Pixel</string>
-    <string name="style_digital">Digital</string>
     <string name="focus_animations">Fokus-Effekte</string>
     <string name="weather_rain">Regen</string>
     <string name="weather_snow">Schnee</string>

@@ -93,6 +93,7 @@ private val NUMBERS = setOf(
     "continue_watching_hide_threshold",
     "continue_watching_max_items",
     "continue_watching_order",
+    "screensaver_clock_size",
     "status_bar_clock_size",
 )
 

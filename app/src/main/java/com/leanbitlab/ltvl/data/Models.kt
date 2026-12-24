@@ -26,7 +26,10 @@ data class Category(
     val columnsCount: Int,
     val rowHeightDp: Int,
     val position: Int,
-)
+) {
+    /** A restored backup can hold any number. */
+    val gridColumns get() = columnsCount.coerceIn(2, 10)
+}
 
 data class CategoryApp(val categoryId: Long, val packageName: String, val position: Int)
 

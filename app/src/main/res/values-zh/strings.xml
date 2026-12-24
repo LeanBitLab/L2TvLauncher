@@ -54,7 +54,6 @@
     <string name="animation_bounce">DVD 弹跳</string>
     <string name="animation_fade">极简淡入淡出</string>
     <string name="animation_scatter">字符散开</string>
-    <string name="animation_still">时钟和日期</string>
     <string name="display_screensaver">显示与屏幕保护程序</string>
     <string name="time_heading">时间</string>
     <string name="notifications_group">通知</string>
@@ -89,7 +88,7 @@
     <string name="favorite">添加到收藏</string>
     <string name="unfavorite">从收藏中移除</string>
     <string name="move">移动</string>
-    <string name="move_hint">向左或向右移动，按确定键完成</string>
+    <string name="move_hint">按方向键移动，按确定键完成</string>
     <string name="cannot_open">此电视无法打开该界面</string>
     <string name="no_hidden_apps">没有已隐藏的应用</string>
     <string name="export_failed">备份失败</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">粗体</string>
     <string name="style_retro">复古</string>
     <string name="style_elegant">优雅</string>
-    <string name="style_neon">霓虹</string>
-    <string name="style_pixel">像素</string>
-    <string name="style_digital">数字</string>
     <string name="focus_animations">焦点效果</string>
     <string name="weather_rain">雨</string>
     <string name="weather_snow">雪</string>

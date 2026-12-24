@@ -54,7 +54,6 @@
     <string name="animation_bounce">Rimbalzo DVD</string>
     <string name="animation_fade">Dissolvenza minimale</string>
     <string name="animation_scatter">Dispersione caratteri</string>
-    <string name="animation_still">Orologio e data</string>
     <string name="display_screensaver">Schermo e salvaschermo</string>
     <string name="time_heading">Ora</string>
     <string name="notifications_group">Notifiche</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Aggiungi ai preferiti</string>
     <string name="unfavorite">Rimuovi dai preferiti</string>
     <string name="move">Sposta</string>
-    <string name="move_hint">Sinistra o destra per spostare, OK per terminare</string>
+    <string name="move_hint">Frecce per spostare, OK per terminare</string>
     <string name="cannot_open">Questa TV non può aprire quella schermata</string>
     <string name="no_hidden_apps">Nessuna app nascosta</string>
     <string name="export_failed">Backup non riuscito</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Grassetto</string>
     <string name="style_retro">Retrò</string>
     <string name="style_elegant">Elegante</string>
-    <string name="style_neon">Neon</string>
-    <string name="style_pixel">Pixel</string>
-    <string name="style_digital">Digitale</string>
     <string name="focus_animations">Effetti di focus</string>
     <string name="weather_rain">Pioggia</string>
     <string name="weather_snow">Neve</string>

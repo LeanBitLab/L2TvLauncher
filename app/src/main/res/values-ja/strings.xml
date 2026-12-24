@@ -54,7 +54,6 @@
     <string name="animation_bounce">DVDバウンス</string>
     <string name="animation_fade">ミニマルフェード</string>
     <string name="animation_scatter">文字スキャッター</string>
-    <string name="animation_still">時計と日付</string>
     <string name="display_screensaver">ディスプレイとスクリーンセーバー</string>
     <string name="time_heading">時刻</string>
     <string name="notifications_group">通知</string>
@@ -89,7 +88,7 @@
     <string name="favorite">お気に入りに追加</string>
     <string name="unfavorite">お気に入りから削除</string>
     <string name="move">移動</string>
-    <string name="move_hint">左右で移動、OKで完了</string>
+    <string name="move_hint">矢印キーで移動、OKで完了</string>
     <string name="cannot_open">このテレビではその画面を開けません</string>
     <string name="no_hidden_apps">非表示のアプリはありません</string>
     <string name="export_failed">バックアップに失敗しました</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">ボールド</string>
     <string name="style_retro">レトロ</string>
     <string name="style_elegant">エレガント</string>
-    <string name="style_neon">ネオン</string>
-    <string name="style_pixel">ピクセル</string>
-    <string name="style_digital">デジタル</string>
     <string name="focus_animations">フォーカス効果</string>
     <string name="weather_rain">雨</string>
     <string name="weather_snow">雪</string>

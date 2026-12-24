@@ -54,7 +54,6 @@
     <string name="animation_bounce">Rebond DVD</string>
     <string name="animation_fade">Fondu minimal</string>
     <string name="animation_scatter">Dispersion de caractères</string>
-    <string name="animation_still">Horloge et date</string>
     <string name="display_screensaver">Affichage et écran de veille</string>
     <string name="time_heading">Heure</string>
     <string name="notifications_group">Notifications</string>
@@ -89,7 +88,7 @@
     <string name="favorite">Ajouter aux favoris</string>
     <string name="unfavorite">Retirer des favoris</string>
     <string name="move">Déplacer</string>
-    <string name="move_hint">Gauche ou droite pour déplacer, OK pour terminer</string>
+    <string name="move_hint">Flèches pour déplacer, OK pour terminer</string>
     <string name="cannot_open">Ce téléviseur ne peut pas ouvrir cet écran</string>
     <string name="no_hidden_apps">Aucune application masquée</string>
     <string name="export_failed">Échec de la sauvegarde</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">Gras</string>
     <string name="style_retro">Rétro</string>
     <string name="style_elegant">Élégant</string>
-    <string name="style_neon">Néon</string>
-    <string name="style_pixel">Pixel</string>
-    <string name="style_digital">Numérique</string>
     <string name="focus_animations">Effets de focus</string>
     <string name="weather_rain">Pluie</string>
     <string name="weather_snow">Neige</string>

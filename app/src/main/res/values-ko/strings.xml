@@ -54,7 +54,6 @@
     <string name="animation_bounce">DVD 바운스</string>
     <string name="animation_fade">미니멀 페이드</string>
     <string name="animation_scatter">글자 흩뿌리기</string>
-    <string name="animation_still">시계와 날짜</string>
     <string name="display_screensaver">디스플레이 및 화면 보호기</string>
     <string name="time_heading">시간</string>
     <string name="notifications_group">알림</string>
@@ -89,7 +88,7 @@
     <string name="favorite">즐겨찾기에 추가</string>
     <string name="unfavorite">즐겨찾기에서 제거</string>
     <string name="move">이동</string>
-    <string name="move_hint">왼쪽 또는 오른쪽으로 이동, 완료하려면 OK</string>
+    <string name="move_hint">방향키로 이동, 완료하려면 OK</string>
     <string name="cannot_open">이 TV에서는 해당 화면을 열 수 없습니다</string>
     <string name="no_hidden_apps">숨겨진 앱 없음</string>
     <string name="export_failed">백업 실패</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">볼드</string>
     <string name="style_retro">레트로</string>
     <string name="style_elegant">엘리건트</string>
-    <string name="style_neon">네온</string>
-    <string name="style_pixel">픽셀</string>
-    <string name="style_digital">디지털</string>
     <string name="focus_animations">포커스 효과</string>
     <string name="weather_rain">비</string>
     <string name="weather_snow">눈</string>

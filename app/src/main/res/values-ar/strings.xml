@@ -54,7 +54,6 @@
     <string name="animation_bounce">ارتداد DVD</string>
     <string name="animation_fade">تلاشٍ هادئ</string>
     <string name="animation_scatter">تبعثر الحروف</string>
-    <string name="animation_still">الساعة والتاريخ</string>
     <string name="display_screensaver">الشاشة وشاشة التوقف</string>
     <string name="time_heading">الوقت</string>
     <string name="notifications_group">الإشعارات</string>
@@ -89,7 +88,7 @@
     <string name="favorite">إضافة إلى المفضلة</string>
     <string name="unfavorite">إزالة من المفضلة</string>
     <string name="move">نقل</string>
-    <string name="move_hint">يسار أو يمين للنقل، موافق للإنهاء</string>
+    <string name="move_hint">مفاتيح الأسهم للنقل، موافق للإنهاء</string>
     <string name="cannot_open">لا يمكن لهذا التلفزيون فتح هذه الشاشة</string>
     <string name="no_hidden_apps">لا توجد تطبيقات مخفية</string>
     <string name="export_failed">فشل النسخ الاحتياطي</string>
@@ -162,9 +161,6 @@
     <string name="style_bold">عريض</string>
     <string name="style_retro">كلاسيكي</string>
     <string name="style_elegant">أنيق</string>
-    <string name="style_neon">نيون</string>
-    <string name="style_pixel">بكسل</string>
-    <string name="style_digital">رقمي</string>
     <string name="focus_animations">التركيز والحركات</string>
     <string name="weather_rain">مطر</string>
     <string name="weather_snow">ثلج</string>

@@ -552,11 +552,13 @@ class LauncherActivity : Activity(), HomeHost {
             val step = when (code) {
                 startKey -> -1
                 endKey -> 1
-                else -> 0
+                KeyEvent.KEYCODE_DPAD_UP -> -rowStep(categoryId)
+                KeyEvent.KEYCODE_DPAD_DOWN -> rowStep(categoryId)
+                else -> null
             }
-            if (step != 0) {
+            if (step != null) {
                 // A held key repeats faster than the layout is saved: without the check the card runs on after the key is let go.
-                if (down && (event.repeatCount == 0 || moveJob?.isActive != true)) moveJob = editJob { it.moveApp(categoryId, packageName, step, app.apps.disabled) }
+                if (down && step != 0 && (event.repeatCount == 0 || moveJob?.isActive != true)) moveJob = editJob { it.moveApp(categoryId, packageName, step, app.apps.disabled) }
                 return true
             }
             if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
@@ -595,6 +597,10 @@ class LauncherActivity : Activity(), HomeHost {
         }
         return handled
     }
+
+    /** How far Up and Down move an app: one row of a grid. 0 in a single row, where they do nothing. */
+    private fun rowStep(categoryId: Long) =
+        layout.categories.firstOrNull { it.id == categoryId && it.layoutMode == LayoutMode.GRID }?.gridColumns ?: 0
 
     private fun inFirstCardRow(card: View?): Boolean {
         val row = card?.let(views.categories::findContainingItemView) ?: return false
