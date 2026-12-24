@@ -70,7 +70,9 @@ class BackupSettingsTest {
 
     @Test
     fun everySettingIsInTheBackup() {
+        // Java lists methods in any order, and a new weather place clears the temperature: set that one last.
         val setters = PrefsStore::class.java.methods.filter { it.name.startsWith("set") && it.parameterTypes.size == 1 }
+            .sortedBy { it.name == "setWeatherCache" }
         setters.forEach {
             val sample: Any = when (val type = it.parameterTypes[0]) {
                 Boolean::class.java, java.lang.Boolean::class.java -> true
