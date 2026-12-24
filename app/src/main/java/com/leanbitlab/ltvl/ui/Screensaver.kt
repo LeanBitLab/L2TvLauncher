@@ -3,6 +3,7 @@ package com.leanbitlab.ltvl.ui
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.graphics.Color
@@ -47,16 +48,18 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     private var lastFrame = 0L
     private var lastSecond = 0L
 
-    private fun now() = SimpleDateFormat(prefs.timeFormat, Locale.getDefault()).format(Date())
+    private val locale = prefs.appLanguage.let { if (it.isEmpty()) Locale.getDefault() else Locale.forLanguageTag(it) }
 
-    /** One view per character, so the scatter style can move them apart. */
+    private fun now() = SimpleDateFormat(prefs.timeFormat, locale).format(Date())
+
+    /** One view per digit or colon, so the scatter style can move them apart. AM and PM stay whole: right-to-left words would come out reversed. */
     private fun setText(text: String) {
         if (text == shown) return
         shown = text
         row.removeAllViews()
-        text.forEach { c ->
+        Regex("[^\\p{Nd}:]+|.").findAll(text).forEach { part ->
             row.addView(TextView(context).apply {
-                this.text = c.toString()
+                this.text = part.value
                 textSize = 48f
                 typeface = face
                 setTextColor(color)
@@ -112,16 +115,25 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     /** Fade and scatter only redraw every [SHIFT_MS]: keep the minute right in between. */
     private val minute = object : Runnable {
         override fun run() {
+            val wait = scattered - SystemClock.uptimeMillis()
+            if (wait > 0) { // new characters would snap together in the middle of a scatter
+                postDelayed(this, wait)
+                return
+            }
             setText(now())
             postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000)
         }
     }
+
+    /** When the running scatter is over. */
+    private var scattered = 0L
 
     private fun jitter() = (Random.nextFloat() - 0.5f) * 60f * density
 
     private val scatter = object : Runnable {
         override fun run() {
             val count = row.childCount
+            scattered = SystemClock.uptimeMillis() + 2 * (count * STAGGER_MS + 400) + STAGGER_MS // 9:59 comes back as 10:00
             for (i in 0 until count) {
                 row.getChildAt(i).animate().alpha(0f).translationX(jitter()).translationY(jitter())
                     .setStartDelay(i * STAGGER_MS).setDuration(400).start()
@@ -145,6 +157,9 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
 
     init {
         setBackgroundColor(0xFF000000.toInt())
+        // A time reads left to right everywhere, and the position is counted from the left.
+        layoutDirection = LAYOUT_DIRECTION_LTR
+        textDirection = TEXT_DIRECTION_LTR
         addView(row, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
@@ -189,6 +204,7 @@ class OledScreensaverActivity : Activity() {
     private val pressed = HashSet<Int>()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode in setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)) return super.dispatchKeyEvent(event)
         // Close on release so the press does not reach the launcher. The release of the key that
         // started the screensaver (Enter on the Start item) arrives here too and must not close it.
         if (event.action == KeyEvent.ACTION_DOWN) pressed += event.keyCode
