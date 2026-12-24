@@ -736,11 +736,15 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         }
         items.addView(swatch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (40 * density).toInt())
             .apply { topMargin = (8 * density).toInt() })
-        val bars = ArrayList<View>()
+        val bars = ArrayList<GradientSlider>()
         fun slider(label: Int, max: Int, step: Int, index: Int, scale: Float, colors: () -> IntArray) {
             hint(label)
             val bar = GradientSlider(activity, max, step, (hsv[index] * scale).toInt(), colors) { progress ->
                 hsv[index] = progress / scale
+                if (index == 0 && hsv[1] == 0f) { // white and greys have no hue: without this the slider would do nothing
+                    hsv[1] = 1f
+                    bars[1].progress = 100
+                }
                 (swatch.background as GradientDrawable).setColor(Color.HSVToColor(hsv))
                 bars.forEach(View::invalidate)
                 pendingAccent = hsv

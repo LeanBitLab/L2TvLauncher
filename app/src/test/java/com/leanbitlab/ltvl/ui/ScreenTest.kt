@@ -71,6 +71,30 @@ class ScreenTest {
     }
 
     @Test
+    fun aNewInstallIsBlackWithWhiteSquircles() {
+        assertEquals(listOf("squircle", "FFFFFF", "Pitch Black"), PrefsStore(app).run { listOf(theme, accentColor, BACKDROPS.first().name) })
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().start().resume().get()
+        assertEquals(listOf(0xFF000000.toInt()), (activity.findViewById<View>(R.id.root).background as GradientDrawable).colors!!.distinct())
+        assertEquals(24, activity.style.cornerDp)
+    }
+
+    @Test
+    fun theHueSliderColoursAWhiteAccent() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().start().resume().get()
+        activity.toggleDrawer()
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun row(label: Int) = (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.toString() == app.getString(label) }
+        row(R.string.appearance).performClick()
+        row(R.string.accent).performClick()
+        val sliders = (0 until items.childCount).map(items::getChildAt).filterIsInstance<GradientSlider>()
+        assertEquals(listOf(0, 0, 100), sliders.map { it.progress })
+        repeat(24) { sliders[0].performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, Bundle()) }
+        assertEquals(listOf(120, 100, 100), sliders.map { it.progress })
+        activity.closeDrawer()
+        assertEquals("00FF00", PrefsStore(app).accentColor)
+    }
+
+    @Test
     fun volumeKeysLeaveTheScreensaverOpen() {
         val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).create().get()
         fun press(key: Int) = listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { screen.dispatchKeyEvent(KeyEvent(it, key)) }

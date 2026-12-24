@@ -21,7 +21,9 @@ class Backdrop(val name: String, val id: String, val angle: Int?, vararg val col
     }
 }
 
+/** The first one is the default. */
 val BACKDROPS = listOf(
+    Backdrop("Pitch Black", "00000000-0000-0000-0000-000000000000", 0, 0xFF000000, 0xFF000000),
     Backdrop("Burning Spring", "57801094-a300-4626-8512-ec366d7d9c59", null, 0xFF71DDA6, 0xFF70B2BC),
     Backdrop("Great Whale", "8bbdc190-ff6c-496e-8033-3c217e78da36", 321, 0xFF6991C7, 0xFFA3BDED),
     Backdrop("Vicious Stance", "e89f29f3-a0a3-4ee6-a363-5e9df2a124fd", 92, 0xFF29323C, 0xFF485563),
@@ -32,5 +34,4 @@ val BACKDROPS = listOf(
     Backdrop("Saint Petersburg", "1312c885-af8a-4904-a2cb-f3afa05cdd20", 41, 0xFFF5F7FA, 0xFFC3CFE2),
     Backdrop("African Field", "7e1c12aa-3769-4474-957a-e08ef98a93c2", 132, 0xFFFF6B95, 0xFFFFC796),
     Backdrop("Grass Shampoo", "b9041b0b-22e3-43a1-a323-3d851f20464d", 315, 0xFF39F3BB, 0xFF90F9C4, 0xFFDFFFCD),
-    Backdrop("Pitch Black", "00000000-0000-0000-0000-000000000000", 0, 0xFF000000, 0xFF000000),
 )

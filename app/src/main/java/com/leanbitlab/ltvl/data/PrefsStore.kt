@@ -2,16 +2,16 @@ package com.leanbitlab.ltvl.data
 
 import android.content.Context
 
-/** Keys and defaults match the Flutter app (without its "flutter." prefix). */
+/** Keys match the Flutter app (without its "flutter." prefix), and so do most defaults: not the look (theme, background). */
 class PrefsStore(context: Context) {
     private val prefs = context.getSharedPreferences("ltv_prefs", Context.MODE_PRIVATE)
 
     var theme: String
-        get() = prefs.getString("app_banner_shape", null).let { if (it == null || it == "minimal") "modern" else it } // too close to have both
+        get() = (prefs.getString("app_banner_shape", null) ?: "squircle").let { if (it == "minimal") "modern" else it } // too close to have both
         set(value) = prefs.edit().putString("app_banner_shape", value).apply()
 
     var accentColor: String
-        get() = prefs.getString("accent_color", null) ?: "7C4DFF"
+        get() = prefs.getString("accent_color", null) ?: "FFFFFF"
         set(value) = prefs.edit().putString("accent_color", value).apply()
 
     var timeFormat: String

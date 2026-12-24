@@ -100,7 +100,7 @@ class BackupSettingsTest {
         prefs.setCustomBanner("a.b", "/data/x")
         prefs.hiddenWatchIds = setOf("7")
         backup.import(exported { keys().asSequence().toList().forEach(::remove); put("hidden_watch_next_program_ids", org.json.JSONArray(listOf("12"))) })
-        assertEquals("7C4DFF", prefs.accentColor)
+        assertEquals("FFFFFF", prefs.accentColor)
         assertEquals(5L, prefs.lastSeenBuild)
         assertEquals("/data/x", prefs.customBanner("a.b"))
         assertEquals(setOf("7"), prefs.hiddenWatchIds)

@@ -78,6 +78,7 @@ class FocusRingTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
             return sizes + card.scaleX
         }
+        prefs.theme = "modern" // grows to 1.1
         prefs.selectorAnimation = true
         val growing = sizes(true)
         assertTrue("${growing.max()}", growing.max() in 1.105f..1.12f)
