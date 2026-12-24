@@ -5,7 +5,7 @@ import android.animation.ValueAnimator
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.view.LayoutInflater
@@ -68,7 +68,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         b.name.text = app.displayName
         b.name.visibility = if (host.style.showNames) View.VISIBLE else View.GONE
         b.root.contentDescription = app.displayName
-        decorate(b.frame, b.ring, host.style)
+        decorate(b, host.style)
         b.image.alpha = host.style.iconAlpha
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
@@ -112,30 +112,29 @@ internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = Gradie
     setStroke((2 * density).roundToInt(), Color.WHITE)
 }
 
-internal fun decorate(frame: View, overlay: View, style: CardStyle) {
-    val density = frame.resources.displayMetrics.density
-    fun shape(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
-        cornerRadius = radius
-        setColor(color)
-        if (stroke > 0) setStroke(stroke, strokeColor)
-    }
+internal fun decorate(b: ItemCardBinding, style: CardStyle) {
+    val density = b.root.resources.displayMetrics.density
     val corner = style.cornerDp * density
-    frame.background = shape(CARD_COLOR, corner)
-    frame.clipToOutline = true
-    // Two lines, concentric with the card. A radius counts for the middle of a line, so the edge line has its middle on the
-    // card edge and the card cuts off the outer half: with the line inside, the picture showed outside its rounder corners.
-    val inset = (style.ring.edge * density).roundToInt() // rounded down, the lines look thin on a TV with 213 dpi
-    val inner = (style.ring.inner * density).roundToInt()
-    val ring = LayerDrawable(
-        arrayOf(
-            shape(Color.TRANSPARENT, corner, 2 * inset, style.ring.edgeColor),
-            shape(Color.TRANSPARENT, (corner - inset - inner / 2f).coerceAtLeast(0f), inner, style.ring.innerColor),
-        )
-    )
-    ring.setLayerInset(0, -inset, -inset, -inset, -inset)
-    ring.setLayerInset(1, inset, inset, inset, inset)
-    overlay.background =
-        StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }
+    b.frame.background = GradientDrawable().apply { cornerRadius = corner; setColor(CARD_COLOR) }
+    // Only the picture is cut to the round shape: the outline is outside it.
+    b.image.outlineProvider = object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) =
+            outline.setRoundRect(0, 0, view.width, view.height, minOf(corner, view.width / 2f, view.height / 2f))
+    }
+    b.image.clipToOutline = true
+    val width = (style.ring.width * density).roundToInt() // rounded down, the line looks thin on a TV with 213 dpi
+    val gap = (style.ring.gap * density).roundToInt()
+    val line = GradientDrawable().apply {
+        // The radius counts for the middle of the line. Square cards keep a square outline.
+        cornerRadius = if (corner == 0f) 0f else corner + gap + width / 2f
+        setStroke(width, style.ring.color)
+    }
+    // The view reaches past the picture by its negative margin.
+    val room = -(b.ring.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+    val inset = (room - gap - width).coerceAtLeast(0)
+    b.ring.background = StateListDrawable().apply {
+        if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), InsetDrawable(line, inset))
+    }
 }
 
 /**

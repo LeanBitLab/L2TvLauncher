@@ -56,7 +56,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         b.name.text = if (details.isEmpty()) title else
             "${TextUtils.ellipsize(title, b.name.paint, width.toFloat(), TextUtils.TruncateAt.END)}\n$details"
         b.root.contentDescription = if (details.isEmpty()) title else "$title, $details"
-        decorate(b.frame, b.ring, host.style)
+        decorate(b, host.style)
         // Inside the focus ring, and clear of the clipped corners of very round cards.
         val inset = (maxOf(8f, host.style.cornerDp * 0.4f) * b.root.resources.displayMetrics.density).toInt()
         val track = (width - 2 * inset).coerceAtLeast(1)

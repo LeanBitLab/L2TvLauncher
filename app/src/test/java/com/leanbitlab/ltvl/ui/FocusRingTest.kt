@@ -5,18 +5,16 @@ import android.os.Looper
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import org.robolectric.annotation.GraphicsMode
 import android.graphics.Outline
 import android.graphics.Rect
-import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.StateListDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.PrefsStore
+import com.leanbitlab.ltvl.databinding.ItemCardBinding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,17 +29,6 @@ import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 class FocusRingTest {
-    @Test
-    @Config(qualifiers = "tvdpi")
-    fun theRingIsNotThinnerThanPlannedOnATv() {
-        val app = RuntimeEnvironment.getApplication()
-        val overlay = View(app)
-        decorate(View(app), overlay, cardStyle(PrefsStore(app)))
-        val states = overlay.background as StateListDrawable
-        states.state = intArrayOf(android.R.attr.state_focused)
-        assertEquals(4, (states.current as LayerDrawable).getLayerInsetLeft(1)) // 3dp at 213 dpi is 3.99 pixels
-    }
-
     @Test
     fun theRingStopsBreathingAtFullOpacity() {
         val app = RuntimeEnvironment.getApplication()
@@ -105,25 +92,40 @@ class FocusRingTest {
     @Test
     @Config(qualifiers = "tvdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE) // draws real pixels
-    fun noPictureShowsOutsideTheRing() {
+    fun theOutlineIsApartFromThePictureAllAround() {
         val app = RuntimeEnvironment.getApplication()
         val prefs = PrefsStore(app)
-        fun draw(drawable: Drawable) = Bitmap.createBitmap(176, 99, Bitmap.Config.ARGB_8888).also {
-            drawable.setBounds(0, 0, it.width, it.height)
-            drawable.draw(Canvas(it))
-        }
-        for (theme in THEMES.keys) {
+        for ((theme, width) in listOf("modern" to 4, "premium" to 4, "glow" to 5, "squircle" to 4, "classic" to 5, "minimal" to 3, "capsule" to 4)) {
             prefs.theme = theme
-            val frame = View(app)
-            val overlay = View(app)
-            decorate(frame, overlay, cardStyle(prefs))
-            val card = draw((frame.background as GradientDrawable).apply { setColor(Color.RED) })
-            val ring = draw(overlay.background.apply { state = intArrayOf(android.R.attr.state_focused) })
-            for (y in 0 until card.height) {
-                val x = (0 until card.width).first { Color.alpha(card.getPixel(it, y)) == 255 }
-                assertEquals("$theme, row $y", 255, Color.alpha(ring.getPixel(x, y)))
+            val b = ItemCardBinding.inflate(LayoutInflater.from(app))
+            b.name.visibility = View.GONE
+            decorate(b, cardStyle(prefs))
+            (b.frame.background as GradientDrawable).setColor(PICTURE)
+            b.ring.background.state = intArrayOf(android.R.attr.state_focused)
+            b.root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            b.root.layout(0, 0, b.root.measuredWidth, b.root.measuredHeight)
+            val card = Bitmap.createBitmap(b.root.width, b.root.height, Bitmap.Config.ARGB_8888)
+            b.ring.background.let { it.setBounds(0, 0, b.ring.width, b.ring.height) }
+            b.root.draw(Canvas(card))
+            /** From outside to the middle: the lengths of the outline, the gap and the start of the picture. */
+            fun walk(x: Int, y: Int, dx: Int, dy: Int): Pair<Int, Int> {
+                val pixels = (0 until card.height / 2).map { card.getPixel(x + it * dx, y + it * dy) }
+                val line = pixels.indexOfFirst { Color.alpha(it) == 255 }
+                assertTrue("$theme has an outline", line >= 0 && pixels[line] != PICTURE)
+                val gap = line + pixels.drop(line).indexOfFirst { Color.alpha(it) == 0 }
+                val picture = pixels.indexOfFirst { it == PICTURE }
+                assertTrue("$theme: outline from $line, gap from $gap, picture from $picture", gap in (line + 1) until picture)
+                return gap - line to picture - gap
             }
-            assertEquals(theme, 0, Color.alpha(ring.getPixel(card.width / 2, card.height / 2)))
+            for ((line, gap) in listOf(walk(0, card.height / 2, 1, 0), walk(card.width - 1, card.height / 2, -1, 0),
+                walk(card.width / 2, 0, 0, 1), walk(card.width / 2, card.height - 1, 0, -1))) {
+                assertEquals(theme, width, line)
+                assertTrue("$theme gap $gap", gap >= 3)
+            }
+            walk(0, 0, 1, 1) // a corner
+            walk(card.width - 1, card.height - 1, -1, -1)
         }
     }
 }
+
+private const val PICTURE = Color.RED

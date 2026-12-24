@@ -21,15 +21,14 @@ private val FOCUS_SCALE = mapOf("premium" to 1.15f, "classic" to 1f, "minimal" t
 /** The shadow behind a focused card in dp (other themes: 16). */
 private val FOCUS_SHADOW = mapOf("minimal" to 6, "classic" to 8, "premium" to 24, "glow" to 24)
 
-/** The outline of a focused card: a line on its edge and one inside it, so that one of them stands out on any picture. Widths in dp. */
-data class Ring(val edge: Int, val edgeColor: Int, val inner: Int, val innerColor: Int)
+/** The outline of a focused card in dp. The gap keeps it apart from the picture, which may have the same colour. */
+data class Ring(val width: Int, val gap: Int, val color: Int)
 
 private fun ringOf(theme: String, accent: Int) = when (theme) {
-    "premium" -> Ring(3, Color.WHITE, 1, 0x99000000.toInt())
-    "glow" -> Ring(4, accent, 0, 0)
-    "classic" -> Ring(4, accent, 2, Color.WHITE) // it does not grow
-    "minimal" -> Ring(2, accent, 1, Color.WHITE)
-    else -> Ring(3, accent, 2, Color.WHITE)
+    "premium" -> Ring(3, 3, Color.WHITE)
+    "glow", "classic" -> Ring(4, 2, accent)
+    "minimal" -> Ring(2, 3, accent)
+    else -> Ring(3, 3, accent)
 }
 
 data class CardStyle(val accent: Int, val cornerDp: Int, val focusScale: Float, val showNames: Boolean, val showTitles: Boolean,
