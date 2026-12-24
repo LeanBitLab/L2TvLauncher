@@ -24,6 +24,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.CycleInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.R
@@ -136,8 +137,9 @@ private fun cardColor(color: Int) =
 /** The focused look of settings rows and status bar buttons: filled with the accent colour, with a white border. */
 internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = GradientDrawable().apply {
     cornerRadius = cornerDp * density
-    // Half-strength accent keeps white text readable on light accents.
-    setColor(Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2))
+    // A darkened accent: at half strength a light one (white is the default) is too bright for the white and grey text on it.
+    fun dark(by: Int) = Color.rgb(Color.red(accent) / by, Color.green(accent) / by, Color.blue(accent) / by)
+    setColor(dark(if (ColorUtils.calculateLuminance(dark(2)) > 0.1) 3 else 2))
     setStroke((2 * density).roundToInt(), Color.WHITE)
 }
 

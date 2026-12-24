@@ -12,6 +12,7 @@ import android.graphics.Rect
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.core.graphics.ColorUtils
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.databinding.ItemCardBinding
@@ -64,6 +65,16 @@ class FocusRingTest {
         }
         lift(card, false, cardStyle(prefs))
         assertEquals(0f, card.translationZ, 0.001f)
+    }
+
+    @Test
+    fun textStaysReadableOnAFocusedRowWithAnyAccent() {
+        for (accent in listOf(Color.WHITE, Color.YELLOW, Color.CYAN, Color.GREEN, Color.RED, 0xFF7C4DFF.toInt())) {
+            val fill = focusedBox(accent, 1f).color!!.defaultColor
+            val grey = ColorUtils.compositeColors(0xB3FFFFFF.toInt(), fill) // the value under a label
+            val contrast = ColorUtils.calculateContrast(grey, fill)
+            assertTrue("%08X on %08X: %.1f".format(accent, fill, contrast), contrast >= 4.5)
+        }
     }
 
     @Test
