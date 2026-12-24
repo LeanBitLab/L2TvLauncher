@@ -24,6 +24,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.EditText
 import android.graphics.drawable.Drawable
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -100,6 +101,7 @@ private val ROW_ICONS = mapOf(
     R.string.pick_night_wallpaper to R.drawable.ic_row_moon,
     R.string.screensaver_now to R.drawable.ic_row_play,
     R.string.screensaver_settings to R.drawable.ic_group_system,
+    R.string.support_us to R.drawable.ic_row_accent,
     R.string.screensaver_clock_style to R.drawable.ic_row_clock,
     R.string.screensaver_animation to R.drawable.ic_row_wave,
     R.string.time_heading to R.drawable.ic_row_clock,
@@ -911,14 +913,29 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             link("Discord", "https://discord.gg/StrXS7PZqm"),
             link("X (@LeanBitLab)", "https://x.com/LeanBitLab"),
             link("YouTube (@LeanBitLab)", "https://www.youtube.com/@LeanBitLab"),
-            link(activity.getString(R.string.support_us) + ": Open Collective", "https://opencollective.com/leanbitlab-org"),
-            link(activity.getString(R.string.support_us) + ": GitHub Sponsors", "https://github.com/sponsors/LeanBitLab"),
         )
         panel("${activity.getString(R.string.app_name)} v${info.versionName} (${activity.currentBuild()})") {
             note(activity.getString(R.string.about_text))
             item(R.string.whats_new) { whatsNew() }
             item(R.string.links) { panel(activity.getString(R.string.links), entries) }
+            item(R.string.support_us) {
+                panel(activity.getString(R.string.support_us)) {
+                    button("Open Collective") { donate("Open Collective", "https://opencollective.com/leanbitlab-org", R.drawable.qr_open_collective) }
+                    button("GitHub Sponsors") { donate("GitHub Sponsors", "https://github.com/sponsors/LeanBitLab", R.drawable.qr_github_sponsors) }
+                }
+            }
         }
+    }
+
+    /** Few TVs have a browser, so the page also comes as a code for the phone. The pictures hold the same address as [url]. */
+    private fun donate(name: String, url: String, code: Int) = panel(name) {
+        note(url)
+        val size = (180 * activity.resources.displayMetrics.density).toInt()
+        items.addView(ImageView(activity).also {
+            it.setImageResource(code)
+            it.drawable.isFilterBitmap = false // one pixel per square: keep the edges sharp
+        }, LinearLayout.LayoutParams(size, size))
+        button(activity.getString(R.string.open)) { activity.tryStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
     }
 
     private fun hiddenApps() {
