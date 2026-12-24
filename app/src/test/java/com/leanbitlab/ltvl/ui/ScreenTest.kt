@@ -166,8 +166,9 @@ class ScreenTest {
         }
         Choreographer.getInstance().postFrameCallback(recorder)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(35))
-        val low = minOf(old, row.x) + 1
-        val high = maxOf(old, row.x) - 1
+        val margin = kotlin.math.abs(row.x - old) / 100 // the new spot is random and can be less than a pixel away
+        val low = minOf(old, row.x) + margin
+        val high = maxOf(old, row.x) - margin
         assertTrue("$old to ${row.x}: $seen", seen.count { it.first in low..high } > 5)
         assertTrue("$seen", seen.all { it.second > 0.5f }) // it stays visible
         for (part in parts) part.run { assertEquals(listOf(0f, 0f, 1f, 1f), listOf(translationX, translationY, scaleX, alpha)) }
