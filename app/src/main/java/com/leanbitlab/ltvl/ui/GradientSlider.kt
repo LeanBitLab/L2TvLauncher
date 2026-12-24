@@ -7,9 +7,13 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.SeekBar
 
 /** A pill-shaped slider whose track shows the colors it selects; D-pad and touch. [colors] is read on every draw. */
 class GradientSlider(
@@ -51,6 +55,33 @@ class GradientSlider(
         progress = v
         invalidate()
         onChange(v)
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED) // TalkBack reads the new value
+    }
+
+    /** TalkBack treats it as the system's own slider: it reads the value and can change it. */
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = SeekBar::class.java.name
+        @Suppress("DEPRECATION") // the constructor needs Android 11
+        info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, max.toFloat(), progress.toFloat())
+        if (progress < max) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (progress > 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
+        super.onInitializeAccessibilityEvent(event)
+        event.className = SeekBar::class.java.name
+        event.itemCount = max
+        event.currentItemIndex = progress
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        when (action) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> set(progress + step)
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> set(progress - step)
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
+        return true
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
