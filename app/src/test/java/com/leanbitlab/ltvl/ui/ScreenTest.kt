@@ -147,6 +147,31 @@ class ScreenTest {
     }
 
     @Test
+    fun backShowsOurClockOnlyWhenTheScreensaverOfTheTvDoesNotRun() {
+        PrefsStore(app).backAction = "SCREENSAVER"
+        val dream = ComponentName("com.android.systemui", "com.android.systemui.Somnambulator")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(dream)
+            addIntentFilterForActivity(dream, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+        val controller = Robolectric.buildActivity(LauncherActivity::class.java).setup()
+        val activity = controller.get()
+        val started = shadowOf(activity)
+        while (started.nextStartedActivity != null) Unit
+        fun back(meanwhile: () -> Unit): String? {
+            controller.windowFocusChanged(true)
+            activity.onBackPressed()
+            assertEquals("com.android.systemui.Somnambulator", started.nextStartedActivity.component?.className)
+            meanwhile()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+            return started.nextStartedActivity?.component?.className
+        }
+        assertEquals(OledScreensaverActivity::class.java.name, back { activity.onUserInteraction() }) // refused; Android calls this when we start it
+        assertEquals(null, back { controller.windowFocusChanged(false) }) // it runs
+        assertEquals(null, back { activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)) }) // the user went on
+    }
+
+    @Test
     fun theHomeIsDimmedOnlyBehindOpenSettings() {
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
         val dim = activity.findViewById<View>(R.id.dim)

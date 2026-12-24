@@ -77,6 +77,7 @@ import java.util.Locale
 
 // shortcut: fixed idle time, make it a setting if users ask.
 private const val IDLE_SCREENSAVER_MS = 10 * 60 * 1000L
+private const val AMBIENT_CHECK_MS = 1500L
 
 class LauncherActivity : Activity(), HomeHost {
     private val app by lazy { application as LtvApp }
@@ -110,6 +111,9 @@ class LauncherActivity : Activity(), HomeHost {
     private lateinit var statusBar: StatusBar
     private val handler = Handler(Looper.getMainLooper())
     private val idle = Runnable { startActivity(Intent(this, OledScreensaverActivity::class.java)) }
+
+    /** A TV may accept the request and then refuse to run the chosen screensaver: we would still have the focus. */
+    private val ambientCheck = Runnable { if (hasWindowFocus()) idle.run() }
 
     override fun attachBaseContext(base: Context) {
         val tag = PrefsStore(base).appLanguage
@@ -536,7 +540,10 @@ class LauncherActivity : Activity(), HomeHost {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
         val code = event.keyCode
-        if (down) pendingWatch = null
+        if (down) {
+            pendingWatch = null
+            handler.removeCallbacks(ambientCheck) // not in onUserInteraction: starting the screensaver calls that too
+        }
         // Cards run right to left in Arabic and Hebrew, and the drawer sits on the right.
         val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val startKey = if (rtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
@@ -617,7 +624,8 @@ class LauncherActivity : Activity(), HomeHost {
             .map { Intent("com.google.android.pano.action.SLEEP").setPackage(it).addCategory(Intent.CATEGORY_DEFAULT) }
         val dream = Intent(Intent.ACTION_MAIN).setClassName("com.android.systemui", "com.android.systemui.Somnambulator")
         val target = (sleep + dream).firstOrNull { packageManager.resolveActivity(it, 0) != null }
-        if (target == null || !startQuietly(target)) startActivity(Intent(this, OledScreensaverActivity::class.java))
+        handler.removeCallbacks(ambientCheck)
+        if (target != null && startQuietly(target)) handler.postDelayed(ambientCheck, AMBIENT_CHECK_MS) else idle.run()
     }
 
     /** With auto-hide the bar shows only while focus is inside it. */
