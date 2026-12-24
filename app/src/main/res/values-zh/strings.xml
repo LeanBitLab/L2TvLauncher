@@ -73,6 +73,7 @@
     <string name="show_clock">时钟</string>
     <string name="time_wallpaper">日夜壁纸</string>
     <string name="restore_backup">导入备份</string>
+    <string name="screensaver_settings">屏保设置</string>
     <string name="android_settings">系统设置</string>
     <string name="unhide">显示</string>
     <string name="add_to_category">类别</string>

@@ -73,6 +73,7 @@
     <string name="show_clock">الساعة</string>
     <string name="time_wallpaper">خلفية تعتمد على الوقت</string>
     <string name="restore_backup">استيراد النسخ الاحتياطي</string>
+    <string name="screensaver_settings">إعدادات شاشة التوقف</string>
     <string name="android_settings">إعدادات النظام</string>
     <string name="unhide">إظهار</string>
     <string name="add_to_category">الفئات</string>

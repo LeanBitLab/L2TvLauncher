@@ -73,6 +73,7 @@
     <string name="show_clock">Horloge</string>
     <string name="time_wallpaper">Fond jour/nuit</string>
     <string name="restore_backup">Importer la sauvegarde</string>
+    <string name="screensaver_settings">Paramètres de l\'écran de veille</string>
     <string name="android_settings">Paramètres système</string>
     <string name="unhide">Afficher</string>
     <string name="add_to_category">Catégories</string>

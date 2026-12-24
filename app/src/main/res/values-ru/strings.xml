@@ -73,6 +73,7 @@
     <string name="show_clock">Часы</string>
     <string name="time_wallpaper">Обои день/ночь</string>
     <string name="restore_backup">Импорт резервной копии</string>
+    <string name="screensaver_settings">Настройки заставки</string>
     <string name="android_settings">Системные настройки</string>
     <string name="unhide">Показать</string>
     <string name="add_to_category">Категории</string>

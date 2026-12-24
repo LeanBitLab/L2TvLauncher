@@ -73,6 +73,7 @@
     <string name="show_clock">Ura</string>
     <string name="time_wallpaper">Ozadje dan/noč</string>
     <string name="restore_backup">Uvozi varnostno kopijo</string>
+    <string name="screensaver_settings">Nastavitve ohranjevalnika zaslona</string>
     <string name="android_settings">Sistemske nastavitve</string>
     <string name="unhide">Prikaži</string>
     <string name="add_to_category">Kategorije</string>

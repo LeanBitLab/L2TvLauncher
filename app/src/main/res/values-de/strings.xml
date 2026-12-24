@@ -73,6 +73,7 @@
     <string name="show_clock">Uhr</string>
     <string name="time_wallpaper">Tag-/Nachthintergrund</string>
     <string name="restore_backup">Sicherung importieren</string>
+    <string name="screensaver_settings">Bildschirmschoner-Einstellungen</string>
     <string name="android_settings">Systemeinstellungen</string>
     <string name="unhide">Anzeigen</string>
     <string name="add_to_category">Kategorien</string>

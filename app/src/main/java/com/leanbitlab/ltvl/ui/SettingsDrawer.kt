@@ -99,6 +99,7 @@ private val ROW_ICONS = mapOf(
     R.string.pick_day_wallpaper to R.drawable.ic_row_sun,
     R.string.pick_night_wallpaper to R.drawable.ic_row_moon,
     R.string.screensaver_now to R.drawable.ic_row_play,
+    R.string.screensaver_settings to R.drawable.ic_group_system,
     R.string.screensaver_clock_style to R.drawable.ic_row_clock,
     R.string.screensaver_animation to R.drawable.ic_row_wave,
     R.string.time_heading to R.drawable.ic_row_clock,
@@ -356,6 +357,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             }
             R.string.display_screensaver -> {
                 item(R.string.screensaver_now) { activity.startActivity(Intent(activity, OledScreensaverActivity::class.java)) }
+                item(R.string.screensaver_settings) {
+                    // Android TV hides this screen from the public action. Sony renamed it.
+                    val tv = listOf("com.android.tv", "com.sony.dtv").map {
+                        Intent(Intent.ACTION_MAIN).setClassName("com.android.tv.settings", "$it.settings.device.display.daydream.DaydreamActivity")
+                    }
+                    activity.tryStart(*tv.toTypedArray(), Intent(Settings.ACTION_DREAM_SETTINGS), Intent(Settings.ACTION_DISPLAY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+                }
                 val styles = listOf("minimal" to R.string.style_minimal, "bold" to R.string.style_bold, "retro" to R.string.style_retro,
                     "elegant" to R.string.style_elegant, "neon" to R.string.style_neon, "pixel" to R.string.style_pixel,
                     "digital" to R.string.style_digital)

@@ -73,6 +73,7 @@
     <string name="show_clock">Годинник</string>
     <string name="time_wallpaper">Шпалери день/ніч</string>
     <string name="restore_backup">Імпортувати резервну копію</string>
+    <string name="screensaver_settings">Налаштування заставки</string>
     <string name="android_settings">Системні налаштування</string>
     <string name="unhide">Показати</string>
     <string name="add_to_category">Категорії</string>

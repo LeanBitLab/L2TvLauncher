@@ -34,6 +34,7 @@
     <string name="restore_failed">This file is not a valid backup</string>
     <string name="no_backups">Put a backup file in %1$s</string>
     <string name="screensaver_now">Start screensaver</string>
+    <string name="screensaver_settings">Screensaver Settings</string>
     <string name="android_settings">Android settings</string>
     <string name="off">Off</string>
     <string name="rename">Rename</string>

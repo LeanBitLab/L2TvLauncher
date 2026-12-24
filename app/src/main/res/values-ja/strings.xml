@@ -73,6 +73,7 @@
     <string name="show_clock">時計</string>
     <string name="time_wallpaper">昼夜の壁紙</string>
     <string name="restore_backup">バックアップをインポート</string>
+    <string name="screensaver_settings">スクリーンセーバー設定</string>
     <string name="android_settings">システム設定</string>
     <string name="unhide">表示</string>
     <string name="add_to_category">カテゴリ</string>

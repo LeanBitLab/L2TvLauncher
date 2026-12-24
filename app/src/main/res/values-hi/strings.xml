@@ -73,6 +73,7 @@
     <string name="show_clock">घड़ी</string>
     <string name="time_wallpaper">दिन/रात वॉलपेपर</string>
     <string name="restore_backup">बैकअप आयात करें</string>
+    <string name="screensaver_settings">स्क्रीनसेवर सेटिंग्स</string>
     <string name="android_settings">सिस्टम सेटिंग्स</string>
     <string name="unhide">दिखाएं</string>
     <string name="add_to_category">श्रेणियाँ</string>

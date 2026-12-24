@@ -73,6 +73,7 @@
     <string name="show_clock">시계</string>
     <string name="time_wallpaper">낮/밤 배경화면</string>
     <string name="restore_backup">백업 가져오기</string>
+    <string name="screensaver_settings">화면 보호기 설정</string>
     <string name="android_settings">시스템 설정</string>
     <string name="unhide">표시</string>
     <string name="add_to_category">카테고리</string>

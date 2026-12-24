@@ -73,6 +73,7 @@
     <string name="show_clock">Reloj</string>
     <string name="time_wallpaper">Fondo día/noche</string>
     <string name="restore_backup">Importar copia de seguridad</string>
+    <string name="screensaver_settings">Ajustes del salvapantallas</string>
     <string name="android_settings">Ajustes del sistema</string>
     <string name="unhide">Mostrar</string>
     <string name="add_to_category">Categorías</string>
