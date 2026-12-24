@@ -45,6 +45,7 @@
                     android:id="@+id/clock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:maxLines="1"
                     android:shadowColor="#80000000"
                     android:shadowRadius="4"
                     android:textColor="#FFFFFF"

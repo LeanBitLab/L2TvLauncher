@@ -31,7 +31,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
 
     private fun details(program: WatchProgram) = listOfNotNull(
         "${(program.progress * 100).toInt()}%".takeIf { host.showPercentage && program.progress > 0 },
-        program.description.takeIf { host.showDescription && it.isNotBlank() },
+        program.description.replace('\n', ' ').takeIf { host.showDescription && it.isNotBlank() },
     ).joinToString(" • ")
 
     fun positionOf(id: String) = programs.indexOfFirst { it.id.toString() == id }

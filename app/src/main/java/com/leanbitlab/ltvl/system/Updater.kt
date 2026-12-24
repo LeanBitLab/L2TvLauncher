@@ -47,7 +47,7 @@ fun latestRelease(): Release? = runCatching {
 
 /** Android 5 and 6 install only from a file that the installer can read itself. */
 private fun updateDir(context: Context) =
-    File(if (Build.VERSION.SDK_INT >= 24) context.cacheDir else context.externalCacheDir ?: context.cacheDir, "updates").apply { mkdirs() }
+    File(if (Build.VERSION.SDK_INT >= 24) context.cacheDir else context.externalCacheDir ?: throw IOException("No shared storage"), "updates").apply { mkdirs() }
 
 /** Blocks. Downloads to the cache, reporting percent; a failed download leaves no file. */
 fun download(context: Context, release: Release, onProgress: (Int) -> Unit): File? = runCatching {

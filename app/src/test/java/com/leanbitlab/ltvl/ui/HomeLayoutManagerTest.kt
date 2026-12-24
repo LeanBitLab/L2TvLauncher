@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +68,19 @@ class HomeLayoutManagerTest {
         show(100, 1500)
         assertEquals(100, bottom(0))
         assertEquals(600, manager.overflow)
+    }
+
+    @Test fun aTallRowThatChangedWhileScrolledAwayIsMeasuredAgain() {
+        show(100, 1500)
+        manager.onScrollStateChanged(RecyclerView.SCROLL_STATE_IDLE)
+        assertFalse(list.isLayoutRequested)
+        heights = listOf(100, 1700)
+        val row = manager.findViewByPosition(1) as ViewGroup
+        row.getChildAt(0).forceLayout() // unlike requestLayout, this does not reach the list
+        row.forceLayout()
+        manager.measureChildWithMargins(row, 0, 0)
+        manager.onScrollStateChanged(RecyclerView.SCROLL_STATE_IDLE)
+        assertTrue(list.isLayoutRequested)
     }
 
     @Test fun withoutTheClockRowsStartAtTheTop() {

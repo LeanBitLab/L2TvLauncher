@@ -58,7 +58,7 @@ class HomeLayoutManager(context: Context, private val firstRow: () -> Int) : Lin
     override fun onScrollStateChanged(state: Int) {
         super.onScrollStateChanged(state)
         // The first row can change its height while the clock is scrolled away.
-        if (state == RecyclerView.SCROLL_STATE_IDLE && freeHeight().let { it != null && it.coerceAtLeast(0) != clockHeight }) requestLayout()
+        if (state == RecyclerView.SCROLL_STATE_IDLE && freeHeight().let { it != null && it != spare }) requestLayout()
     }
 
     /** [rect] is the focused card inside its row [child]: the title above the cards comes into view with it when both fit. */

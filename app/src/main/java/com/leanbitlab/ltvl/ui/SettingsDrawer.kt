@@ -829,11 +829,15 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         item(android.R.string.cancel) { closeTop() }
     }
 
+    private var searchJob: Job? = null
+
     private fun searchWeatherPlace(query: String) {
-        val page = panels.lastOrNull()
-        activity.scope.launch {
+        val from = page
+        val top = panels.lastOrNull()
+        searchJob?.cancel() // only the last search may answer
+        searchJob = activity.scope.launch {
             val found = withContext((activity.application as LtvApp).netDispatcher) { searchPlaces(query) }
-            if (!isOpen || panels.lastOrNull() !== page) return@launch // the user went on: do not cover their page
+            if (!isOpen || page != from || panels.lastOrNull() !== top) return@launch // the user went on: do not cover their page
             panel(activity.getString(R.string.weather_location)) {
                 if (found.isEmpty()) note(activity.getString(R.string.no_results))
                 found.forEach { place ->

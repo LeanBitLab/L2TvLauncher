@@ -338,7 +338,10 @@ class LauncherActivity : Activity(), HomeHost {
         if (app.prefs.showContinueWatching && shown.isNotEmpty()) {
             rows = rows.toMutableList()
                 .apply { add(app.prefs.watchOrder.coerceIn(0, size), HomeRow.Watch(shown)) }
-            pendingWatch?.let { focus = it }
+            pendingWatch?.let {
+                focus = it
+                if (drawer?.isOpen == true) lastFocus = it // a notice came first: closing it goes there
+            }
             pendingWatch = null
         }
         if (app.prefs.appsAtBottom && rows.any { it !is HomeRow.Gap }) rows = listOf(HomeRow.Clock) + rows
@@ -681,7 +684,7 @@ class LauncherActivity : Activity(), HomeHost {
         val weather = statusBar.weather.let { if (it.visibility == View.VISIBLE) it.width + (it.layoutParams as ViewGroup.MarginLayoutParams).run { marginStart + marginEnd } else 0 }
         val free = bar.width - bar.paddingStart - bar.paddingEnd - views.statusLeft.width - weather - views.clock.paddingStart - views.clock.paddingEnd
         val wanted = views.clock.paint.measureText(views.clock.text.toString())
-        if (free in 1 until wanted.toInt()) views.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, views.clock.textSize * free / wanted) // no widths before the first layout
+        if (free > 0 && wanted > free) views.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, views.clock.textSize * free / wanted) // no widths before the first layout
     }
 
     /** Going back up to the first row brings the big clock back, unless that would push the focused card off the screen. */
@@ -777,8 +780,7 @@ class LauncherActivity : Activity(), HomeHost {
                     app.prefs.setCustomBanner(packageName, target.path)
                 }
             }
-            if (saved.isFailure) failed()
-            bannersChanged(packageName)
+            if (saved.isFailure) failed() else bannersChanged(packageName)
         }
     }
 
