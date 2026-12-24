@@ -15,8 +15,8 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor-LeanBitLab-db2777?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/LeanBitLab)
 [![Donate on Open Collective](https://img.shields.io/badge/Donate-Open_Collective-1f6feb?style=flat-square&logo=opencollective&logoColor=white)](https://opencollective.com/leanbitlab-org)
 
-**A private, customizable and native open-source launcher for Android TV.**<br>
-[LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher) rebuilt in Kotlin. No ads, no tracking and full D-pad remote control.
+**An ultra-lightweight, private and customizable open-source launcher for Android TV.**<br>
+[LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher) rebuilt fully in Kotlin: a 0.5 MB app that starts faster and uses less memory. No ads and no tracking.
 
 [Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
 
@@ -33,12 +33,20 @@
 
 ## Why L2TvLauncher
 
+- **Ultra lightweight**: a 0.5 MB download, written fully in Kotlin with standard Android views. It draws nothing while the home screen sits idle.
 - **Private and ad-free**: no analytics, tracking or ads. It goes online only for weather, Continue Watching posters and the update checks you start.
-- **Native Android app**: written in Kotlin with standard Android views, and it draws nothing while the home screen sits idle.
-- **Room for a few apps or many**: rows, grids and categories, or a large clock with your apps at the bottom of the screen.
-- **Continue Watching**: resume shows and films from the apps that share them, right on the home screen.
-- **Useful status bar**: weather, TV inputs, notifications, network and data usage, each one optional.
+- **Continue Watching**: resume shows and films from the apps that share them, with their posters, right on the home screen.
+- **Your layout and look**: rows, grids and categories, or a large clock with your apps at the bottom of the screen, in 7 themes.
+- **Built-in updates**: check for a new version, then download and install it from the settings.
 - **Easy move from LTvLauncher**: it installs beside it and restores its backup file.
+
+| Measured on the same TV | L2TvLauncher | LTvLauncher |
+| :--- | :--- | :--- |
+| **Download** (universal APK) | 0.5 MB | 18.7 MB |
+| **Memory** on the home screen | about 30 MB | about 93 MB |
+| **Cold start** | about 0.34 s | about 0.6 s |
+
+<sub>TCL TV with Android 11 and 1.5 GB of memory, L2TvLauncher 1.0.0 and LTvLauncher 2026.12.17, December 2026. Results depend on the TV, wallpaper and number of apps.</sub>
 
 ## Download
 
@@ -64,8 +72,8 @@ Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google 
 
 | Task | Where |
 | :--- | :--- |
-| **Make it your launcher** | Press Home and choose L2TvLauncher, or set it as the default home app in Android settings |
-| **Home button opens another launcher** | Choose L2TvLauncher in **Settings → System → Set as default launcher**. If that is not enough (Google TV and Fire TV), turn on **Home button fix** there |
+| **Make it your launcher** | Press Home and choose L2TvLauncher, or use **Settings → System → Set as default launcher** |
+| **Home button opens another launcher** | Turn on **Settings → System → Home button fix** (Google TV and Fire TV) |
 | **Move from LTvLauncher** | Export a backup in LTvLauncher, then choose that file in **Settings → Backup & Restore → Restore Backup** |
 | **Weather** | Turn it on in **Settings → Status bar → Weather** and set a location, or share it from [Breezy Weather](https://github.com/breezy-weather/breezy-weather) |
 | **Notifications** | Allow access in **Settings → Notifications → Notification Access** |
