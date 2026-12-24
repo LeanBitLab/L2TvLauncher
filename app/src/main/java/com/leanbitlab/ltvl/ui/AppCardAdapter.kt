@@ -168,7 +168,8 @@ internal fun decorate(b: ItemCardBinding, style: CardStyle) {
 
 /**
  * Arrow keys step through the row or grid by adapter position. The default focus search picks the
- * geometrically nearest card, which skips cards or jumps rows (the "maze"). Returns false at the
+ * geometrically nearest card, which skips cards or jumps rows (the "maze"). In a grid, Right at the end
+ * of a line goes on to the next line, and Left at its start to the one above. Returns false at the
  * ends so the default search can leave the list (Up and Down only).
  */
 internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): Boolean {
@@ -193,10 +194,9 @@ internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): 
         }
         else -> return false
     }
-    val lineEnd = horizontal && manager is GridLayoutManager && target / manager.spanCount != position / manager.spanCount
-    if (lineEnd || target !in 0 until count) {
+    if (target !in 0 until count) {
         if (horizontal && event.action == android.view.KeyEvent.ACTION_DOWN) nudge(card, keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
-        return horizontal // a row end keeps focus; vertical leaves the list
+        return horizontal // the first and last card keep focus; vertical leaves the list
     }
     if (event.action == android.view.KeyEvent.ACTION_DOWN) {
         val holder = list.findViewHolderForAdapterPosition(target)

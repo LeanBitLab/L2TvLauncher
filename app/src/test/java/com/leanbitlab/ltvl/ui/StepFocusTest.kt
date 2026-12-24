@@ -62,16 +62,15 @@ class StepFocusTest {
     private fun focused(list: RecyclerView) = list.getChildAdapterPosition(list.focusedChild)
 
     @Test
-    fun rightStaysAtTheEndOfAGridRow() {
-        val list = grid(7)
-        press(list, 1, KeyEvent.KEYCODE_DPAD_RIGHT)
-        assertEquals(2, focused(list))
-        assertTrue(press(list, 2, KeyEvent.KEYCODE_DPAD_RIGHT))
-        assertEquals(2, focused(list))
-        assertTrue(press(list, 3, KeyEvent.KEYCODE_DPAD_LEFT))
-        assertEquals(3, focused(list))
-        assertTrue(press(list, 6, KeyEvent.KEYCODE_DPAD_RIGHT)) // end: consumed, no jump to another row
-        assertEquals(6, focused(list))
+    fun leftAndRightGoOnToTheNextLineOfAGrid() {
+        for (rtl in listOf(false, true)) {
+            val list = grid(7, rtl)
+            val (back, on) = listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT).let { if (rtl) it.reversed() else it }
+            fun after(from: Int, code: Int) = focused(list.also { assertTrue(press(it, from, code)) })
+            assertEquals(listOf(2, 3, 6), listOf(1, 2, 5).map { after(it, on) })
+            assertEquals(listOf(5, 2, 0), listOf(6, 3, 1).map { after(it, back) })
+            assertEquals(listOf(6, 0), listOf(after(6, on), after(0, back))) // nothing further on: the card keeps the focus
+        }
     }
 
     @Test
@@ -86,8 +85,7 @@ class StepFocusTest {
         val list = grid(7)
         assertEquals(8f, furthest(list, 6, KeyEvent.KEYCODE_DPAD_RIGHT), 0.5f)
         assertEquals(-8f, furthest(list, 0, KeyEvent.KEYCODE_DPAD_LEFT), 0.5f)
-        assertEquals(8f, furthest(list, 2, KeyEvent.KEYCODE_DPAD_RIGHT), 0.5f) // the end of a line of the grid
-        assertEquals(-8f, furthest(list, 3, KeyEvent.KEYCODE_DPAD_LEFT), 0.5f)
+        assertEquals(0f, furthest(list, 2, KeyEvent.KEYCODE_DPAD_RIGHT), 0.01f) // goes on to the next line
         assertEquals(0f, furthest(list, 1, KeyEvent.KEYCODE_DPAD_RIGHT), 0.01f)
         assertEquals(0f, furthest(list, 6, KeyEvent.KEYCODE_DPAD_DOWN), 0.01f)
         assertEquals(-8f, furthest(grid(7, rtl = true), 6, KeyEvent.KEYCODE_DPAD_LEFT), 0.5f)
