@@ -133,7 +133,7 @@ class ScreenTest {
     fun aLargeClockShrinksToFitTheScreen() {
         PrefsStore(app).run {
             screensaverClockSize = 150
-            dateFormat = "EEEE, MMMM d, yyyy"
+            dateFormat = "'Wednesday, September 30, 2026'" // the same width every day
         }
         assertTrue("${clockSize()}", clockSize() < 70f) // 77 would run off the screen
         assertTrue("${shownRow.measuredWidth} of ${shownClock.width}", shownRow.measuredWidth <= shownClock.width * 0.9f + 2)
