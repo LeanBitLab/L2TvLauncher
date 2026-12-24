@@ -3,9 +3,11 @@ package com.leanbitlab.ltvl.ui
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
@@ -87,6 +89,35 @@ class ScreenTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
         assertNotEquals(start, row.x to row.y)
         assertTrue(row.x >= clock.width * 0.05f && row.x + row.measuredWidth <= clock.width * 0.95f + 1)
+    }
+
+    @Test
+    fun theHomeIsDimmedOnlyBehindOpenSettings() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val dim = activity.findViewById<View>(R.id.dim)
+        fun color() = (dim.background as ColorDrawable).color
+        fun row(label: String) = activity.findViewById<ViewGroup>(R.id.drawer_items).let { items ->
+            (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.startsWith(label) == true }
+        }
+        assertEquals(View.GONE, dim.visibility)
+        activity.toggleDrawer()
+        assertEquals(View.VISIBLE, dim.visibility)
+        assertEquals(0x59000000, color())
+        row(app.getString(R.string.appearance)).performClick()
+        assertEquals(0, color()) // colours are judged by the home behind
+        activity.onBackPressed()
+        assertEquals(0x59000000, color())
+        dim.performClick()
+        assertEquals(View.GONE, dim.visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.drawer).visibility)
+
+        val drawer = SettingsDrawer(activity, activity.findViewById(R.id.drawer))
+        drawer.open()
+        activity.toggleDrawer()
+        activity.toggleDrawer()
+        drawer.pick("Title", listOf("Close" to { activity.closeDrawer() }))
+        row("Close").performClick()
+        assertEquals(View.GONE, dim.visibility) // the page is redrawn after the choice closed the drawer
     }
 
     /** The status bar in a real activity, without the rest of the home screen being resumed. */

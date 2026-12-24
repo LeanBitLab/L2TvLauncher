@@ -10,6 +10,7 @@ import com.leanbitlab.ltvl.data.WatchProgram
 import android.animation.ValueAnimator
 import android.media.tv.TvContract
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.database.ContentObserver
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -642,6 +643,7 @@ class LauncherActivity : Activity(), HomeHost {
         moving = null
         lastFocus = focusedCard() ?: lastFocus // just after a redraw nothing has focus yet
         val current = drawer ?: SettingsDrawer(this, views.drawerStub.inflate() as ViewGroup).also { drawer = it }
+        views.dim.setOnClickListener { closeDrawer() }
         views.categories.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         current.open()
     }
@@ -653,7 +655,14 @@ class LauncherActivity : Activity(), HomeHost {
         drawer?.menu(title, entries, message, icons, root = !wasOpen)
     }
 
+    /** The layer behind the drawer: a tap on it closes the drawer. Clear where the home is the preview. */
+    fun dimHome(dark: Boolean) {
+        views.dim.setBackgroundColor(if (dark) 0x59000000 else Color.TRANSPARENT)
+        views.dim.visibility = View.VISIBLE
+    }
+
     fun closeDrawer() {
+        views.dim.visibility = View.GONE
         if (drawer?.isOpen != true) return
         drawer?.applyAccent()
         drawer?.root?.visibility = View.GONE

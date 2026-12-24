@@ -228,6 +228,8 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     private fun build() {
+        // A choice that closed the drawer still redraws its page.
+        if (isOpen) activity.dimHome(dark = page != R.string.appearance && SUBPAGES[page] != R.string.appearance)
         items.removeAllViews()
         val top = panels.lastOrNull()
         if (top != null) {
