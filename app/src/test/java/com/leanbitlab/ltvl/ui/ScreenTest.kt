@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.os.Looper
 import android.view.KeyEvent
@@ -131,6 +133,21 @@ class ScreenTest {
             (0 until left.childCount).map { left.getChildAt(it) as TextView }.first { it.contentDescription.startsWith(app.getString(label)) }
         }
         bar.stop()
+    }
+
+    @Test
+    fun statusBarBoxesFollowTheThemeButNeverBecomeCircles() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val box = activity.findViewById<ViewGroup>(R.id.status_left).getChildAt(0)
+        for ((theme, corner) in listOf("classic" to 0f, "modern" to 8f, "capsule" to 12f)) {
+            PrefsStore(app).theme = theme
+            activity.restyle()
+            for (state in listOf(intArrayOf(), intArrayOf(android.R.attr.state_focused))) {
+                val states = box.background as StateListDrawable
+                states.state = state
+                assertEquals(theme, corner, (states.current as GradientDrawable).cornerRadius, 0.001f)
+            }
+        }
     }
 
     @Test

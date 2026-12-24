@@ -356,13 +356,14 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         setPadding(side, top, side, top)
     }
 
-    /** The focus colour follows the accent colour, so it is rebuilt after a style change. */
+    /** The focus colour and the corners follow the style, so it is rebuilt after a change. */
     private fun TextView.decorate() {
+        val style = cardStyle(prefs)
         val density = resources.displayMetrics.density
         background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), focusedBox(cardStyle(prefs).accent, density))
+            addState(intArrayOf(android.R.attr.state_focused), focusedBox(style.accent, density, style.boxCornerDp))
             addState(intArrayOf(), GradientDrawable().apply {
-                cornerRadius = 8 * density
+                cornerRadius = style.boxCornerDp * density
                 setColor(0x8C000000.toInt()) // white text stays readable on a white picture
                 setStroke(density.toInt().coerceAtLeast(1), 0x1FFFFFFF)
             })

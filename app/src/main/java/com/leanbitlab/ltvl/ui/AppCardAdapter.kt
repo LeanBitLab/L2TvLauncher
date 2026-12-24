@@ -1,13 +1,19 @@
 package com.leanbitlab.ltvl.ui
 
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.R
@@ -99,8 +105,8 @@ private const val CARD_COLOR = 0xCC1E1E1E.toInt()
 private const val ICON_CARD_COLOR = 0xCC505358.toInt()
 
 /** The focused look of settings rows and status bar buttons: filled with the accent colour, with a white border. */
-internal fun focusedBox(accent: Int, density: Float) = GradientDrawable().apply {
-    cornerRadius = 8 * density
+internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = GradientDrawable().apply {
+    cornerRadius = cornerDp * density
     // Half-strength accent keeps white text readable on light accents.
     setColor(Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2))
     setStroke((2 * density).roundToInt(), Color.WHITE)
@@ -116,14 +122,17 @@ internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val corner = style.cornerDp * density
     frame.background = shape(CARD_COLOR, corner)
     frame.clipToOutline = true
-    // A 3dp accent line on the card edge and a 2dp white line inside it, concentric with the card: one of them stands out on any picture.
-    val inset = (3 * density).roundToInt() // rounded down, the lines look thin on a TV with 213 dpi
+    // Two lines, concentric with the card. A radius counts for the middle of a line, so the edge line has its middle on the
+    // card edge and the card cuts off the outer half: with the line inside, the picture showed outside its rounder corners.
+    val inset = (style.ring.edge * density).roundToInt() // rounded down, the lines look thin on a TV with 213 dpi
+    val inner = (style.ring.inner * density).roundToInt()
     val ring = LayerDrawable(
         arrayOf(
-            shape(Color.TRANSPARENT, corner, inset, style.accent),
-            shape(Color.TRANSPARENT, (corner - inset).coerceAtLeast(0f), (2 * density).roundToInt(), Color.WHITE),
+            shape(Color.TRANSPARENT, corner, 2 * inset, style.ring.edgeColor),
+            shape(Color.TRANSPARENT, (corner - inset - inner / 2f).coerceAtLeast(0f), inner, style.ring.innerColor),
         )
     )
+    ring.setLayerInset(0, -inset, -inset, -inset, -inset)
     ring.setLayerInset(1, inset, inset, inset, inset)
     overlay.background =
         StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }
@@ -167,11 +176,38 @@ internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): 
     return true
 }
 
+/**
+ * The picture of a card, without the padding and the name. It is on the whole card, so that the shadow stays under the name.
+ * From the layout parameters: the outline is asked for before the picture has its place.
+ */
+private class CardOutline(private val corner: Float) : ViewOutlineProvider() {
+    override fun getOutline(view: View, outline: Outline) {
+        val size = view.findViewById<View>(R.id.frame)?.layoutParams ?: return
+        val left = view.paddingLeft
+        val top = view.paddingTop
+        outline.setRoundRect(left, top, left + size.width, top + size.height, minOf(corner, size.width / 2f, size.height / 2f))
+    }
+}
+
+/** A focused card grows a little past its size and comes back, as in the Flutter app. */
+private val BOUNCE: TimeInterpolator = OvershootInterpolator(1.7f)
+private val SETTLE: TimeInterpolator = AccelerateDecelerateInterpolator()
+
 internal fun lift(view: View, focused: Boolean, style: CardStyle) {
     val scale = if (focused) style.focusScale else 1f
-    view.animate().scaleX(scale).scaleY(scale).setDuration(if (style.animateFocus) 120 else 0).start()
-    // Later cards draw over earlier ones: without this the enlarged card's right edge is cut off by its neighbour.
-    view.translationZ = if (focused) 8 * view.resources.displayMetrics.density else 0f
+    view.animate().scaleX(scale).scaleY(scale)
+        .setDuration(if (!style.animateFocus) 0 else if (focused) 200 else 120)
+        .setInterpolator(if (focused) BOUNCE else SETTLE).start()
+    val density = view.resources.displayMetrics.density
+    if (focused) {
+        view.outlineProvider = CardOutline(style.cornerDp * density)
+        if (Build.VERSION.SDK_INT >= 28) {
+            view.outlineSpotShadowColor = style.shadowColor
+            view.outlineAmbientShadowColor = style.shadowColor
+        }
+    }
+    // Casts the shadow. Also, later cards draw over earlier ones: without this the enlarged card's right edge is cut off by its neighbour.
+    view.translationZ = if (focused) style.shadowDp * density else 0f
     val ring = view.findViewById<View>(R.id.ring) ?: return
     (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
     ring.alpha = 1f

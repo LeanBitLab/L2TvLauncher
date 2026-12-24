@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stronger shadows than the system default (0.19 and 0.039), which can hardly be seen on a dark wallpaper from the sofa. -->
+    <style name="Launcher" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:spotShadowAlpha">0.6</item>
+        <item name="android:ambientShadowAlpha">0.25</item>
+    </style>
+</resources>
