@@ -20,8 +20,10 @@ jobs:
       APK: L2TvLauncher-universal-release.apk
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the other version tags, for the check below
 
-      - name: Check that the tag matches versionName
+      - name: Check the version
         if: github.ref_type == 'tag'
         run: |
           version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
@@ -29,6 +31,16 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version"
             exit 1
           fi
+          # Android refuses an update without a higher versionCode
+          code() { sed -n 's/^ *versionCode = \([0-9_]*\).*/\1/p' | tr -d _; }
+          new=$(code < app/build.gradle.kts)
+          for tag in $(git tag -l 'v*' | grep -vxF "$GITHUB_REF_NAME"); do
+            old=$(git show "$tag:app/build.gradle.kts" | code)
+            if ! [ "$new" -gt "$old" ]; then
+              echo "::error::versionCode $new is not above $old of $tag"
+              exit 1
+            fi
+          done
 
       - uses: actions/setup-java@v6
         with:
@@ -72,4 +84,8 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$APK" --verify-tag --title "L2TvLauncher $GITHUB_REF_NAME" --notes-file app/src/main/assets/whats_new.txt
+        run: |
+          # A tag such as v1.1.0-beta must not become the latest release, which the app offers as an update
+          pre=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then pre=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$APK" "${pre[@]}" --verify-tag --title "L2TvLauncher $GITHUB_REF_NAME" --notes-file app/src/main/assets/whats_new.txt
