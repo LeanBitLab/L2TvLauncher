@@ -34,6 +34,7 @@
     <string name="weather">Wetter</string>
     <string name="backup_restore">Sichern &amp; Wiederherstellen</string>
     <string name="system">System</string>
+    <string name="set_default_launcher">Als Standard-Launcher festlegen</string>
     <string name="home_fix">Home-Tasten-Fix</string>
     <string name="start_on_boot">Beim Start öffnen</string>
     <string name="continue_watching">Weiterschauen</string>

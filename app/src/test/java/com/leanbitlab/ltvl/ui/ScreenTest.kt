@@ -1,6 +1,13 @@
 package com.leanbitlab.ltvl.ui
 
 import android.content.Context
+import android.provider.Settings
+import android.content.pm.ResolveInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.ActivityInfo
+import android.content.IntentFilter
+import android.content.Intent
+import android.content.ComponentName
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.graphics.drawable.ColorDrawable
@@ -133,6 +140,38 @@ class ScreenTest {
             (0 until left.childCount).map { left.getChildAt(it) as TextView }.first { it.contentDescription.startsWith(app.getString(label)) }
         }
         bar.stop()
+    }
+
+    @Test
+    fun theDefaultLauncherRowOpensTheFirstScreenThatExists() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val manager = shadowOf(app.packageManager)
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        fun launcher(name: String) = manager.setResolveInfosForIntent(home, listOf(ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply { packageName = name; this.name = "Home"; applicationInfo = ApplicationInfo().apply { packageName = name } }
+        }))
+        val items = activity.findViewById<View>(R.id.drawer_stub).let { activity.toggleDrawer(); activity.findViewById<ViewGroup>(R.id.drawer_items) }
+        fun row(label: Int) = (0 until items.childCount).map(items::getChildAt).first { row ->
+            val text = row as? TextView ?: (row as? ViewGroup)?.getChildAt(0) as? TextView
+            text?.text?.startsWith(app.getString(label)) == true
+        }
+        fun isOn() = row(R.string.set_default_launcher).createAccessibilityNodeInfo().isChecked
+        launcher("other.launcher")
+        row(R.string.system).performClick()
+        assertFalse(isOn())
+        launcher(app.packageName)
+        activity.restyle()
+        activity.onBackPressed()
+        row(R.string.system).performClick()
+        assertTrue(isOn())
+
+        shadowOf(app).checkActivities(true) // a missing screen throws, as on a device
+        for (action in listOf(Settings.ACTION_SETTINGS, Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Settings.ACTION_HOME_SETTINGS)) {
+            manager.addActivityIfNotPresent(ComponentName("android.settings", action))
+            manager.addIntentFilterForActivity(ComponentName("android.settings", action), IntentFilter(action).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+            row(R.string.set_default_launcher).performClick()
+            assertEquals(action, shadowOf(activity).nextStartedActivity.action)
+        }
     }
 
     @Test

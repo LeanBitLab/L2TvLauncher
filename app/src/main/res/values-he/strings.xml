@@ -34,6 +34,7 @@
     <string name="weather">מזג אוויר</string>
     <string name="backup_restore">גיבוי ושחזור</string>
     <string name="system">מערכת</string>
+    <string name="set_default_launcher">הגדרה כמסך הבית כברירת מחדל</string>
     <string name="home_fix">תיקון כפתור הבית</string>
     <string name="start_on_boot">הפעל בעת האתחול</string>
     <string name="continue_watching">המשך צפייה</string>

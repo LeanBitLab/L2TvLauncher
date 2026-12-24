@@ -34,6 +34,7 @@
     <string name="weather">Vreme</string>
     <string name="backup_restore">Varnostno kopiranje in obnovitev</string>
     <string name="system">Sistem</string>
+    <string name="set_default_launcher">Nastavi kot privzeti zaganjalnik</string>
     <string name="home_fix">Popravek gumba domov</string>
     <string name="start_on_boot">Zaženi ob zagonu</string>
     <string name="continue_watching">Nadaljuj z ogledom</string>

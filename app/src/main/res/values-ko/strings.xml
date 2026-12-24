@@ -34,6 +34,7 @@
     <string name="weather">날씨</string>
     <string name="backup_restore">백업 및 복원</string>
     <string name="system">시스템</string>
+    <string name="set_default_launcher">기본 런처로 설정</string>
     <string name="home_fix">홈 버튼 수정</string>
     <string name="start_on_boot">부팅 시 시작</string>
     <string name="continue_watching">계속 시청</string>

@@ -34,6 +34,7 @@
     <string name="weather">Clima</string>
     <string name="backup_restore">Backup e Restauração</string>
     <string name="system">Sistema</string>
+    <string name="set_default_launcher">Definir como launcher padrão</string>
     <string name="home_fix">Correção do botão Início</string>
     <string name="start_on_boot">Iniciar com o sistema</string>
     <string name="continue_watching">Continuar assistindo</string>

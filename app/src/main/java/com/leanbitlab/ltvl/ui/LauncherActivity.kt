@@ -516,7 +516,7 @@ class LauncherActivity : Activity(), HomeHost {
         tryStart(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
     }
 
-    fun tryStart(intent: Intent): Boolean = startQuietly(intent) || failed()
+    fun tryStart(vararg intents: Intent): Boolean = intents.any { startQuietly(it) } || failed()
 
     /** For callers with a fallback, which reports the failure if it fails too. */
     private fun startQuietly(intent: Intent): Boolean = try {

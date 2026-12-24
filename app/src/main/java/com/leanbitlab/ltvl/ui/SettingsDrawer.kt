@@ -140,6 +140,7 @@ private val ROW_ICONS = mapOf(
     R.string.weather_location to R.drawable.ic_row_globe,
     R.string.notification_access to R.drawable.ic_row_check,
     R.string.hide_persistent to R.drawable.ic_row_hidden,
+    R.string.set_default_launcher to R.drawable.ic_row_check,
     R.string.home_fix to R.drawable.ic_row_home,
     R.string.start_on_boot to R.drawable.ic_row_power,
     R.string.card_size to R.drawable.ic_row_textsize,
@@ -424,6 +425,10 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 }
                 setting(R.string.back_action, listOf("" to R.string.back_nothing, "CLOCK" to R.string.back_clock, "SCREENSAVER" to R.string.back_screensaver)
                     .map { (v, l) -> v to activity.getString(l) }, prefs.backAction) { prefs.backAction = it }
+                switchRow(R.string.set_default_launcher, isDefaultLauncher()) {
+                    // Only Android can change it. Some TVs miss the first screen or the first two.
+                    activity.tryStart(Intent(Settings.ACTION_HOME_SETTINGS), Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+                }
                 switchRow(R.string.home_fix, homeFixOn()) { openHomeFix() }
                 toggle(R.string.start_on_boot, prefs.startOnBoot) { prefs.startOnBoot = it }
                 if (prefs.startOnBoot && bootBlocked()) hint(R.string.start_on_boot_hint)
@@ -451,9 +456,11 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     /** Android 10 and later let nothing open from the background, except for the home app or with the Home fix. */
-    private fun bootBlocked() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !homeFixOn() &&
+    private fun bootBlocked() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !homeFixOn() && !isDefaultLauncher()
+
+    private fun isDefaultLauncher() =
         activity.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName != activity.packageName
+            ?.activityInfo?.packageName == activity.packageName
 
     private fun homeFixOn() = (activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)

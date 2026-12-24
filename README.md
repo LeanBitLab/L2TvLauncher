@@ -58,14 +58,14 @@ Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google 
 | **Status bar** | Clock and date formats, weather from Open-Meteo or Breezy Weather, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
 | **Screensaver** | Black background for OLED screens, 7 clock styles, 3 moving animations and a still clock that shifts a little every minute |
-| **System** | Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
+| **System** | Default launcher setting, Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
 
 ## Setup
 
 | Task | Where |
 | :--- | :--- |
 | **Make it your launcher** | Press Home and choose L2TvLauncher, or set it as the default home app in Android settings |
-| **Home button opens another launcher** | Turn on **Settings → System → Home button fix** (Google TV and Fire TV) |
+| **Home button opens another launcher** | Choose L2TvLauncher in **Settings → System → Set as default launcher**. If that is not enough (Google TV and Fire TV), turn on **Home button fix** there |
 | **Move from LTvLauncher** | Export a backup in LTvLauncher, then choose that file in **Settings → Backup & Restore → Restore Backup** |
 | **Weather** | Turn it on in **Settings → Status bar → Weather** and set a location, or share it from [Breezy Weather](https://github.com/breezy-weather/breezy-weather) |
 | **Notifications** | Allow access in **Settings → Notifications → Notification Access** |

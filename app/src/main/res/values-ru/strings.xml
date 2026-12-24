@@ -34,6 +34,7 @@
     <string name="weather">Погода</string>
     <string name="backup_restore">Резервное копирование и восстановление</string>
     <string name="system">Система</string>
+    <string name="set_default_launcher">Установить как лаунчер по умолчанию</string>
     <string name="home_fix">Исправление кнопки «Домой»</string>
     <string name="start_on_boot">Запускать при загрузке</string>
     <string name="continue_watching">Продолжить просмотр</string>

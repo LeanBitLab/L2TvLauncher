@@ -34,6 +34,7 @@
     <string name="weather">Hava Durumu</string>
     <string name="backup_restore">Yedekleme ve Geri Yükleme</string>
     <string name="system">Sistem</string>
+    <string name="set_default_launcher">Varsayılan başlatıcı olarak ayarla</string>
     <string name="home_fix">Ana ekran tuşu düzeltmesi</string>
     <string name="start_on_boot">Açılışta başlat</string>
     <string name="continue_watching">İzlemeye Devam Et</string>

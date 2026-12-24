@@ -34,6 +34,7 @@
     <string name="weather">मौसम</string>
     <string name="backup_restore">बैकअप और पुनर्स्थापना</string>
     <string name="system">सिस्टम</string>
+    <string name="set_default_launcher">डिफ़ॉल्ट लॉन्चर के रूप में सेट करें</string>
     <string name="home_fix">होम बटन फ़िक्स</string>
     <string name="start_on_boot">बूट पर शुरू करें</string>
     <string name="continue_watching">देखना जारी रखें</string>

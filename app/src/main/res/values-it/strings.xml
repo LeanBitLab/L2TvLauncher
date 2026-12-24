@@ -34,6 +34,7 @@
     <string name="weather">Meteo</string>
     <string name="backup_restore">Backup e Ripristino</string>
     <string name="system">Sistema</string>
+    <string name="set_default_launcher">Imposta come launcher predefinito</string>
     <string name="home_fix">Fix tasto Home</string>
     <string name="start_on_boot">Avvia all’accensione</string>
     <string name="continue_watching">Continua a guardare</string>
