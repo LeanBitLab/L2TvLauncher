@@ -354,6 +354,20 @@ class ScreenTest {
     }
 
     @Test
+    fun settingsSlideInEveryTime() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        repeat(2) {
+            activity.toggleDrawer()
+            val drawer = activity.findViewById<View>(R.id.drawer)
+            assertEquals(0f, drawer.alpha)
+            assertTrue(drawer.translationX < 0)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+            assertEquals(listOf(1f, 0f), listOf(drawer.alpha, drawer.translationX))
+            activity.toggleDrawer()
+        }
+    }
+
+    @Test
     fun theGradientDoesNotFlashBeforeThePicture() {
         // The main looper is paused, so this is what shows while the picture is being loaded.
         fun atStart() = Robolectric.buildActivity(LauncherActivity::class.java).create().start().resume().get()

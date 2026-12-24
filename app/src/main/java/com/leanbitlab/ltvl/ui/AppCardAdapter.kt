@@ -1,9 +1,16 @@
 package com.leanbitlab.ltvl.ui
 
+import android.animation.ObjectAnimator
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
@@ -13,16 +20,20 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.CycleInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.Category
+import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.databinding.ItemCardBinding
 import com.leanbitlab.ltvl.media.CardImage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class CardViewHolder(val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -73,8 +84,9 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
         b.root.setOnKeyListener { v, code, e -> stepFocus(v, code, e) }
-        b.root.setOnClickListener { host.open(app) }
+        b.root.setOnClickListener { press(b.frame); host.open(app) }
         b.root.setOnLongClickListener { host.showActions(app, category); true }
+        showArrows(holder, position)
 
         holder.job?.cancel()
         val cached = host.icons.cached(app)
@@ -87,6 +99,18 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
     override fun onViewRecycled(holder: CardViewHolder) {
         holder.job?.cancel()
         reset(holder.binding.root)
+    }
+
+    /** The card that is being moved shows where it can go. */
+    fun showArrows(holder: CardViewHolder, position: Int) {
+        val moving = host.moving == category.id to apps[position].packageName
+        val columns = if (category.layoutMode == LayoutMode.GRID) category.gridColumns else apps.size
+        val rtl = holder.itemView.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        holder.binding.frame.overlay.run {
+            clear()
+            if (moving) add(MoveArrows(movesFrom(position, apps.size, columns, rtl), holder.itemView.resources.displayMetrics.density)
+                .apply { setBounds(0, 0, width, height) })
+        }
     }
 
     private fun show(b: ItemCardBinding, app: AppEntry, image: CardImage?) {
@@ -157,14 +181,18 @@ internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): 
     val delta = if (forward) 1 else -1
     val target = when {
         horizontal -> position + delta
-        manager is androidx.recyclerview.widget.GridLayoutManager -> {
+        manager is GridLayoutManager -> {
             val next = position + delta * manager.spanCount
             // A short last row: Down lands on its last card instead of leaving the grid.
             if (forward && next >= count && position / manager.spanCount < (count - 1) / manager.spanCount) count - 1 else next
         }
         else -> return false
     }
-    if (target !in 0 until count) return horizontal // a row end keeps focus; vertical leaves the list
+    val lineEnd = horizontal && manager is GridLayoutManager && target / manager.spanCount != position / manager.spanCount
+    if (lineEnd || target !in 0 until count) {
+        if (horizontal && event.action == android.view.KeyEvent.ACTION_DOWN) nudge(card, keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        return horizontal // a row end keeps focus; vertical leaves the list
+    }
     if (event.action == android.view.KeyEvent.ACTION_DOWN) {
         val holder = list.findViewHolderForAdapterPosition(target)
         if (holder != null) holder.itemView.requestFocus() else {
@@ -173,6 +201,14 @@ internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): 
         }
     }
     return true
+}
+
+/** There is no card further on: this one moves 8dp that way and back, as in the Flutter app. */
+private fun nudge(card: View, right: Boolean) {
+    if (abs(card.translationX) >= 1f) return // a held key repeats faster than this ends
+    val way = (if (right) 8f else -8f) * card.resources.displayMetrics.density
+    // Not card.animate(): that would stop the card from growing.
+    ObjectAnimator.ofFloat(card, View.TRANSLATION_X, 0f, way).setDuration(200).apply { interpolator = CycleInterpolator(0.5f) }.start()
 }
 
 /**
@@ -222,12 +258,70 @@ internal fun lift(view: View, focused: Boolean, style: CardStyle) {
     }
 }
 
+/** OK was pressed: the picture shrinks and dims, and is back to normal when the user returns, as in the Flutter app. */
+internal fun press(frame: View) {
+    frame.animate().scaleX(0.9f).scaleY(0.9f).alpha(0.5f).setStartDelay(0).setDuration(150).withEndAction {
+        frame.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(500).setDuration(150).start()
+    }.start()
+}
+
+/** The turns (clockwise from right, in degrees) in which a card at [position] of [count] can move. */
+internal fun movesFrom(position: Int, count: Int, columns: Int, rtl: Boolean): List<Float> = listOfNotNull(
+    (if (rtl) 180f else 0f).takeIf { position < count - 1 },
+    (if (rtl) 0f else 180f).takeIf { position > 0 },
+    90f.takeIf { position / columns < (count - 1) / columns },
+    270f.takeIf { position >= columns },
+)
+
+/** A round arrow at each edge of the card that it can move across. */
+private class MoveArrows(private val turns: List<Float>, density: Float) : Drawable() {
+    private val radius = 12 * density
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC000000.toInt() }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = 2 * density
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val arrow = Path().apply {
+        moveTo(-2 * density, -4 * density)
+        lineTo(2 * density, 0f)
+        lineTo(-2 * density, 4 * density)
+    }
+
+    override fun draw(canvas: Canvas) {
+        for (turn in turns) {
+            val reach = (if (turn % 180 == 0f) bounds.width() else bounds.height()) / 2f - radius * 1.25f
+            canvas.save()
+            canvas.translate(bounds.exactCenterX(), bounds.exactCenterY())
+            canvas.rotate(turn)
+            canvas.translate(reach, 0f)
+            canvas.drawCircle(0f, 0f, radius, disc)
+            canvas.drawPath(arrow, line)
+            canvas.restore()
+        }
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(filter: ColorFilter?) = Unit
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
 /** For a recycled card: stop its animations and restore its size. */
 internal fun reset(view: View) {
     view.animate().cancel()
     view.scaleX = 1f
     view.scaleY = 1f
     view.translationZ = 0f
+    view.findViewById<View>(R.id.frame)?.run {
+        animate().cancel()
+        scaleX = 1f
+        scaleY = 1f
+        alpha = 1f
+    }
     view.findViewById<View>(R.id.ring)?.let { ring ->
         (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
         ring.alpha = 1f

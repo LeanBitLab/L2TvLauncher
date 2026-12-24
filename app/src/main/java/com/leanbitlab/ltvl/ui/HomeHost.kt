@@ -63,6 +63,9 @@ interface HomeHost {
     fun open(app: AppEntry)
     fun showActions(app: AppEntry, category: Category)
 
+    /** The category and package of the app that is being moved. */
+    val moving: Pair<Long, String>?
+
     /** The formatted time and date, empty when turned off. */
     val clock: Pair<String, String>
     val showProgress: Boolean

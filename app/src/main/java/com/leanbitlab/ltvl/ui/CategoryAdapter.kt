@@ -1,5 +1,8 @@
 package com.leanbitlab.ltvl.ui
 
+import android.view.animation.DecelerateInterpolator
+import android.graphics.Rect
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -76,7 +79,7 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
         binding.cards.isFocusable = false
         if (viewType == VIEW_WATCH) {
             val adapter = WatchCardAdapter(host)
-            binding.cards.layoutManager = LinearLayoutManager(parent.context, LinearLayoutManager.HORIZONTAL, false)
+            binding.cards.layoutManager = RowLayoutManager(parent.context)
             binding.cards.adapter = adapter
             return WatchViewHolder(binding, adapter)
         }
@@ -133,12 +136,22 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
             width = height * 16 / 9
             if (manager == null || manager is GridLayoutManager) {
                 holder.binding.cards.layoutManager =
-                    LinearLayoutManager(holder.itemView.context, LinearLayoutManager.HORIZONTAL, false)
+                    RowLayoutManager(holder.itemView.context)
             }
         }
         val reused = !holder.adapter.shows(category.id)
         holder.adapter.submit(category, row.apps, width, height)
         if (reused) holder.binding.cards.scrollToPosition(0) // not where the previous category was
+    }
+}
+
+/** A single row. It scrolls the focused card to the middle, so that the next ones show. */
+internal class RowLayoutManager(context: Context) : LinearLayoutManager(context, HORIZONTAL, false) {
+    override fun requestChildRectangleOnScreen(parent: RecyclerView, child: View, rect: Rect, immediate: Boolean, focusedChildVisible: Boolean): Boolean {
+        val distance = (child.left + child.right - width) / 2
+        if (!parent.canScrollHorizontally(distance)) return false
+        if (immediate) parent.scrollBy(distance, 0) else parent.smoothScrollBy(distance, 0, DecelerateInterpolator(), 150)
+        return true
     }
 }
 

@@ -35,6 +35,7 @@ import android.view.KeyEvent
 import android.view.SoundEffectConstants
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.window.OnBackInvokedDispatcher
 import android.widget.EditText
 import android.widget.Toast
@@ -95,7 +96,22 @@ class LauncherActivity : Activity(), HomeHost {
         private set
 
     /** Category and package being reordered with left and right. */
-    private var moving: Pair<Long, String>? = null
+    override var moving: Pair<Long, String>? = null
+        private set(value) {
+            if (field == value) return
+            field = value
+            // Not a redraw, which would lose the focus.
+            for (row in views.categories.children()) {
+                val holder = views.categories.getChildViewHolder(row) as? AppsViewHolder ?: continue
+                for (view in holder.binding.cards.children()) {
+                    val card = holder.binding.cards.getChildViewHolder(view) as CardViewHolder
+                    val position = card.bindingAdapterPosition
+                    if (position >= 0) holder.adapter.showArrows(card, position) // else it is about to be bound
+                }
+            }
+        }
+
+    private fun ViewGroup.children() = (0 until childCount).map(::getChildAt)
     private var lastFocus: Pair<Long, String>? = null
     /** The focus to restore in Continue Watching, which loads after the first rows. A key press gives it up. */
     private var pendingWatch: Pair<Long, String>? = null
@@ -656,10 +672,18 @@ class LauncherActivity : Activity(), HomeHost {
     private fun openDrawer() {
         moving = null
         lastFocus = focusedCard() ?: lastFocus // just after a redraw nothing has focus yet
+        val opening = drawer?.isOpen != true // asked first: a new drawer is visible at once
         val current = drawer ?: SettingsDrawer(this, views.drawerStub.inflate() as ViewGroup).also { drawer = it }
         views.dim.setOnClickListener { closeDrawer() }
         views.categories.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         current.open()
+        if (!opening) return
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        current.root.run {
+            translationX = (if (rtl) 38 else -38) * resources.displayMetrics.density
+            alpha = 0f
+            animate().alpha(1f).translationX(0f).setDuration(200).setInterpolator(DecelerateInterpolator()).withLayer().start()
+        }
     }
 
     /** A menu shown in the settings drawer: long-press actions, notices and offers. */
