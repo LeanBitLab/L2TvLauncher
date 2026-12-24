@@ -57,7 +57,7 @@ Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google 
 | **Continue Watching** | Progress bar and percentage, episode details, card size and item limit, hide single programs or whole apps (Android 8.0 or newer) |
 | **Status bar** | Clock and date formats, weather from Open-Meteo or Breezy Weather, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
-| **Screensaver** | Black background for OLED screens, 7 clock styles and 3 animations that keep the clock moving |
+| **Screensaver** | Black background for OLED screens, 7 clock styles, 3 moving animations and a still clock that shifts a little every minute |
 | **System** | Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
 
 ## Setup
@@ -140,6 +140,6 @@ L2TvLauncher is community-funded. If it improves your daily TV experience, consi
 
 A rewrite of [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher), which is forked from [FLauncher](https://github.com/osrosal/flauncher) by [osrosal](https://github.com/osrosal), originally created as [FLauncher](https://gitlab.com/flauncher/flauncher) by [etienn01](https://github.com/etienn01).
 
-The aurora photo in the screenshots is by the U.S. Air Force, in the [public domain](https://commons.wikimedia.org/wiki/File:Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg).
+The mountain photo in the screenshots is [Silverthorne peak at dusk](https://commons.wikimedia.org/wiki/File:Silverthorne_peak_at_dusk_%28Unsplash%29.jpg), CC0.
 
 Licensed under [GPL-3.0](LICENSE).
