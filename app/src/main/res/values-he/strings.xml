@@ -53,6 +53,7 @@
     <string name="animation_bounce">הקפצת DVD</string>
     <string name="animation_fade">עמעום מינימלי</string>
     <string name="animation_scatter">פיזור תווים</string>
+    <string name="animation_still">שעון נייח</string>
     <string name="display_screensaver">תצוגה ושומר מסך</string>
     <string name="time_heading">שעה</string>
     <string name="notifications_group">התראות</string>

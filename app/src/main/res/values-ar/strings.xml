@@ -53,6 +53,7 @@
     <string name="animation_bounce">ارتداد DVD</string>
     <string name="animation_fade">تلاشٍ هادئ</string>
     <string name="animation_scatter">تبعثر الحروف</string>
+    <string name="animation_still">ساعة ثابتة</string>
     <string name="display_screensaver">الشاشة وشاشة التوقف</string>
     <string name="time_heading">الوقت</string>
     <string name="notifications_group">الإشعارات</string>

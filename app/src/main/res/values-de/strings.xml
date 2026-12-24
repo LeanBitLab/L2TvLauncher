@@ -53,6 +53,7 @@
     <string name="animation_bounce">DVD-Abprall</string>
     <string name="animation_fade">Sanftes Überblenden</string>
     <string name="animation_scatter">Zeichen-Streuung</string>
+    <string name="animation_still">Ruhende Uhr</string>
     <string name="display_screensaver">Display &amp; Bildschirmschoner</string>
     <string name="time_heading">Zeit</string>
     <string name="notifications_group">Benachrichtigungen</string>

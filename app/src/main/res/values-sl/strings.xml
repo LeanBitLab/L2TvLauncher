@@ -53,6 +53,7 @@
     <string name="animation_bounce">DVD odboj</string>
     <string name="animation_fade">Minimalno bledenje</string>
     <string name="animation_scatter">Razpršeni znaki</string>
+    <string name="animation_still">Mirujoča ura</string>
     <string name="display_screensaver">Zaslon in ohranjevalnik</string>
     <string name="time_heading">Čas</string>
     <string name="notifications_group">Obvestila</string>

@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -14,6 +15,7 @@ import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.PrefsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,6 +64,29 @@ class ScreenTest {
         assertFalse(screen.isFinishing)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         assertTrue(screen.isFinishing)
+    }
+
+    @Test
+    fun aBouncingClockTurnsOnlyOnItsWayOut() {
+        assertTrue(turns(101f, 5f, 10f, 100f))
+        assertFalse(turns(101f, -5f, 10f, 100f)) // the time got wider at the edge: already going back
+        assertTrue(turns(9f, -5f, 10f, 100f))
+        assertFalse(turns(9f, 5f, 10f, 100f))
+    }
+
+    @Test
+    fun theStillClockShowsTheDateAndMovesOnlyWithTheMinute() {
+        PrefsStore(app).screensaverAnimation = "still"
+        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val row = clock.getChildAt(0) as ViewGroup
+        assertEquals(2, (row.getChildAt(0) as TextView).text.lines().size)
+        val start = row.x to row.y
+        assertEquals((clock.width - row.measuredWidth) / 2f, row.x, 1f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
+        assertNotEquals(start, row.x to row.y)
+        assertTrue(row.x >= clock.width * 0.05f && row.x + row.measuredWidth <= clock.width * 0.95f + 1)
     }
 
     /** The status bar in a real activity, without the rest of the home screen being resumed. */

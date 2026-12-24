@@ -53,6 +53,7 @@
     <string name="animation_bounce">Відбивання DVD</string>
     <string name="animation_fade">Мінімальне згасання</string>
     <string name="animation_scatter">Розсіювання символів</string>
+    <string name="animation_still">Нерухомий годинник</string>
     <string name="display_screensaver">Екран і заставка</string>
     <string name="time_heading">Час</string>
     <string name="notifications_group">Сповіщення</string>

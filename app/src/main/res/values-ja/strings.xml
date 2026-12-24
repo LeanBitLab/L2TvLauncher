@@ -53,6 +53,7 @@
     <string name="animation_bounce">DVDバウンス</string>
     <string name="animation_fade">ミニマルフェード</string>
     <string name="animation_scatter">文字スキャッター</string>
+    <string name="animation_still">静止した時計</string>
     <string name="display_screensaver">ディスプレイとスクリーンセーバー</string>
     <string name="time_heading">時刻</string>
     <string name="notifications_group">通知</string>

@@ -357,7 +357,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                     "elegant" to R.string.style_elegant, "neon" to R.string.style_neon, "pixel" to R.string.style_pixel,
                     "digital" to R.string.style_digital)
                 setting(R.string.screensaver_clock_style, styles.map { (v, l) -> v to activity.getString(l) }, prefs.screensaverClockStyle) { prefs.screensaverClockStyle = it }
-                val animations = listOf("bounce" to R.string.animation_bounce, "fade" to R.string.animation_fade, "scatter" to R.string.animation_scatter)
+                val animations = listOf("bounce" to R.string.animation_bounce, "fade" to R.string.animation_fade, "scatter" to R.string.animation_scatter, "still" to R.string.animation_still)
                 setting(R.string.screensaver_animation, animations.map { (v, l) -> v to activity.getString(l) }, prefs.screensaverAnimation) { prefs.screensaverAnimation = it }
             }
             R.string.status_bar -> {

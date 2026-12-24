@@ -53,6 +53,7 @@
     <string name="animation_bounce">Salto DVD</string>
     <string name="animation_fade">Esmaecimento sutil</string>
     <string name="animation_scatter">Dispersão de caracteres</string>
+    <string name="animation_still">Relógio fixo</string>
     <string name="display_screensaver">Tela e protetor de tela</string>
     <string name="time_heading">Hora</string>
     <string name="notifications_group">Notificações</string>

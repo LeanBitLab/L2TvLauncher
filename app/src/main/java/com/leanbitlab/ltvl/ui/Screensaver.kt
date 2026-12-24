@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.style.RelativeSizeSpan
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.graphics.Color
@@ -16,7 +19,6 @@ import com.leanbitlab.ltvl.LtvApp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.random.Random
 
 private const val SHIFT_MS = 30_000L
@@ -32,13 +34,18 @@ private fun typefaceFor(style: String) = when (style) {
     else -> Typeface.create("sans-serif-thin", Typeface.NORMAL)
 }
 
+/** Whether something at [at] with speed [v] turns around. Not while it is already on its way back in. */
+internal fun turns(at: Float, v: Float, min: Float, max: Float) = at <= min && v < 0 || at >= max && v > 0
+
 /**
  * Black screen with a dim clock that keeps moving to avoid OLED burn-in: it bounces like a DVD logo,
- * fades out and back in at a new spot, or scatters character by character.
+ * fades out and back in at a new spot, scatters character by character, or stands still with the date
+ * and only moves a little when the minute changes.
  */
 internal class DriftingClock(context: Context) : FrameLayout(context) {
     private val prefs = (context.applicationContext as LtvApp).prefs
     private val density = resources.displayMetrics.density
+    private val animation = prefs.screensaverAnimation
     private val face = typefaceFor(prefs.screensaverClockStyle)
     private val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     private var color = DIM
@@ -50,13 +57,25 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
 
     private val locale = prefs.appLanguage.let { if (it.isEmpty()) Locale.getDefault() else Locale.forLanguageTag(it) }
 
-    private fun now() = SimpleDateFormat(prefs.timeFormat, locale).format(Date())
+    private fun now() = SimpleDateFormat(if (animation == "still") "${prefs.timeFormat}\n${prefs.dateFormat}" else prefs.timeFormat, locale).format(Date())
 
     /** One view per digit or colon, so the scatter style can move them apart. AM and PM stay whole: right-to-left words would come out reversed. */
     private fun setText(text: String) {
         if (text == shown) return
         shown = text
         row.removeAllViews()
+        if (animation == "still") {
+            row.addView(TextView(context).apply {
+                this.text = SpannableString(text).apply { setSpan(RelativeSizeSpan(0.4f), text.indexOf('\n'), text.length, 0) }
+                textSize = 48f
+                typeface = face
+                gravity = Gravity.CENTER_HORIZONTAL
+                textDirection = TEXT_DIRECTION_FIRST_STRONG // an Arabic date reads from the right
+                setTextColor(color)
+            })
+            row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+            return
+        }
         Regex("[^\\p{Nd}:]+|.").findAll(text).forEach { part ->
             row.addView(TextView(context).apply {
                 this.text = part.value
@@ -74,12 +93,18 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         for (i in 0 until row.childCount) (row.getChildAt(i) as TextView).setTextColor(color)
     }
 
-    /** Stays inside the 5% overscan margin. */
-    private fun moveToRandomSpot() {
-        row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        row.x = width * 0.05f + Random.nextFloat() * (width * 0.9f - row.measuredWidth).coerceAtLeast(0f)
-        row.y = height * 0.05f + Random.nextFloat() * (height * 0.9f - row.measuredHeight).coerceAtLeast(0f)
+    // The 5% overscan margin. The measured size is right at once, the laid out one a frame later.
+    private val minX get() = width * 0.05f
+    private val minY get() = height * 0.05f
+    private val maxX get() = (width * 0.95f - row.measuredWidth).coerceAtLeast(minX)
+    private val maxY get() = (height * 0.95f - row.measuredHeight).coerceAtLeast(minY)
+
+    private fun moveTo(x: Float, y: Float) {
+        row.x = x.coerceIn(minX, maxX)
+        row.y = y.coerceIn(minY, maxY)
     }
+
+    private fun moveToRandomSpot() = moveTo(minX + Random.nextFloat() * (maxX - minX), minY + Random.nextFloat() * (maxY - minY))
 
     private val bounce = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -87,14 +112,12 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
             if (second != lastSecond) { lastSecond = second; setText(now()) }
             if (lastFrame != 0L) {
                 val dt = (frameTimeNanos - lastFrame) / 1e9f
-                val maxX = width * 0.95f - row.width
-                val maxY = height * 0.95f - row.height
-                var bounced = false
-                row.x += vx * dt
-                row.y += vy * dt
-                if (row.x <= width * 0.05f) { vx = abs(vx); bounced = true } else if (row.x >= maxX) { vx = -abs(vx); bounced = true }
-                if (row.y <= height * 0.05f) { vy = abs(vy); bounced = true } else if (row.y >= maxY) { vy = -abs(vy); bounced = true }
-                if (bounced) tint(Color.HSVToColor(floatArrayOf(Random.nextFloat() * 360f, 0.6f, 0.75f)))
+                val turnX = turns(row.x + vx * dt, vx, minX, maxX)
+                val turnY = turns(row.y + vy * dt, vy, minY, maxY)
+                moveTo(row.x + vx * dt, row.y + vy * dt)
+                if (turnX) vx = -vx
+                if (turnY) vy = -vy
+                if (turnX || turnY) tint(Color.HSVToColor(floatArrayOf(Random.nextFloat() * 360f, 0.6f, 0.75f)))
             }
             lastFrame = frameTimeNanos
             Choreographer.getInstance().postFrameCallback(this)
@@ -112,7 +135,9 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         }
     }
 
-    /** Fade and scatter only redraw every [SHIFT_MS]: keep the minute right in between. */
+    private fun untilNextMinute() = 60_000 - System.currentTimeMillis() % 60_000
+
+    /** Fade and scatter only redraw every [SHIFT_MS]: keep the minute right in between. Still draws nothing else. */
     private val minute = object : Runnable {
         override fun run() {
             val wait = scattered - SystemClock.uptimeMillis()
@@ -121,7 +146,8 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
                 return
             }
             setText(now())
-            postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000)
+            if (animation == "still") moveTo(row.x + jitter(), row.y + jitter())
+            postDelayed(this, untilNextMinute())
         }
     }
 
@@ -139,7 +165,6 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
                     .setStartDelay(i * STAGGER_MS).setDuration(400).start()
             }
             postDelayed({
-                shown = ""
                 setText(now())
                 moveToRandomSpot()
                 for (i in 0 until row.childCount) {
@@ -160,16 +185,24 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         // A time reads left to right everywhere, and the position is counted from the left.
         layoutDirection = LAYOUT_DIRECTION_LTR
         textDirection = TEXT_DIRECTION_LTR
+        clipChildren = false // scattered characters leave the row
+        // The glow is drawn once and then moved or faded as a picture.
+        if (animation != "scatter" && animation != "still") row.setLayerType(LAYER_TYPE_HARDWARE, null)
         addView(row, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         post {
+            if (!isAttachedToWindow) return@post // closed at once: the bounce would never stop
             setText(now())
             moveToRandomSpot()
-            if (prefs.screensaverAnimation in setOf("fade", "scatter")) post(minute)
-            when (prefs.screensaverAnimation) {
+            if (animation in setOf("fade", "scatter")) post(minute)
+            when (animation) {
+                "still" -> {
+                    moveTo((width - row.measuredWidth) / 2f, (height - row.measuredHeight) / 2f)
+                    postDelayed(minute, untilNextMinute())
+                }
                 "fade" -> postDelayed(fade, SHIFT_MS)
                 "scatter" -> postDelayed(scatter, SHIFT_MS)
                 else -> Choreographer.getInstance().postFrameCallback(bounce)
@@ -192,6 +225,7 @@ class OledScreensaverActivity : Activity() {
         super.onCreate(savedInstanceState)
         (application as LtvApp).evictBitmaps()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.setBackgroundDrawable(null) // the clock's own black covers it
         setContentView(DriftingClock(this))
     }
 

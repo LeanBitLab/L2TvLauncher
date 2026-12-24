@@ -53,6 +53,7 @@
     <string name="animation_bounce">डीवीडी बाउंस</string>
     <string name="animation_fade">शांत फ़ेड</string>
     <string name="animation_scatter">अक्षर बिखराव</string>
+    <string name="animation_still">स्थिर घड़ी</string>
     <string name="display_screensaver">डिस्प्ले और स्क्रीनसेवर</string>
     <string name="time_heading">समय</string>
     <string name="notifications_group">सूचनाएं</string>

@@ -142,6 +142,7 @@
     <string name="animation_bounce">DVD Bounce</string>
     <string name="animation_fade">Minimal Fade</string>
     <string name="animation_scatter">Character Scatter</string>
+    <string name="animation_still">Still Clock</string>
     <string name="display_screensaver">Display &amp; Screensaver</string>
     <string name="style_minimal">Minimal</string>
     <string name="style_bold">Bold</string>
