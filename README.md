@@ -43,8 +43,8 @@
 | Measured on the same TV | L2TvLauncher | LTvLauncher |
 | :--- | :--- | :--- |
 | **Download** (universal APK) | 0.5 MB | 18.7 MB |
-| **Memory** on the home screen | about 30 MB | about 93 MB |
-| **Cold start** | about 0.34 s | about 0.6 s |
+| **Memory** on the home screen | about 59 MB | about 88 MB |
+| **Cold start** | about 0.35 s | about 0.65 s |
 
 <sub>TCL TV with Android 11 and 1.5 GB of memory, L2TvLauncher 1.0.0 and LTvLauncher 2026.12.17, December 2026. Results depend on the TV, wallpaper and number of apps.</sub>
 
@@ -65,7 +65,7 @@ Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google 
 | **Continue Watching** | Progress bar and percentage, episode details, card size and item limit, hide single programs or whole apps (Android 8.0 or newer) |
 | **Status bar** | Clock and date formats, weather from Open-Meteo or Breezy Weather, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
-| **Screensaver** | Black background for OLED screens, 7 clock styles, 3 moving animations and a still clock that shifts a little every minute |
+| **Screensaver** | Black background for OLED screens, 7 clock styles, 3 moving animations and a clock with the date that moves to a new spot every minute |
 | **System** | Default launcher setting, Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
 
 ## Setup
