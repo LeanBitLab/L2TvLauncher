@@ -54,7 +54,7 @@
     <string name="animation_bounce">Rimbalzo DVD</string>
     <string name="animation_fade">Dissolvenza minimale</string>
     <string name="animation_scatter">Dispersione caratteri</string>
-    <string name="animation_still">Orologio fisso</string>
+    <string name="animation_still">Orologio e data</string>
     <string name="display_screensaver">Schermo e salvaschermo</string>
     <string name="time_heading">Ora</string>
     <string name="notifications_group">Notifiche</string>

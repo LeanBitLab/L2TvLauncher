@@ -54,7 +54,7 @@
     <string name="animation_bounce">Отскок DVD</string>
     <string name="animation_fade">Плавное затухание</string>
     <string name="animation_scatter">Рассыпание символов</string>
-    <string name="animation_still">Неподвижные часы</string>
+    <string name="animation_still">Часы и дата</string>
     <string name="display_screensaver">Экран и заставка</string>
     <string name="time_heading">Время</string>
     <string name="notifications_group">Уведомления</string>

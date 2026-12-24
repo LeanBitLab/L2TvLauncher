@@ -54,7 +54,7 @@
     <string name="animation_bounce">DVD 바운스</string>
     <string name="animation_fade">미니멀 페이드</string>
     <string name="animation_scatter">글자 흩뿌리기</string>
-    <string name="animation_still">고정 시계</string>
+    <string name="animation_still">시계와 날짜</string>
     <string name="display_screensaver">디스플레이 및 화면 보호기</string>
     <string name="time_heading">시간</string>
     <string name="notifications_group">알림</string>

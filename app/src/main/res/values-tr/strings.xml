@@ -54,7 +54,7 @@
     <string name="animation_bounce">DVD sekmesi</string>
     <string name="animation_fade">Hafif kararma</string>
     <string name="animation_scatter">Karakter dağılması</string>
-    <string name="animation_still">Sabit saat</string>
+    <string name="animation_still">Saat ve tarih</string>
     <string name="display_screensaver">Ekran ve Ekran Koruyucu</string>
     <string name="time_heading">Saat</string>
     <string name="notifications_group">Bildirimler</string>

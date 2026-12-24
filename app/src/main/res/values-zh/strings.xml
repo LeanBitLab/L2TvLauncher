@@ -54,7 +54,7 @@
     <string name="animation_bounce">DVD 弹跳</string>
     <string name="animation_fade">极简淡入淡出</string>
     <string name="animation_scatter">字符散开</string>
-    <string name="animation_still">静止时钟</string>
+    <string name="animation_still">时钟和日期</string>
     <string name="display_screensaver">显示与屏幕保护程序</string>
     <string name="time_heading">时间</string>
     <string name="notifications_group">通知</string>

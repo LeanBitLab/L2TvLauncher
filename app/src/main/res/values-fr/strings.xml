@@ -54,7 +54,7 @@
     <string name="animation_bounce">Rebond DVD</string>
     <string name="animation_fade">Fondu minimal</string>
     <string name="animation_scatter">Dispersion de caractères</string>
-    <string name="animation_still">Horloge fixe</string>
+    <string name="animation_still">Horloge et date</string>
     <string name="display_screensaver">Affichage et écran de veille</string>
     <string name="time_heading">Heure</string>
     <string name="notifications_group">Notifications</string>

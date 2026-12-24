@@ -87,18 +87,38 @@ class ScreenTest {
     }
 
     @Test
-    fun theStillClockShowsTheDateAndMovesOnlyWithTheMinute() {
+    @Config(qualifiers = "w960dp-h540dp")
+    fun theClockIsLargeOnATv() = assertEquals(88f, clockSize(), 0.5f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun theClockFitsAPhoneHeldUpright() = assertEquals(51.4f, clockSize(), 0.5f)
+
+    private fun clockSize(): Float {
+        PrefsStore(app).screensaverAnimation = "still"
+        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        return ((clock.getChildAt(0) as ViewGroup).getChildAt(0) as TextView).textSize / app.resources.displayMetrics.density
+    }
+
+    @Test
+    fun theClockWithTheDateMovesAcrossTheScreenEveryMinute() {
         PrefsStore(app).screensaverAnimation = "still"
         val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
         val row = clock.getChildAt(0) as ViewGroup
         assertEquals(2, (row.getChildAt(0) as TextView).text.lines().size)
-        val start = row.x to row.y
-        assertEquals((clock.width - row.measuredWidth) / 2f, row.x, 1f)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
-        assertNotEquals(start, row.x to row.y)
-        assertTrue(row.x >= clock.width * 0.05f && row.x + row.measuredWidth <= clock.width * 0.95f + 1)
+        val spots = (1..20).map {
+            val start = row.x to row.y
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
+            assertNotEquals(start, row.x to row.y)
+            assertTrue(row.x >= clock.width * 0.05f && row.x + row.measuredWidth <= clock.width * 0.95f + 1)
+            row.y
+        }
+        // The whole height is used, so that no part of an OLED screen stays lit for long.
+        assertTrue("$spots", spots.max() - spots.min() > (clock.height * 0.9f - row.measuredHeight) / 2)
     }
 
     @Test

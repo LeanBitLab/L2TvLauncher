@@ -54,7 +54,7 @@
     <string name="animation_bounce">Rebote DVD</string>
     <string name="animation_fade">Desvanecimiento sutil</string>
     <string name="animation_scatter">Dispersión de caracteres</string>
-    <string name="animation_still">Reloj fijo</string>
+    <string name="animation_still">Reloj y fecha</string>
     <string name="display_screensaver">Pantalla y salvapantallas</string>
     <string name="time_heading">Hora</string>
     <string name="notifications_group">Notificaciones</string>

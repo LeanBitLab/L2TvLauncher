@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -29,9 +30,9 @@ private fun typefaceFor(style: String) = when (style) {
     "bold" -> Typeface.create("sans-serif", Typeface.BOLD)
     "retro", "digital" -> Typeface.create("monospace", Typeface.NORMAL)
     "elegant" -> Typeface.create("serif", Typeface.NORMAL)
-    "neon" -> Typeface.create("sans-serif-light", Typeface.NORMAL)
+    "neon" -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
     "pixel" -> Typeface.create("monospace", Typeface.BOLD)
-    else -> Typeface.create("sans-serif-thin", Typeface.NORMAL)
+    else -> Typeface.create("sans-serif-light", Typeface.NORMAL)
 }
 
 /** Whether something at [at] with speed [v] turns around. Not while it is already on its way back in. */
@@ -39,8 +40,8 @@ internal fun turns(at: Float, v: Float, min: Float, max: Float) = at <= min && v
 
 /**
  * Black screen with a dim clock that keeps moving to avoid OLED burn-in: it bounces like a DVD logo,
- * fades out and back in at a new spot, scatters character by character, or stands still with the date
- * and only moves a little when the minute changes.
+ * fades out and back in at a new spot, scatters character by character, or shows the date too and
+ * only fades to a new spot when the minute changes.
  */
 internal class DriftingClock(context: Context) : FrameLayout(context) {
     private val prefs = (context.applicationContext as LtvApp).prefs
@@ -48,6 +49,8 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     private val animation = prefs.screensaverAnimation
     private val face = typefaceFor(prefs.screensaverClockStyle)
     private val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    /** Readable from the sofa. Smaller on a phone held upright, where a wide "12:00 AM" must fit and still have room to move. */
+    private val clockDp = resources.configuration.screenWidthDp.let { (it / 7f).coerceAtMost(88f) }
     private var color = DIM
     private var shown = ""
     private var vx = 60f * density
@@ -67,7 +70,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         if (animation == "still") {
             row.addView(TextView(context).apply {
                 this.text = SpannableString(text).apply { setSpan(RelativeSizeSpan(0.4f), text.indexOf('\n'), text.length, 0) }
-                textSize = 48f
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp)
                 typeface = face
                 gravity = Gravity.CENTER_HORIZONTAL
                 textDirection = TEXT_DIRECTION_FIRST_STRONG // an Arabic date reads from the right
@@ -79,7 +82,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         Regex("[^\\p{Nd}:]+|.").findAll(text).forEach { part ->
             row.addView(TextView(context).apply {
                 this.text = part.value
-                textSize = 48f
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, clockDp)
                 typeface = face
                 setTextColor(color)
                 setShadowLayer(15f, 0f, 0f, 0x60FFFFFF)
@@ -124,13 +127,15 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
         }
     }
 
+    private fun fadeToNewSpot() = row.animate().alpha(0f).setDuration(600).withEndAction {
+        setText(now())
+        moveToRandomSpot()
+        row.animate().alpha(1f).setDuration(600).start()
+    }.start()
+
     private val fade = object : Runnable {
         override fun run() {
-            row.animate().alpha(0f).setDuration(600).withEndAction {
-                setText(now())
-                moveToRandomSpot()
-                row.animate().alpha(1f).setDuration(600).start()
-            }.start()
+            fadeToNewSpot()
             postDelayed(this, SHIFT_MS)
         }
     }
@@ -145,8 +150,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
                 postDelayed(this, wait)
                 return
             }
-            setText(now())
-            if (animation == "still") moveTo(row.x + jitter(), row.y + jitter())
+            if (animation == "still") fadeToNewSpot() else setText(now())
             postDelayed(this, untilNextMinute())
         }
     }
@@ -199,10 +203,7 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
             moveToRandomSpot()
             if (animation in setOf("fade", "scatter")) post(minute)
             when (animation) {
-                "still" -> {
-                    moveTo((width - row.measuredWidth) / 2f, (height - row.measuredHeight) / 2f)
-                    postDelayed(minute, untilNextMinute())
-                }
+                "still" -> postDelayed(minute, untilNextMinute())
                 "fade" -> postDelayed(fade, SHIFT_MS)
                 "scatter" -> postDelayed(scatter, SHIFT_MS)
                 else -> Choreographer.getInstance().postFrameCallback(bounce)
