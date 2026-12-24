@@ -71,6 +71,16 @@ class AppRepositoryTest {
     }
 
     @Test
+    fun aBackupThatHoldsThisAppGivesItNoCard() {
+        install("a")
+        install(context.packageName)
+        val own = AppEntry(context.packageName, "L2TvLauncher", 0, false, false, 0)
+        db.replaceLayout(LayoutData(listOf(own), emptyList(), emptyList(), emptyList()).withDefaultCategories())
+        AppRepository(context, db).refresh()
+        assertEquals(listOf("a"), names())
+    }
+
+    @Test
     fun anAppWithNothingToLaunchHasNoCard() {
         install("a")
         install("b")

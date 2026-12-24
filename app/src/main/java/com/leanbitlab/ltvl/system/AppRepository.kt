@@ -36,7 +36,8 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         val (changed, missing) = diff(stored, installed)
         val awaited = stored.filter { it.versionCode == AWAITING_INSTALL }.mapTo(HashSet()) { it.packageName }
         // A partial list right after boot also omits apps that are still installed: delete only what PackageManager does not know.
-        val removed = missing.filter { it !in awaited && !isInstalled(context, it) }
+        // This app is never listed, but a backup of LTvLauncher holds it like any other app.
+        val removed = missing.filter { it == context.packageName || it !in awaited && !isInstalled(context, it) }
         if (changed.isNotEmpty()) db.upsertApps(changed)
         if (removed.isNotEmpty()) {
             db.deleteApps(removed)
