@@ -92,6 +92,7 @@
     <string name="cannot_open">Este televisor no puede abrir esa pantalla</string>
     <string name="no_hidden_apps">No hay aplicaciones ocultas</string>
     <string name="export_failed">Error en la copia de seguridad</string>
+    <string name="restore_confirm">¿Está seguro de que desea importar la copia de seguridad? Esto sobrescribirá su configuración y diseño actuales.</string>
     <string name="restore_done">Copia de seguridad restaurada</string>
     <string name="restore_failed">Este archivo no es una copia de seguridad válida</string>
     <string name="no_backups">Coloca un archivo de copia de seguridad en %1$s</string>

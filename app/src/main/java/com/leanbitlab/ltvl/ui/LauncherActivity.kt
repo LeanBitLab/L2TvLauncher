@@ -744,7 +744,7 @@ class LauncherActivity : Activity(), HomeHost {
         if (requestCode == REQUEST_PICTURE) setPicture(uri)
         if (requestCode == REQUEST_BANNER) bannerFor?.let { setBanner(it, uri) }
         if (requestCode == REQUEST_RESTORE) {
-            restore { contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open") }
+            confirmRestore { contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open") }
         }
     }
 
@@ -860,7 +860,7 @@ class LauncherActivity : Activity(), HomeHost {
             if (files.isEmpty()) {
                 Toast.makeText(this, getString(R.string.no_backups, backupDir().path), Toast.LENGTH_LONG).show()
             } else {
-                val entries = files.map { file -> file.name to { restore { file.inputStream() } } }
+                val entries = files.map { file -> file.name to { confirmRestore { file.inputStream() } } }
                 val open = drawer?.takeIf { it.isOpen }
                 if (open != null) open.pick(getString(R.string.restore_backup), entries) else menu(this, getString(R.string.restore_backup), entries)
             }
@@ -915,6 +915,10 @@ class LauncherActivity : Activity(), HomeHost {
             getString(R.string.import_offer))
         return true
     }
+
+    private fun confirmRestore(open: () -> java.io.InputStream) = menu(this, getString(R.string.restore_backup),
+        listOf(getString(R.string.restore_backup) to { restore(open) }, getString(android.R.string.cancel) to {}),
+        getString(R.string.restore_confirm))
 
     fun restore(open: () -> java.io.InputStream) {
         scope.launch {

@@ -92,6 +92,7 @@
     <string name="cannot_open">Ta televizor ne more odpreti tega zaslona</string>
     <string name="no_hidden_apps">Ni skritih aplikacij</string>
     <string name="export_failed">Varnostno kopiranje ni uspelo</string>
+    <string name="restore_confirm">Ali ste prepričani, da želite uvoziti varnostno kopijo? To bo prepisalo vaše trenutne nastavitve in postavitev.</string>
     <string name="restore_done">Varnostna kopija obnovljena</string>
     <string name="restore_failed">Ta datoteka ni veljavna varnostna kopija</string>
     <string name="no_backups">Datoteko z varnostno kopijo shranite v %1$s</string>

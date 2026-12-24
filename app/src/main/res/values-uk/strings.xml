@@ -92,6 +92,7 @@
     <string name="cannot_open">Цей телевізор не може відкрити цей екран</string>
     <string name="no_hidden_apps">Немає прихованих застосунків</string>
     <string name="export_failed">Не вдалося створити резервну копію</string>
+    <string name="restore_confirm">Імпортувати резервну копію? Поточні налаштування та компонування буде замінено.</string>
     <string name="restore_done">Резервну копію відновлено</string>
     <string name="restore_failed">Цей файл не є резервною копією</string>
     <string name="no_backups">Помістіть файл резервної копії в %1$s</string>

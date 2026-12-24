@@ -92,6 +92,7 @@
     <string name="cannot_open">Bu TV o ekranı açamıyor</string>
     <string name="no_hidden_apps">Gizli uygulama yok</string>
     <string name="export_failed">Yedekleme başarısız</string>
+    <string name="restore_confirm">Yedeği içe aktarmak istediğinizden emin misiniz? Bu işlem mevcut ayarlarınızın ve düzeninizin üzerine yazacaktır.</string>
     <string name="restore_done">Yedek geri yüklendi</string>
     <string name="restore_failed">Bu dosya geçerli bir yedek değil</string>
     <string name="no_backups">Yedek dosyasını %1$s konumuna koyun</string>

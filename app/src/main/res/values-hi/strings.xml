@@ -92,6 +92,7 @@
     <string name="cannot_open">यह टीवी वह स्क्रीन नहीं खोल सकता</string>
     <string name="no_hidden_apps">कोई छिपा हुआ ऐप नहीं</string>
     <string name="export_failed">बैकअप विफल रहा</string>
+    <string name="restore_confirm">क्या आप वाकई बैकअप आयात करना चाहते हैं? यह आपकी वर्तमान सेटिंग्स और लेआउट को ओवरराइट कर देगा।</string>
     <string name="restore_done">बैकअप पुनर्स्थापित हो गया</string>
     <string name="restore_failed">यह फ़ाइल मान्य बैकअप नहीं है</string>
     <string name="no_backups">बैकअप फ़ाइल %1$s में रखें</string>

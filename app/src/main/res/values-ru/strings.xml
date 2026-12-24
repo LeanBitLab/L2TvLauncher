@@ -92,6 +92,7 @@
     <string name="cannot_open">Этот телевизор не может открыть этот экран</string>
     <string name="no_hidden_apps">Нет скрытых приложений</string>
     <string name="export_failed">Не удалось создать резервную копию</string>
+    <string name="restore_confirm">Вы уверены, что хотите импортировать резервную копию? Это перезапишет ваши текущие настройки и макет.</string>
     <string name="restore_done">Резервная копия восстановлена</string>
     <string name="restore_failed">Этот файл не является резервной копией</string>
     <string name="no_backups">Поместите файл резервной копии в %1$s</string>

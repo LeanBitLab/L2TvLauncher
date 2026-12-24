@@ -92,6 +92,7 @@
     <string name="cannot_open">Dieser Fernseher kann diesen Bildschirm nicht öffnen</string>
     <string name="no_hidden_apps">Keine ausgeblendeten Apps</string>
     <string name="export_failed">Sicherung fehlgeschlagen</string>
+    <string name="restore_confirm">Möchten Sie die Sicherung wirklich importieren? Dies wird Ihre aktuellen Einstellungen und Ihr Layout überschreiben.</string>
     <string name="restore_done">Sicherung wiederhergestellt</string>
     <string name="restore_failed">Diese Datei ist keine gültige Sicherung</string>
     <string name="no_backups">Lege eine Sicherungsdatei in %1$s ab</string>

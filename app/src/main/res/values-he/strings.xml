@@ -92,6 +92,7 @@
     <string name="cannot_open">הטלוויזיה הזו לא יכולה לפתוח את המסך הזה</string>
     <string name="no_hidden_apps">אין אפליקציות מוסתרות</string>
     <string name="export_failed">הגיבוי נכשל</string>
+    <string name="restore_confirm">האם אתה בטוח שברצונך לייבא את הגיבוי? פעולה זו תחליף את ההגדרות והפריסה הנוכחיות שלך.</string>
     <string name="restore_done">הגיבוי שוחזר</string>
     <string name="restore_failed">הקובץ הזה אינו גיבוי תקין</string>
     <string name="no_backups">יש להניח קובץ גיבוי ב-%1$s</string>

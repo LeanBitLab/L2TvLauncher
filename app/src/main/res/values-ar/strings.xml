@@ -92,6 +92,7 @@
     <string name="cannot_open">لا يمكن لهذا التلفزيون فتح هذه الشاشة</string>
     <string name="no_hidden_apps">لا توجد تطبيقات مخفية</string>
     <string name="export_failed">فشل النسخ الاحتياطي</string>
+    <string name="restore_confirm">هل أنت متأكد أنك تريد استيراد النسخ الاحتياطي؟ سيؤدي هذا إلى الكتابة فوق إعداداتك وتخطيطك الحاليين.</string>
     <string name="restore_done">تمت استعادة النسخة الاحتياطية</string>
     <string name="restore_failed">هذا الملف ليس نسخة احتياطية صالحة</string>
     <string name="no_backups">ضع ملف النسخ الاحتياطي في %1$s</string>

@@ -29,6 +29,7 @@
     <string name="export_backup">Export Backup</string>
     <string name="export_failed">Backup failed</string>
     <string name="restore_backup">Restore Backup</string>
+    <string name="restore_confirm">Are you sure you want to import the backup? This will overwrite your current settings and layout.</string>
     <string name="restore_done">Backup restored</string>
     <string name="restore_failed">This file is not a valid backup</string>
     <string name="no_backups">Put a backup file in %1$s</string>

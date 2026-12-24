@@ -36,6 +36,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
+import org.robolectric.shadows.ShadowToast
 import org.robolectric.annotation.Config
 import java.time.Duration
 
@@ -140,6 +141,33 @@ class ScreenTest {
             (0 until left.childCount).map { left.getChildAt(it) as TextView }.first { it.contentDescription.startsWith(app.getString(label)) }
         }
         bar.stop()
+    }
+
+    @Test
+    fun aBackupIsRestoredOnlyAfterAYes() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        shadowOf(app).checkActivities(true) // no file picker, as on many TVs
+        java.io.File(activity.backupDir(), "picked.json").writeText("not a backup")
+        activity.toggleDrawer()
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun texts() = (0 until items.childCount).mapNotNull { (items.getChildAt(it) as? TextView)?.text?.toString() }
+        fun click(label: String) = (0 until items.childCount).map(items::getChildAt).last { (it as? TextView)?.text?.toString() == label }.performClick()
+        fun toast(): String? { // the file is read on another thread
+            repeat(20) { Thread.sleep(20); shadowOf(Looper.getMainLooper()).idle() }
+            return ShadowToast.getTextOfLatestToast()
+        }
+        fun pickFile() {
+            activity.pickBackup()
+            click("picked.json")
+            assertTrue(app.getString(R.string.restore_confirm) in texts())
+        }
+        pickFile()
+        click(app.getString(android.R.string.cancel))
+        assertEquals(null, toast())
+        activity.toggleDrawer()
+        pickFile()
+        click(app.getString(R.string.restore_backup))
+        assertEquals(app.getString(R.string.restore_failed), toast())
     }
 
     @Test

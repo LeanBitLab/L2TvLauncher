@@ -92,6 +92,7 @@
     <string name="cannot_open">このテレビではその画面を開けません</string>
     <string name="no_hidden_apps">非表示のアプリはありません</string>
     <string name="export_failed">バックアップに失敗しました</string>
+    <string name="restore_confirm">バックアップをインポートしますか？現在の設定とレイアウトが上書きされます。</string>
     <string name="restore_done">バックアップを復元しました</string>
     <string name="restore_failed">このファイルは有効なバックアップではありません</string>
     <string name="no_backups">バックアップファイルを %1$s に置いてください</string>

@@ -92,6 +92,7 @@
     <string name="cannot_open">Esta TV não consegue abrir essa tela</string>
     <string name="no_hidden_apps">Nenhum app oculto</string>
     <string name="export_failed">Falha no backup</string>
+    <string name="restore_confirm">Tem certeza de que deseja importar o backup? Isso substituirá suas configurações e layout atuais.</string>
     <string name="restore_done">Backup restaurado</string>
     <string name="restore_failed">Este arquivo não é um backup válido</string>
     <string name="no_backups">Coloque um arquivo de backup em %1$s</string>
