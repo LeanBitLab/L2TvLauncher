@@ -3,6 +3,7 @@ package com.leanbitlab.ltvl.ui
 import android.animation.ObjectAnimator
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -117,7 +118,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         val view = b.image
         // Many plain icons are dark discs, which vanish on the dark card. Until the picture is here, go by the kind of app.
         val isBanner = image?.isBanner ?: !app.isSideloaded
-        (b.frame.background as GradientDrawable).setColor(if (isBanner) CARD_COLOR else ICON_CARD_COLOR)
+        (b.frame.background as GradientDrawable).color = cardColor(if (isBanner) CARD_COLOR else ICON_CARD_COLOR)
         val padding = if (image?.isBanner == false) height / 8 else 0
         view.setPadding(padding, padding, padding, padding)
         view.scaleType = if (image?.isBanner == true) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
@@ -127,6 +128,10 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
 
 private const val CARD_COLOR = 0xCC1E1E1E.toInt()
 private const val ICON_CARD_COLOR = 0xCC505358.toInt()
+
+/** Solid when focused: the card's own shadow, which is empty in the middle, would show through as a lighter box. */
+private fun cardColor(color: Int) =
+    ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(color or Color.BLACK, color))
 
 /** The focused look of settings rows and status bar buttons: filled with the accent colour, with a white border. */
 internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = GradientDrawable().apply {
@@ -139,7 +144,7 @@ internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = Gradie
 internal fun decorate(b: ItemCardBinding, style: CardStyle) {
     val density = b.root.resources.displayMetrics.density
     val corner = style.cornerDp * density
-    b.frame.background = GradientDrawable().apply { cornerRadius = corner; setColor(CARD_COLOR) }
+    b.frame.background = GradientDrawable().apply { cornerRadius = corner; color = cardColor(CARD_COLOR) }
     // Only the picture is cut to the round shape: the outline is outside it.
     b.image.outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) =

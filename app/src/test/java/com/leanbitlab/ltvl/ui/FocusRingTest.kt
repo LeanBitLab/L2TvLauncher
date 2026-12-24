@@ -67,6 +67,20 @@ class FocusRingTest {
     }
 
     @Test
+    fun theShadowDoesNotShowThroughAFocusedCard() {
+        val app = RuntimeEnvironment.getApplication()
+        val b = ItemCardBinding.inflate(LayoutInflater.from(app))
+        decorate(b, cardStyle(PrefsStore(app)))
+        fun alpha() = Color.alpha((b.frame.background as GradientDrawable).color!!.getColorForState(b.frame.drawableState, 0))
+        assertEquals(0xCC, alpha())
+        FrameLayout(app).addView(b.root)
+        b.root.isFocusableInTouchMode = true // the test runs in touch mode, a TV does not
+        b.root.requestFocus()
+        assertTrue(b.root.isFocused)
+        assertEquals(0xFF, alpha())
+    }
+
+    @Test
     fun aCardBouncesWhenItGrowsButNotWhenItShrinks() {
         val app = RuntimeEnvironment.getApplication()
         val prefs = PrefsStore(app)
