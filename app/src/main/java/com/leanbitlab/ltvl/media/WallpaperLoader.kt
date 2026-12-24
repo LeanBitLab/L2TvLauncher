@@ -47,15 +47,19 @@ class WallpaperLoader(private val dir: File) {
         val startGeneration = generation
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, options)
-        options.inSampleSize = sampleSize(options.outWidth, options.outHeight)
+        val turn = orientation(file)
+        options.inSampleSize = if (sideways(turn)) sampleSize(options.outHeight, options.outWidth) else sampleSize(options.outWidth, options.outHeight)
         options.inJustDecodeBounds = false
         options.inPreferredConfig = Bitmap.Config.RGB_565
         // A user's file is never deleted here, even if it fails to decode.
-        val bitmap = BitmapFactory.decodeFile(file.path, options) ?: return null
+        val bitmap = BitmapFactory.decodeFile(file.path, options)?.upright(turn) ?: return null
         // Do not re-retain if release() ran while decoding.
         if (startGeneration == generation) cached = key to bitmap
         return bitmap
     }
+
+    /** The file that is shown at this hour: changes when day turns to night. */
+    fun name(timeBased: Boolean) = file(timeBased, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)).name
 
     fun release() {
         generation++

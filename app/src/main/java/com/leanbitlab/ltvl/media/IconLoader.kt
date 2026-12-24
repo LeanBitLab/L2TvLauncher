@@ -68,13 +68,13 @@ class IconLoader(
         }
     }
 
-    /** Keeps the drawable's shape: fits inside the box, or with [cover] fills it for the card to crop. */
-    private fun draw(drawable: Drawable, maxWidth: Int, maxHeight: Int, cover: Boolean): Bitmap {
+    /** Keeps the drawable's shape: fits inside the box, or with [cover] fills it for the card to crop, unless a very long shape would make it huge. */
+    internal fun draw(drawable: Drawable, maxWidth: Int, maxHeight: Int, cover: Boolean): Bitmap {
         val w = drawable.intrinsicWidth
         val h = drawable.intrinsicHeight
         val sx = maxWidth.toFloat() / w
         val sy = maxHeight.toFloat() / h
-        val scale = if (w > 0 && h > 0) (if (cover) maxOf(sx, sy) else minOf(sx, sy)) else 0f
+        val scale = if (w > 0 && h > 0) (if (cover) minOf(maxOf(sx, sy), 2 * minOf(sx, sy)) else minOf(sx, sy)) else 0f
         val width = if (scale > 0) (w * scale).toInt().coerceAtLeast(1) else maxWidth
         val height = if (scale > 0) (h * scale).toInt().coerceAtLeast(1) else maxHeight
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
@@ -89,10 +89,11 @@ class IconLoader(
         fun decode(file: File, config: Bitmap.Config = Bitmap.Config.ARGB_8888): Bitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
+            val turn = orientation(file)
             return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply {
-                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, 640, 1280)
+                inSampleSize = if (sideways(turn)) sampleSize(bounds.outHeight, bounds.outWidth, 640, 1280) else sampleSize(bounds.outWidth, bounds.outHeight, 640, 1280)
                 inPreferredConfig = config // ignored for pictures with transparency
-            })
+            })?.upright(turn)
         }
     }
 }
