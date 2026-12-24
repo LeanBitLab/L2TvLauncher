@@ -15,6 +15,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.os.Looper
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -119,6 +120,30 @@ class ScreenTest {
         }
         // The whole height is used, so that no part of an OLED screen stays lit for long.
         assertTrue("$spots", spots.max() - spots.min() > (clock.height * 0.9f - row.measuredHeight) / 2)
+    }
+
+    @Test
+    fun scatteredCharactersFlyFromTheOldSpot() {
+        PrefsStore(app).screensaverAnimation = "scatter"
+        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val clock = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val row = clock.getChildAt(0) as ViewGroup
+        val old = row.x
+        val seen = mutableListOf<Pair<Float, Float>>() // place and visibility of the first digit in every frame
+        val recorder = object : Choreographer.FrameCallback {
+            override fun doFrame(time: Long) {
+                if (row.x != old) row.getChildAt(0).run { seen += row.x + translationX to alpha }
+                if (seen.isEmpty() || row.getChildAt(0).translationX != 0f || seen.size < 5) Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+        Choreographer.getInstance().postFrameCallback(recorder)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(35))
+        val low = minOf(old, row.x) + 1
+        val high = maxOf(old, row.x) - 1
+        assertTrue("$old to ${row.x}: $seen", seen.count { it.first in low..high } > 5)
+        assertTrue("$seen", seen.all { it.second > 0.5f }) // it stays visible
+        for (i in 0 until row.childCount) row.getChildAt(i).run { assertEquals(listOf(0f, 0f, 1f, 1f), listOf(translationX, translationY, scaleX, alpha)) }
     }
 
     @Test

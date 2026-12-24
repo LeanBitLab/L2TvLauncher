@@ -1,5 +1,7 @@
 package com.leanbitlab.ltvl.ui
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
@@ -13,6 +15,7 @@ import android.view.WindowManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Choreographer
+import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -25,6 +28,7 @@ import kotlin.random.Random
 private const val SHIFT_MS = 30_000L
 private const val DIM = 0xFF808080.toInt()
 private const val STAGGER_MS = 100L
+private const val FLIGHT_MS = 800L
 
 private fun typefaceFor(style: String) = when (style) {
     "bold" -> Typeface.create("sans-serif", Typeface.BOLD)
@@ -40,7 +44,7 @@ internal fun turns(at: Float, v: Float, min: Float, max: Float) = at <= min && v
 
 /**
  * Black screen with a dim clock that keeps moving to avoid OLED burn-in: it bounces like a DVD logo,
- * fades out and back in at a new spot, scatters character by character, or shows the date too and
+ * fades out and back in at a new spot, flies there character by character, or shows the date too and
  * only fades to a new spot when the minute changes.
  */
 internal class DriftingClock(context: Context) : FrameLayout(context) {
@@ -158,28 +162,28 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     /** When the running scatter is over. */
     private var scattered = 0L
 
-    private fun jitter() = (Random.nextFloat() - 0.5f) * 60f * density
-
+    /** Every character flies to the new spot on its own, in a random order, and shrinks a little on the way. */
     private val scatter = object : Runnable {
         override fun run() {
+            setText(now())
+            val fromX = row.x
+            val fromY = row.y
+            moveToRandomSpot()
             val count = row.childCount
-            scattered = SystemClock.uptimeMillis() + 2 * (count * STAGGER_MS + 400) + STAGGER_MS // 9:59 comes back as 10:00
-            for (i in 0 until count) {
-                row.getChildAt(i).animate().alpha(0f).translationX(jitter()).translationY(jitter())
-                    .setStartDelay(i * STAGGER_MS).setDuration(400).start()
+            scattered = SystemClock.uptimeMillis() + count * STAGGER_MS + FLIGHT_MS
+            (0 until count).shuffled().forEachIndexed { turn, i ->
+                val part = row.getChildAt(i)
+                part.translationX = fromX - row.x
+                part.translationY = fromY - row.y
+                part.animate().translationX(0f).translationY(0f).setInterpolator(OvershootInterpolator(0.8f))
+                    .setStartDelay(turn * STAGGER_MS).setDuration(FLIGHT_MS).start()
+                ObjectAnimator.ofPropertyValuesHolder(
+                    part,
+                    PropertyValuesHolder.ofFloat(SCALE_X, 1f, 0.5f, 1f),
+                    PropertyValuesHolder.ofFloat(SCALE_Y, 1f, 0.5f, 1f),
+                    PropertyValuesHolder.ofFloat(ALPHA, 1f, 0.6f, 1f),
+                ).setDuration(FLIGHT_MS).apply { startDelay = turn * STAGGER_MS }.start()
             }
-            postDelayed({
-                setText(now())
-                moveToRandomSpot()
-                for (i in 0 until row.childCount) {
-                    row.getChildAt(i).apply {
-                        alpha = 0f
-                        translationX = jitter()
-                        translationY = jitter()
-                        animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(i * STAGGER_MS).setDuration(400).start()
-                    }
-                }
-            }, count * STAGGER_MS + 400)
             postDelayed(this, SHIFT_MS)
         }
     }
