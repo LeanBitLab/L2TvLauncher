@@ -6,10 +6,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
+import android.os.UserManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
+import com.leanbitlab.ltvl.data.AWAITING_INSTALL
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.LtvDbHelper
+import com.leanbitlab.ltvl.data.PrefsStore
 
 /**
  * The database is the source for the first frame; [refresh] then brings it in line with the system.
@@ -17,8 +21,10 @@ import com.leanbitlab.ltvl.data.LtvDbHelper
  */
 class AppRepository(private val context: Context, private val db: LtvDbHelper, private val onRemoved: (String) -> Unit = {}) {
 
-    /** Installed but disabled: their place in the layout is kept, but they cannot be opened, so they are not shown. */
-    @Volatile var disabled: Set<String> = emptySet()
+    private val prefs = PrefsStore(context)
+
+    /** Apps that cannot be opened (disabled, nothing to launch, or restored and not installed yet): not shown, but their place is kept. */
+    @Volatile var disabled: Set<String> = prefs.disabledApps
         private set
 
     /** Returns true if anything changed. */
@@ -26,9 +32,11 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         val installed = installedApps()
         // An empty answer means PackageManager failed: deleting everything would lose the layout.
         if (installed.isEmpty()) return false
-        val (changed, missing) = diff(db.apps(), installed)
+        val stored = db.apps()
+        val (changed, missing) = diff(stored, installed)
+        val awaited = stored.filter { it.versionCode == AWAITING_INSTALL }.mapTo(HashSet()) { it.packageName }
         // A partial list right after boot also omits apps that are still installed: delete only what PackageManager does not know.
-        val removed = missing.filter { !isInstalled(it) }
+        val removed = missing.filter { it !in awaited && !isInstalled(context, it) }
         if (changed.isNotEmpty()) db.upsertApps(changed)
         if (removed.isNotEmpty()) {
             db.deleteApps(removed)
@@ -37,6 +45,7 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         val nowDisabled = (missing - removed.toSet()).filterTo(HashSet(), ::isDisabled)
         val toggled = nowDisabled != disabled
         disabled = nowDisabled
+        if (toggled) prefs.disabledApps = nowDisabled
         return changed.isNotEmpty() || removed.isNotEmpty() || toggled
     }
 
@@ -65,14 +74,11 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
     /** Must go through the context that registered the receiver. */
     fun unwatch(receiver: BroadcastReceiver) = context.unregisterReceiver(receiver)
 
-    // The flag also finds apps on an unmounted drive or in the middle of an update: deleting those would lose their place.
-    private fun isInstalled(name: String) = try {
-        context.packageManager.getPackageInfo(name, PackageManager.GET_UNINSTALLED_PACKAGES); true
-    } catch (_: PackageManager.NameNotFoundException) { false }
-
     private fun isDisabled(name: String) = try {
         val info = context.packageManager.getApplicationInfo(name, PackageManager.GET_UNINSTALLED_PACKAGES)
-        !info.enabled || info.flags and ApplicationInfo.FLAG_INSTALLED == 0
+        !info.enabled || info.flags and ApplicationInfo.FLAG_INSTALLED == 0 ||
+            // Before the first unlock after a boot most apps look as if they had nothing to open.
+            (Build.VERSION.SDK_INT < 24 || context.getSystemService(UserManager::class.java).isUserUnlocked) && launchIntent(context.packageManager, name) == null
     } catch (_: PackageManager.NameNotFoundException) { true }
 
     private fun installedApps(): List<AppEntry> {
@@ -84,7 +90,8 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         val all = packages(Intent.CATEGORY_LAUNCHER) + tv
         return (all - context.packageName).mapNotNull { (name, info) ->
             val version = try {
-                PackageInfoCompat.getLongVersionCode(pm.getPackageInfo(name, 0))
+                // Both: a rebuilt app can keep its version code, and an updated system app its time.
+                pm.getPackageInfo(name, 0).let { PackageInfoCompat.getLongVersionCode(it) + it.lastUpdateTime } and Long.MAX_VALUE
             } catch (_: PackageManager.NameNotFoundException) {
                 return@mapNotNull null // uninstalled since the query
             }
@@ -99,6 +106,14 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         }
     }
 }
+
+// The flag also finds apps on an unmounted drive or in the middle of an update: deleting those would lose their place.
+internal fun isInstalled(context: Context, name: String) = try {
+    context.packageManager.getPackageInfo(name, PackageManager.GET_UNINSTALLED_PACKAGES); true
+} catch (_: PackageManager.NameNotFoundException) { false }
+
+/** What opening the app starts, or null if it has nothing to open. */
+fun launchIntent(pm: PackageManager, name: String): Intent? = pm.getLeanbackLaunchIntentForPackage(name) ?: pm.getLaunchIntentForPackage(name)
 
 /** Apps to insert or update, and packages to delete. User state in [stored] does not count as a change. */
 internal fun diff(stored: List<AppEntry>, installed: List<AppEntry>): Pair<List<AppEntry>, List<String>> {

@@ -63,6 +63,9 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
         HomeRow.Clock -> CLOCK_ROW_ID
     }
 
+    /** The first row that has a card to focus, else -1. */
+    fun firstCardRow() = rows.indexOfFirst { it is HomeRow.Watch || it is HomeRow.Apps && it.apps.isNotEmpty() }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (viewType == VIEW_GAP) {
             return object : RecyclerView.ViewHolder(Space(parent.context)) {}
@@ -133,7 +136,9 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
                     LinearLayoutManager(holder.itemView.context, LinearLayoutManager.HORIZONTAL, false)
             }
         }
+        val reused = !holder.adapter.shows(category.id)
         holder.adapter.submit(category, row.apps, width, height)
+        if (reused) holder.binding.cards.scrollToPosition(0) // not where the previous category was
     }
 }
 

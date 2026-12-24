@@ -1,12 +1,12 @@
 package com.leanbitlab.ltvl.ui
 
 import com.leanbitlab.ltvl.data.canReadWatchNext
-import com.leanbitlab.ltvl.data.WATCH_PERMISSION
 import android.os.Build
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -38,6 +38,8 @@ import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.data.SortMode
 import com.leanbitlab.ltvl.data.addCategory
 import com.leanbitlab.ltvl.data.moveCategory
+import com.leanbitlab.ltvl.data.looseApps
+import com.leanbitlab.ltvl.data.placeNewApps
 import com.leanbitlab.ltvl.data.removeCategory
 import com.leanbitlab.ltvl.data.updateApp
 import com.leanbitlab.ltvl.data.HomeRow
@@ -52,9 +54,10 @@ import com.leanbitlab.ltvl.system.NotificationService
 import com.leanbitlab.ltvl.system.Release
 import com.leanbitlab.ltvl.system.WeatherReceiver
 import com.leanbitlab.ltvl.system.download
-import com.leanbitlab.ltvl.system.install
+import com.leanbitlab.ltvl.system.installIntent
 import com.leanbitlab.ltvl.system.isNewer
 import com.leanbitlab.ltvl.system.latestRelease
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -146,7 +149,6 @@ private val ROW_ICONS = mapOf(
     R.string.playback_progress to R.drawable.ic_row_wave,
     R.string.playback_percentage to R.drawable.ic_row_chart,
     R.string.video_details to R.drawable.ic_row_info,
-    R.string.blocked_watch_apps to R.drawable.ic_row_ban,
     R.string.restore_hidden_programs to R.drawable.ic_row_refresh,
     R.string.add_category to R.drawable.ic_row_add,
     R.string.add_spacer to R.drawable.ic_row_add,
@@ -167,6 +169,9 @@ private val ROW_ICONS = mapOf(
 private val DATE_FORMATS = listOf("EEEE d", "E d", "dd/MM/y", "dd.MM.y", "E, dd.MM.y", "MMM d, y", "d MMMM", "M/d/y")
 private val TIME_FORMATS = listOf("H:mm", "hh:mm", "h:mm a", "hh:mm a", "HH:mm")
 private val CLOCK_SIZES = listOf(18, 24, 32) // the big clock is the "apps at the bottom" layout
+internal val THEME_NAMES = listOf("modern" to R.string.theme_modern, "premium" to R.string.theme_premium, "glow" to R.string.theme_glow,
+    "squircle" to R.string.theme_squircle, "classic" to R.string.theme_classic, "minimal" to R.string.style_minimal, "capsule" to R.string.theme_capsule)
+
 private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "tr", "uk", "zh")
 
 class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup) {
@@ -241,7 +246,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val focusable = (0 until items.childCount).map(items::getChildAt).filter { it.isFocusable }
         // Bring the page title back into view with the first row.
         focusable.firstOrNull()?.setOnFocusChangeListener { _, focused -> if (focused) root.post { (root as ScrollView).smoothScrollTo(0, 0) } }
-        focusable.forEach { it.nextFocusLeftId = it.id }
+        focusable.forEach { it.nextFocusLeftId = it.id; it.nextFocusRightId = it.id }
         focusable.firstOrNull()?.let { it.nextFocusUpId = it.id }
         focusable.lastOrNull()?.let { it.nextFocusDownId = it.id }
     }
@@ -306,26 +311,29 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             R.string.all_apps -> {
                 item(R.string.categories) { categories() }
                 item(R.string.hidden_apps, value = "${activity.layout.apps.count { it.isHidden }}") { hiddenApps() }
-                toggle(R.string.auto_add, prefs.autoAddNewApps) { prefs.autoAddNewApps = it }
+                toggle(R.string.auto_add, prefs.autoAddNewApps) { on ->
+                    prefs.autoAddNewApps = on
+                    if (on) activity.edit { data -> data.placeNewApps(data.looseApps().map { it.packageName }) }
+                }
                 toggle(R.string.show_category_count, prefs.showCategoryCount) { prefs.showCategoryCount = it }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     val on = prefs.showContinueWatching && canReadWatchNext(activity)
                     toggle(R.string.continue_watching, on) { wanted ->
                         prefs.showContinueWatching = wanted
                         if (wanted && !canReadWatchNext(activity)) {
-                            activity.requestPermissions(arrayOf(WATCH_PERMISSION), REQUEST_WATCH)
+                            activity.requestWatchAccess()
                         } else {
                             activity.loadWatching()
                         }
                     }
-                    if (prefs.showContinueWatching) sub(R.string.continue_watching_options)
+                    if (on) sub(R.string.continue_watching_options)
                 }
             }
             R.string.continue_watching_options -> continueWatching()
             R.string.appearance -> {
-                setting(R.string.theme, THEMES.keys.map { it to it.replaceFirstChar(Char::uppercase) }, prefs.theme) { prefs.theme = it; activity.restyle() }
+                setting(R.string.theme, THEME_NAMES.map { (v, l) -> v to activity.getString(l) }, prefs.theme) { prefs.theme = it; activity.restyle() }
                 item(R.string.accent) { colorPage() }.compoundDrawablesRelative[0]?.setTint(cardStyle(prefs).accent)
-                item(R.string.background, value = if (hasPicture()) null else BACKDROPS.find { it.id == prefs.gradientId }?.name) { background() }
+                item(R.string.background, value = if (hasPicture()) null else (BACKDROPS.find { it.id == prefs.gradientId } ?: BACKDROPS.first()).name) { background() }
                 toggle(R.string.time_wallpaper, prefs.timeBasedWallpaper) { prefs.timeBasedWallpaper = it }
                 if (prefs.timeBasedWallpaper) {
                     item(R.string.pick_day_wallpaper) { activity.pickPicture("wallpaper_day") }
@@ -334,7 +342,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 toggle(R.string.apps_at_bottom, prefs.appsAtBottom) { prefs.appsAtBottom = it }
                 toggle(R.string.app_names, prefs.showAppNames) { prefs.showAppNames = it }
                 toggle(R.string.category_titles, prefs.showCategoryTitles) { prefs.showCategoryTitles = it }
-                setting(R.string.icon_opacity, listOf(100, 80, 60, 40).map { "$it" to "$it%" }, "${prefs.iconOpacity}") { prefs.iconOpacity = it.toInt(); activity.restyle() }
+                setting(R.string.icon_opacity, listOf(100, 80, 60, 40, prefs.iconOpacity).distinct().sortedDescending().map { "$it" to "$it%" }, "${prefs.iconOpacity}") { prefs.iconOpacity = it.toInt(); activity.restyle() }
                 sub(R.string.focus_animations)
             }
             R.string.focus_animations -> {
@@ -398,10 +406,8 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 val blocked = prefs.blockedNotificationPackages
                 if (blocked.isNotEmpty()) {
                     item(R.string.blocked_notification_apps) {
-                        val pm = activity.packageManager
-                        fun label(name: String) = runCatching { pm.getApplicationInfo(name, 0).loadLabel(pm).toString() }.getOrDefault(name)
                         panel(activity.getString(R.string.blocked_notification_apps), blocked.map { name ->
-                            label(name) to { prefs.blockNotifications(name, false); activity.restyle() }
+                            appLabel(name) to { prefs.blockNotifications(name, false); activity.restyle() }
                         })
                     }
                     item(R.string.unblock_all) { prefs.unblockAllNotifications(); activity.restyle(); build(); focus(1) }
@@ -418,6 +424,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                     .map { (v, l) -> v to activity.getString(l) }, prefs.backAction) { prefs.backAction = it }
                 switchRow(R.string.home_fix, homeFixOn()) { openHomeFix() }
                 toggle(R.string.start_on_boot, prefs.startOnBoot) { prefs.startOnBoot = it }
+                if (prefs.startOnBoot && bootBlocked()) hint(R.string.start_on_boot_hint)
                 item(R.string.android_settings) { activity.tryStart(Intent(Settings.ACTION_SETTINGS)) }
                 item(R.string.check_updates, value = "v${activity.packageManager.getPackageInfo(activity.packageName, 0).versionName}") { checkUpdates() }
                 item(R.string.about) { about() }
@@ -436,6 +443,15 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         build()
         focus(index)
     }
+
+    private fun appLabel(name: String) = activity.packageManager.let { pm ->
+        runCatching { pm.getApplicationInfo(name, 0).loadLabel(pm).toString() }.getOrDefault(name)
+    }
+
+    /** Android 10 and later let nothing open from the background, except for the home app or with the Home fix. */
+    private fun bootBlocked() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !homeFixOn() &&
+        activity.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName != activity.packageName
 
     private fun homeFixOn() = (activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
@@ -490,21 +506,30 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     private var updateStatus: CharSequence = ""
     private var updateRelease: Release? = null
 
-    private fun setUpdateStatus(text: CharSequence) {
+    private fun setUpdateStatus(text: CharSequence, speak: Boolean = true) {
         updateStatus = text
+        updateText?.accessibilityLiveRegion = if (speak) View.ACCESSIBILITY_LIVE_REGION_POLITE else View.ACCESSIBILITY_LIVE_REGION_NONE
         updateText?.text = text
     }
 
+    private var checkJob: Job? = null
+    private var downloadJob: Job? = null
+
     private fun checkUpdates() {
-        updateRelease = null
-        updateStatus = activity.getString(R.string.checking_updates)
+        // One check and one download at a time: opening the page again shows how far it is.
+        val busy = checkJob?.isActive == true || downloadJob?.isActive == true
+        if (!busy) {
+            updateRelease = null
+            updateStatus = activity.getString(R.string.checking_updates)
+        }
         panel(activity.getString(R.string.check_updates)) {
             updateText = note(updateStatus)
             updateRelease?.let { release ->
-                item(R.string.download_install) { downloadAndInstall(release) }
+                item(R.string.download_install, value = release.version) { downloadAndInstall(release) }
             }
         }
-        activity.scope.launch {
+        if (busy) return
+        checkJob = activity.scope.launch {
             val release = withContext((activity.application as LtvApp).netDispatcher) { latestRelease() }
             val current = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName.orEmpty()
             when {
@@ -520,6 +545,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     private fun downloadAndInstall(release: Release) {
+        if (downloadJob?.isActive == true) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
             setUpdateStatus(activity.getString(R.string.allow_installs))
             activity.tryStart(
@@ -527,13 +553,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             )
             return
         }
-        activity.scope.launch {
+        downloadJob = activity.scope.launch {
             val file = withContext((activity.application as LtvApp).netDispatcher) {
                 download(activity, release) { percent ->
-                    activity.runOnUiThread { setUpdateStatus(activity.getString(R.string.downloading, percent)) }
+                    activity.runOnUiThread { setUpdateStatus(activity.getString(R.string.downloading, percent), speak = false) }
                 }
             }
-            if (file == null) setUpdateStatus(activity.getString(R.string.update_failed)) else install(activity, file)
+            if (file == null) setUpdateStatus(activity.getString(R.string.update_failed)) else activity.tryStart(installIntent(activity, file))
         }
     }
 
@@ -786,9 +812,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val input = EditText(activity).apply {
             id = View.generateViewId()
             setText(current)
+            hint = title // names the field for TalkBack
+            setHintTextColor(0xB3FFFFFF.toInt())
             isSingleLine = true
             setTextColor(Color.WHITE)
             background = focusBackground()
+            val pad = (16 * resources.displayMetrics.density).toInt() // as the buttons
+            setPadding(pad, pad / 2, pad, pad / 2)
         }
         items.addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         item(android.R.string.ok) {
@@ -800,12 +830,14 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     private fun searchWeatherPlace(query: String) {
+        val page = panels.lastOrNull()
         activity.scope.launch {
             val found = withContext((activity.application as LtvApp).netDispatcher) { searchPlaces(query) }
+            if (!isOpen || panels.lastOrNull() !== page) return@launch // the user went on: do not cover their page
             panel(activity.getString(R.string.weather_location)) {
                 if (found.isEmpty()) note(activity.getString(R.string.no_results))
                 found.forEach { place ->
-                    button(place.name) { prefs.place = place; closeTop(); activity.restyle(); refresh() }
+                    button(place.name) { prefs.place = place; WeatherReceiver.clear(activity); closeTop(); activity.restyle(); refresh() }
                 }
             }
         }
@@ -819,15 +851,15 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         pick(R.string.max_items, listOf(5, 10, 15, 20).map { "$it" to it } + (label(R.string.unlimited) to 0), prefs.watchMax) { prefs.watchMax = it }
         pick(R.string.hide_nearly_finished, listOf(label(R.string.off) to 0) + listOf(80, 90, 95).map { "$it%" to it }, prefs.watchHideAt) { prefs.watchHideAt = it }
         val names = activity.rowNames()
-        val entries = names.mapIndexed { i, name -> "${label(R.string.before)} $name" to i } + (label(R.string.at_end) to names.size)
-        pick(R.string.row_position, entries, prefs.watchOrder.coerceIn(0, names.size)) { prefs.watchOrder = it }
+        val entries = names.mapIndexed { i, name -> "${label(R.string.before)} $name" to i } + (label(R.string.at_end) to Int.MAX_VALUE) // stays last when rows are added
+        pick(R.string.row_position, entries, prefs.watchOrder.let { if (it >= names.size) Int.MAX_VALUE else it.coerceAtLeast(0) }) { prefs.watchOrder = it }
         toggle(R.string.playback_progress, prefs.watchProgress) { prefs.watchProgress = it }
         toggle(R.string.playback_percentage, prefs.watchPercentage) { prefs.watchPercentage = it }
         toggle(R.string.video_details, prefs.watchDescription) { prefs.watchDescription = it }
         val blocked = prefs.hiddenWatchPackages
-        if (blocked.isNotEmpty()) item(R.string.blocked_watch_apps) {
-            panel(label(R.string.blocked_watch_apps), blocked.sorted().map { name ->
-                name to { prefs.unblockWatchPackage(name); activity.restyle(); refresh() }
+        if (blocked.isNotEmpty()) item(R.string.hidden_apps) {
+            panel(label(R.string.hidden_apps), blocked.sortedBy { appLabel(it).lowercase() }.map { name ->
+                appLabel(name) to { prefs.unblockWatchPackage(name); activity.restyle(); refresh() }
             })
         }
         if (prefs.hiddenWatchIds.isNotEmpty()) item(R.string.restore_hidden_programs) {
@@ -843,8 +875,8 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             label to { activity.tryStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
         val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
         val entries = listOf(
-            link("GitHub Repository", "https://github.com/LeanBitLab/L2TvLauncher"),
-            link("Website", "https://leanbitlab.github.io/LeanBitLab/"),
+            link("GitHub", "https://github.com/LeanBitLab/L2TvLauncher"),
+            link(activity.getString(R.string.website), "https://leanbitlab.github.io/LeanBitLab/"),
             link("Telegram (@LeanBitLab)", "https://t.me/LeanBitLab"),
             link("Reddit (r/LeanBitLab_)", "https://www.reddit.com/r/LeanBitLab_/"),
             link("Discord", "https://discord.gg/StrXS7PZqm"),

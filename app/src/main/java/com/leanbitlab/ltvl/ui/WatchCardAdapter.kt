@@ -1,6 +1,7 @@
 package com.leanbitlab.ltvl.ui
 
 import android.graphics.Bitmap
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
     private var programs: List<WatchProgram> = emptyList()
     private var width = 0
     private var height = 0
+    private var twoLines = false
 
     init {
         setHasStableIds(true)
@@ -23,8 +25,14 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         this.programs = programs
         this.width = width
         this.height = height
+        twoLines = programs.any { details(it).isNotEmpty() } // for all, so that the cards are equally tall
         notifyDataSetChanged()
     }
+
+    private fun details(program: WatchProgram) = listOfNotNull(
+        "${(program.progress * 100).toInt()}%".takeIf { host.showPercentage && program.progress > 0 },
+        program.description.takeIf { host.showDescription && it.isNotBlank() },
+    ).joinToString(" • ")
 
     fun positionOf(id: String) = programs.indexOfFirst { it.id.toString() == id }
 
@@ -40,14 +48,14 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         val b = holder.binding
         b.frame.layoutParams = b.frame.layoutParams.also { it.width = width; it.height = height }
         b.name.layoutParams = b.name.layoutParams.also { it.width = width }
-        val details = listOfNotNull(
-            "${(program.progress * 100).toInt()}%".takeIf { host.showPercentage && program.progress > 0 },
-            program.description.takeIf { host.showDescription && it.isNotBlank() },
-        ).joinToString(" • ")
-        b.name.isSingleLine = details.isEmpty() // before maxLines, which it resets
-        b.name.maxLines = if (details.isEmpty()) 1 else 2
-        b.name.text = if (details.isEmpty()) program.title else program.title + "\n" + details
-        b.root.contentDescription = program.title
+        val details = details(program)
+        val title = program.title.replace('\n', ' ')
+        b.name.isSingleLine = !twoLines // before setLines, which it resets
+        b.name.setLines(if (twoLines) 2 else 1)
+        // The title is cut to one line, or it would take the place of the details.
+        b.name.text = if (details.isEmpty()) title else
+            "${TextUtils.ellipsize(title, b.name.paint, width.toFloat(), TextUtils.TruncateAt.END)}\n$details"
+        b.root.contentDescription = if (details.isEmpty()) title else "$title, $details"
         decorate(b.frame, b.ring, host.style)
         // Inside the focus ring, and clear of the clipped corners of very round cards.
         val inset = (maxOf(8f, host.style.cornerDp * 0.4f) * b.root.resources.displayMetrics.density).toInt()
@@ -63,8 +71,9 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         b.root.setOnLongClickListener { host.showActions(program); true }
 
         holder.job?.cancel()
-        show(b.image, null)
-        holder.job = host.scope.launch { show(b.image, host.loadPoster(program, width, height)) }
+        val ready = host.cachedPoster(program, width, height)
+        show(b.image, ready) // at once, so that a redraw does not blink
+        if (ready == null) holder.job = host.scope.launch { show(b.image, host.loadPoster(program, width, height)) }
     }
 
     override fun onViewRecycled(holder: CardViewHolder) {

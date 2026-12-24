@@ -42,6 +42,8 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         notifyDataSetChanged()
     }
 
+    fun shows(categoryId: Long) = ::category.isInitialized && category.id == categoryId
+
     fun positionOf(packageName: String) = apps.indexOfFirst { it.packageName == packageName }
 
     override fun getItemCount() = apps.size
@@ -139,8 +141,9 @@ internal fun stepFocus(card: View, keyCode: Int, event: android.view.KeyEvent): 
     val position = list.getChildAdapterPosition(card)
     val count = list.adapter?.itemCount ?: 0
     if (position < 0) return false
-    val forward = keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
-        (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) != (list.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+    val rtl = list.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val endKey = if (rtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+    val forward = keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN || keyCode == endKey
     val delta = if (forward) 1 else -1
     val target = when {
         horizontal -> position + delta

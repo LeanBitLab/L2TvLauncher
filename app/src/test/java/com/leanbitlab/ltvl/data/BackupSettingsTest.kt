@@ -64,4 +64,67 @@ class BackupSettingsTest {
         backup.import(exported { put("custom_banner_a.b", "/etc/hosts") })
         assertEquals("/data/x", prefs.customBanner("a.b"))
     }
+
+    /** What describes one TV. Banner paths have their own test. */
+    private val local = setOf("defaults_created", "import_offered", "last_seen_build", "weather_cache", "hidden_watch_next_program_ids", "disabled_apps")
+
+    @Test
+    fun everySettingIsInTheBackup() {
+        val setters = PrefsStore::class.java.methods.filter { it.name.startsWith("set") && it.parameterTypes.size == 1 }
+        setters.forEach {
+            val sample: Any = when (val type = it.parameterTypes[0]) {
+                Boolean::class.java, java.lang.Boolean::class.java -> true
+                Int::class.java, Integer::class.java -> 3
+                Long::class.java, java.lang.Long::class.java -> 3L
+                String::class.java -> "H"
+                Set::class.java -> setOf("7")
+                Pair::class.java -> 3 to 3L
+                Place::class.java -> Place("City", 1.0, 2.0)
+                else -> throw AssertionError("No sample for $type")
+            }
+            it.invoke(prefs, sample)
+        }
+        prefs.hideWatchPackage("a.b")
+        prefs.blockNotifications("a.b", true)
+        val saved = JSONObject(ByteArrayOutputStream().also(backup::export).toString()).getJSONObject("settings").keys().asSequence().toSet()
+        assertEquals(local.sorted(), (raw.all.keys - saved).sorted())
+        assertEquals(true, saved.size > 40) // positive control: the setters did run
+    }
+
+    @Test
+    fun aSettingThatIsNotInTheFileGoesBackToItsDefault() {
+        prefs.accentColor = "FF0000"
+        prefs.lastSeenBuild = 5
+        prefs.setCustomBanner("a.b", "/data/x")
+        prefs.hiddenWatchIds = setOf("7")
+        backup.import(exported { keys().asSequence().toList().forEach(::remove); put("hidden_watch_next_program_ids", org.json.JSONArray(listOf("12"))) })
+        assertEquals("7C4DFF", prefs.accentColor)
+        assertEquals(5L, prefs.lastSeenBuild)
+        assertEquals("/data/x", prefs.customBanner("a.b"))
+        assertEquals(setOf("7"), prefs.hiddenWatchIds)
+    }
+
+    @Test
+    fun anOldTemperatureDoesNotComeBack() {
+        raw.edit().putString("weather_cache", "old").commit()
+        backup.import(exported { put("weather_cache", "older") })
+        assertFalse(raw.contains("weather_cache"))
+    }
+
+    @Test
+    fun anUnusableTimeFormatIsSkipped() {
+        for (bad in listOf("bbb", " ")) {
+            backup.import(exported { put("time_format", bad); put("accent_color", "FF0000") })
+            assertEquals("H:mm", prefs.timeFormat)
+            assertEquals("FF0000", prefs.accentColor)
+        }
+    }
+
+    @Test
+    fun oldCardSizeNamesMatchAnOption() {
+        raw.edit().putString("continue_watching_card_size", "compact").commit()
+        assertEquals(110, prefs.watchCardHeight)
+        raw.edit().putString("continue_watching_card_size", "large").commit()
+        assertEquals(160, prefs.watchCardHeight)
+    }
 }

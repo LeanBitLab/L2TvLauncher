@@ -2,12 +2,15 @@ package com.leanbitlab.ltvl.system
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
 import com.leanbitlab.ltvl.media.openHttp
 import com.leanbitlab.ltvl.media.readCapped
+import com.leanbitlab.ltvl.media.replaceFile
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 
 private const val LATEST = "https://api.github.com/repos/LeanBitLab/L2TvLauncher/releases/latest"
 
@@ -17,14 +20,14 @@ class Release(val version: String, val apkUrl: String)
 
 /** True if [latest] (a tag such as "v1.0.1") is a higher version than [current]. */
 internal fun isNewer(latest: String, current: String): Boolean {
-    fun parts(v: String) = v.trimStart('v', 'V').split('.', '-').map { it.toIntOrNull() ?: 0 }
+    fun parts(v: String) = v.trimStart('v', 'V').substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
     val a = parts(latest)
     val b = parts(current)
     for (i in 0 until maxOf(a.size, b.size)) {
         val diff = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
         if (diff != 0) return diff > 0
     }
-    return false
+    return '-' !in latest && '-' in current // the final version after its beta
 }
 
 /** The APK for this device's CPU, else the universal one. */
@@ -42,11 +45,18 @@ fun latestRelease(): Release? = runCatching {
     Release(json.getString("tag_name"), urls.getValue(name))
 }.getOrNull()
 
+/** Android 5 and 6 install only from a file that the installer can read itself. */
+private fun updateDir(context: Context) =
+    File(if (Build.VERSION.SDK_INT >= 24) context.cacheDir else context.externalCacheDir ?: context.cacheDir, "updates").apply { mkdirs() }
+
 /** Blocks. Downloads to the cache, reporting percent; a failed download leaves no file. */
 fun download(context: Context, release: Release, onProgress: (Int) -> Unit): File? = runCatching {
-    val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-    val part = File(dir, "update.part")
-    val conn = openHttp(release.apkUrl) ?: return null
+    val dir = updateDir(context)
+    File(dir, "update.apk").also { apk -> replaceFile(apk, dir) { part -> fetch(release.apkUrl, part, onProgress) } }
+}.getOrNull()
+
+private fun fetch(address: String, part: File, onProgress: (Int) -> Unit) {
+    val conn = openHttp(address) ?: throw IOException("No answer")
     try {
         val total = conn.contentLength.toLong()
         part.outputStream().use { out ->
@@ -64,17 +74,15 @@ fun download(context: Context, release: Release, onProgress: (Int) -> Unit): Fil
                 }
             }
         }
+        check(total < 0 || part.length() == total) { "Got ${part.length()} of $total bytes" }
     } finally {
         conn.disconnect()
     }
-    File(dir, "update.apk").also { check(part.renameTo(it)) }
-}.getOrNull().also { if (it == null) File(context.cacheDir, "updates/update.part").delete() }
+}
 
-/** Hands the file to the system installer, which checks the signature matches the installed app. */
-fun install(context: Context, apk: File) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
-    context.startActivity(
-        Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-    )
+/** Opens the system installer, which checks the signature matches the installed app. */
+fun installIntent(context: Context, apk: File): Intent {
+    val uri = if (Build.VERSION.SDK_INT >= 24) FileProvider.getUriForFile(context, "${context.packageName}.updates", apk) else Uri.fromFile(apk)
+    return Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 }

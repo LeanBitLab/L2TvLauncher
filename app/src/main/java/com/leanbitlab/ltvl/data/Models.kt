@@ -4,9 +4,13 @@ enum class CategoryKind { FAVORITES, LAST_USED, WATCH_NEXT, CUSTOM }
 enum class LayoutMode { ROW, GRID }
 enum class SortMode { MANUAL, ALPHABETICAL, RECENCY }
 
+/** [AppEntry.versionCode] of a restored app that this TV has never had: its place is kept until it is installed. */
+const val AWAITING_INSTALL = -1L
+
 data class AppEntry(
     val packageName: String,
     val displayName: String,
+    /** Changes with every installed build; more than the plain version code, and never negative. */
     val versionCode: Long,
     val isSideloaded: Boolean,
     val isHidden: Boolean,

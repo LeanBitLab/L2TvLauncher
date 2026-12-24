@@ -1,0 +1,109 @@
+package com.leanbitlab.ltvl.ui
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.leanbitlab.ltvl.LtvApp
+import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.PrefsStore
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetwork
+import org.robolectric.shadows.ShadowNetworkCapabilities
+import org.robolectric.annotation.Config
+import java.time.Duration
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = LtvApp::class)
+class ScreenTest {
+    private val app = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun everyThemeHasAName() = assertEquals(THEMES.keys.toList(), THEME_NAMES.map { it.first })
+
+    @Test
+    fun languagesOfTheFlutterAppAreUnderstood() {
+        val prefs = PrefsStore(app)
+        for ((stored, used) in listOf("zh_Hant" to "zh", "iw" to "he", "de" to "de", "" to "")) {
+            prefs.appLanguage = stored
+            assertEquals(used, prefs.appLanguage)
+        }
+    }
+
+    @Test
+    fun talkBackCanReadAndMoveASlider() {
+        val slider = GradientSlider(app, 100, 2, 50, { intArrayOf(0, 1) }) {}
+        val info = slider.createAccessibilityNodeInfo()
+        assertEquals(50f, info.rangeInfo.current)
+        assertTrue(slider.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, Bundle()))
+        assertEquals(52, slider.progress)
+        slider.progress = 100
+        assertFalse(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD in slider.createAccessibilityNodeInfo().actionList)
+    }
+
+    @Test
+    fun volumeKeysLeaveTheScreensaverOpen() {
+        val screen = Robolectric.buildActivity(OledScreensaverActivity::class.java).create().get()
+        fun press(key: Int) = listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { screen.dispatchKeyEvent(KeyEvent(it, key)) }
+        press(KeyEvent.KEYCODE_VOLUME_UP)
+        assertFalse(screen.isFinishing)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue(screen.isFinishing)
+    }
+
+    /** The status bar in a real activity, without the rest of the home screen being resumed. */
+    private fun chips(test: (StatusBar, chip: (Int) -> TextView) -> Unit) {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val left = LinearLayout(activity)
+        val right = LinearLayout(activity).apply { addView(TextView(activity).apply { id = R.id.clock }) }
+        val bar = StatusBar(activity, left, right)
+        bar.start()
+        test(bar) { label ->
+            (0 until left.childCount).map { left.getChildAt(it) as TextView }.first { it.contentDescription.startsWith(app.getString(label)) }
+        }
+        bar.stop()
+    }
+
+    @Test
+    fun offlineAndMissingAccessAreNotShownBeforeTheyAreKnown() {
+        PrefsStore(app).apply { showNetwork = true; showData = true }
+        chips { _, chip ->
+            assertEquals("", chip(R.string.data_usage).text.toString())
+            assertFalse(chip(R.string.network_indicator).text.toString() == app.getString(R.string.offline))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100))
+            assertEquals(app.getString(R.string.offline), chip(R.string.network_indicator).text.toString())
+        }
+    }
+
+    @Test
+    fun aVpnIsShownBesideItsNetwork() {
+        PrefsStore(app).showNetwork = true
+        val manager = shadowOf(app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager)
+        fun caps(transport: Int) = ShadowNetworkCapabilities.newInstance().also {
+            shadowOf(it).addTransportType(transport)
+            shadowOf(it).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+        chips { _, chip ->
+            val callback = manager.networkCallbacks.last()
+            callback.onCapabilitiesChanged(ShadowNetwork.newInstance(1), caps(NetworkCapabilities.TRANSPORT_WIFI))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("", chip(R.string.network_indicator).text.toString())
+            callback.onCapabilitiesChanged(ShadowNetwork.newInstance(2), caps(NetworkCapabilities.TRANSPORT_VPN))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("VPN", chip(R.string.network_indicator).text.toString())
+        }
+    }
+}

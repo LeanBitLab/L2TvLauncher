@@ -1,12 +1,14 @@
 package com.leanbitlab.ltvl.data
 
 import android.content.Context
+import android.content.pm.PackageInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import java.io.ByteArrayOutputStream
 
 @RunWith(RobolectricTestRunner::class)
@@ -16,6 +18,7 @@ class BackupRestoreTest {
     private val prefs = context.getSharedPreferences("ltv_prefs", Context.MODE_PRIVATE)
 
     private fun seed() {
+        shadowOf(context.packageManager).installPackage(PackageInfo().apply { packageName = "a.b" })
         prefs.edit().putString("accent_color", "FF0000").putLong("last_seen_build", 8119)
             .putStringSet("blocked_notification_packages", setOf("a.b")).commit()
         db.replaceLayout(
@@ -39,7 +42,7 @@ class BackupRestoreTest {
         BackupManager(context, db).import(backup.inputStream())
         assertEquals(layout, db.readLayout())
         assertEquals("FF0000", prefs.getString("accent_color", null))
-        assertEquals(8119L, prefs.getLong("last_seen_build", 0))
+        assertEquals(false, prefs.contains("last_seen_build")) // describes the other installation
         assertEquals(setOf("a.b"), prefs.getStringSet("blocked_notification_packages", null))
     }
 

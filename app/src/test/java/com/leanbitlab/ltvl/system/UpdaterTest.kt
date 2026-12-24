@@ -12,6 +12,9 @@ class UpdaterTest {
         assertTrue(isNewer("v1.10.0", "1.9.3"))
         assertFalse(isNewer("v1.0.0", "1.0.0"))
         assertFalse(isNewer("v1.9.9", "2.0.0"))
+        assertTrue(isNewer("v1.0.0", "1.0.0-beta"))
+        assertFalse(isNewer("v1.0.0-beta", "1.0.0"))
+        assertFalse(isNewer("v1.0.0-beta", "1.0.0-beta"))
     }
 
     @Test

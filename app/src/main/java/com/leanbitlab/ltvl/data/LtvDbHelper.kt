@@ -56,7 +56,7 @@ class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 
         }
     }
 
-    fun apps(): List<AppEntry> = readableDatabase.rawQuery(Sql.ALL_APPS, null).map(::app)
+    fun apps(): List<AppEntry> = readableDatabase.rawQuery(Sql.ALL_APPS, null).map(::app).byName()
 
     fun readLayout() = LayoutData(
         apps = apps(),

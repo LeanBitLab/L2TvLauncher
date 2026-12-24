@@ -68,7 +68,7 @@
     <string name="pick_night_wallpaper">اختيار خلفية الليل</string>
     <string name="app_info">معلومات التطبيق</string>
     <string name="all_apps">التطبيقات</string>
-    <string name="show_clock">الوقت</string>
+    <string name="show_clock">الساعة</string>
     <string name="time_wallpaper">خلفية تعتمد على الوقت</string>
     <string name="restore_backup">استيراد النسخ الاحتياطي</string>
     <string name="android_settings">إعدادات النظام</string>
@@ -120,7 +120,6 @@
     <string name="playback_progress">شريط تقدم التشغيل</string>
     <string name="playback_percentage">نسبة التشغيل</string>
     <string name="video_details">تفاصيل الحلقة والفيديو</string>
-    <string name="blocked_watch_apps">التطبيقات مع متابعة المشاهدة</string>
     <string name="restore_hidden_programs">استعادة البرامج المخفية</string>
     <string name="programs_restored">تمت استعادة جميع البرامج المخفية</string>
     <string name="play_resume">تشغيل / استئناف</string>
@@ -168,4 +167,12 @@
     <string name="weather_storm">عاصفة</string>
     <string name="weather_today">اليوم</string>
     <string name="weather_tomorrow">غدًا</string>
+    <string name="website">الموقع الإلكتروني</string>
+    <string name="theme_modern">حديث</string>
+    <string name="theme_premium">فاخر</string>
+    <string name="theme_glow">توهج</string>
+    <string name="theme_squircle">مربع دائري</string>
+    <string name="theme_classic">كلاسيكي</string>
+    <string name="theme_capsule">كبسولة</string>
+    <string name="start_on_boot_hint">في هذا الإصدار من Android، يتطلب البدء عند التشغيل تفعيل إصلاح زر الصفحة الرئيسية.</string>
 </resources>

@@ -68,7 +68,7 @@
     <string name="pick_night_wallpaper">रात का वॉलपेपर</string>
     <string name="app_info">ऐप जानकारी</string>
     <string name="all_apps">एप्लिकेशन</string>
-    <string name="show_clock">समय</string>
+    <string name="show_clock">घड़ी</string>
     <string name="time_wallpaper">दिन/रात वॉलपेपर</string>
     <string name="restore_backup">बैकअप आयात करें</string>
     <string name="android_settings">सिस्टम सेटिंग्स</string>
@@ -120,7 +120,6 @@
     <string name="playback_progress">प्लेबैक प्रगति पट्टी</string>
     <string name="playback_percentage">प्लेबैक प्रतिशत</string>
     <string name="video_details">एपिसोड और वीडियो विवरण</string>
-    <string name="blocked_watch_apps">देखना जारी रखें वाले ऐप्स</string>
     <string name="restore_hidden_programs">छिपे हुए प्रोग्राम पुनर्स्थापित करें</string>
     <string name="programs_restored">सभी छिपे हुए प्रोग्राम पुनर्स्थापित किए गए</string>
     <string name="play_resume">चलाएं / फिर शुरू करें</string>
@@ -168,4 +167,12 @@
     <string name="weather_storm">तूफ़ान</string>
     <string name="weather_today">आज</string>
     <string name="weather_tomorrow">कल</string>
+    <string name="website">वेबसाइट</string>
+    <string name="theme_modern">आधुनिक</string>
+    <string name="theme_premium">प्रीमियम</string>
+    <string name="theme_glow">चमक</string>
+    <string name="theme_squircle">स्क्वर्कल</string>
+    <string name="theme_classic">क्लासिक</string>
+    <string name="theme_capsule">कैप्सूल</string>
+    <string name="start_on_boot_hint">इस Android संस्करण पर, बूट पर शुरू होने के लिए होम बटन फ़िक्स ज़रूरी है।</string>
 </resources>

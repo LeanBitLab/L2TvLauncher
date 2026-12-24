@@ -15,6 +15,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 class LtvApp : Application() {
     val db by lazy { LtvDbHelper(this) }
+    /** Set by a restore. Lives here to survive the recreate that follows; if the process dies, the picture just stays. */
+    var askBackdrop = false
+
     val prefs by lazy { PrefsStore(this) }
     val apps by lazy { AppRepository(this, db) { icons.remove(it); iconLoader.forget(it) } }
     val icons by lazy { IconDiskCache(cacheDir) }
@@ -26,6 +29,9 @@ class LtvApp : Application() {
     /** Network waits must not hold up icons and the wallpaper. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val netDispatcher = Dispatchers.IO.limitedParallelism(2)
+    /** Slow poster servers must not hold up the weather and updates either. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val posterDispatcher = Dispatchers.IO.limitedParallelism(2)
     /** One writer at a time, so layout edits cannot overwrite each other. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val dbDispatcher = Dispatchers.IO.limitedParallelism(1)

@@ -1,5 +1,8 @@
 package com.leanbitlab.ltvl.data
 
+import java.text.Collator
+import java.util.Collections
+
 /** One home screen entry. Categories and spacers share one position sequence. */
 sealed interface HomeRow {
     data class Apps(val category: Category, val apps: List<AppEntry>) : HomeRow
@@ -12,6 +15,9 @@ sealed interface HomeRow {
 
 private const val LAST_USED_LIMIT = 10
 
+/** By name as a reader expects it: "É" beside "E", not after "Z". */
+fun List<AppEntry>.byName(): List<AppEntry> = sortedWith(compareBy(Collator.getInstance()) { it.displayName })
+
 fun LayoutData.appsIn(category: Category): List<AppEntry> {
     val byName = apps.associateBy { it.packageName }
     if (category.kind == CategoryKind.LAST_USED) {
@@ -22,9 +28,16 @@ fun LayoutData.appsIn(category: Category): List<AppEntry> {
         .mapNotNull { byName[it.packageName] }.filter { !it.isHidden }
     return when (category.sortMode) {
         SortMode.MANUAL -> members
-        SortMode.ALPHABETICAL -> members.sortedBy { it.displayName.lowercase() }
+        SortMode.ALPHABETICAL -> members.byName()
         SortMode.RECENCY -> members.sortedByDescending { it.lastLaunched }
     }
+}
+
+/** Visible apps in no category. "Last used" does not count: apps drop out of it. */
+fun LayoutData.looseApps(): List<AppEntry> {
+    val real = categories.filter { it.kind != CategoryKind.LAST_USED }.mapTo(HashSet()) { it.id }
+    val placed = categoryApps.filter { it.categoryId in real }.mapTo(HashSet()) { it.packageName }
+    return apps.filter { !it.isHidden && it.packageName !in placed }
 }
 
 /** Categories and spacers in display order. Empty categories are left out. */
@@ -47,7 +60,8 @@ private fun LayoutData.nextPosition() =
     (categories.map { it.position } + spacers.map { it.position }).maxOrNull()?.plus(1) ?: 0
 
 fun LayoutData.addCategory(name: String, layoutMode: LayoutMode = LayoutMode.ROW): LayoutData {
-    val kind = if (name == "Favorites") CategoryKind.FAVORITES else CategoryKind.CUSTOM
+    val favorites = name == "Favorites" && categories.none { it.kind == CategoryKind.FAVORITES }
+    val kind = if (favorites) CategoryKind.FAVORITES else CategoryKind.CUSTOM
     val category =
         Category(nextCategoryId(), name, kind, layoutMode, SortMode.MANUAL, 6, 93, nextPosition()) // 93: as large as the cards of a 6 column grid on a TV
     return copy(categories = categories + category)
@@ -59,7 +73,7 @@ fun LayoutData.updateCategory(category: Category) =
 /** Apps that were only in this category move to another one: without a card they could not be reached again. */
 fun LayoutData.removeCategory(id: Long): LayoutData {
     val (removed, kept) = categoryApps.partition { it.categoryId == id }
-    val orphans = removed.map { it.packageName } - kept.map { it.packageName }.toSet()
+    val orphans = removed.sortedBy { it.position }.map { it.packageName } - kept.map { it.packageName }.toSet()
     return copy(categories = categories.filter { it.id != id }, categoryApps = kept).placeNewApps(orphans)
 }
 
@@ -105,9 +119,15 @@ fun LayoutData.toggleMember(categoryId: Long, packageName: String): LayoutData {
 }
 
 fun LayoutData.toggleFavorite(packageName: String): LayoutData {
-    val existing = categories.find { it.kind == CategoryKind.FAVORITES }
-    val base = if (existing == null) addCategory("Favorites") else this
-    return base.toggleMember(base.categories.first { it.kind == CategoryKind.FAVORITES }.id, packageName)
+    val favorites = categories.filter { it.kind == CategoryKind.FAVORITES }
+    // A restored layout can have more than one: Unfavorite clears them all.
+    val holding = favorites.filter { contains(it.id, packageName) }
+    if (holding.isNotEmpty()) return holding.fold(this) { data, category -> data.toggleMember(category.id, packageName) }
+    favorites.firstOrNull()?.let { return toggleMember(it.id, packageName) }
+    val named = categories.find { it.kind == CategoryKind.CUSTOM && it.name == "Favorites" }
+        ?: return addCategory("Favorites").let { it.toggleMember(it.categories.last().id, packageName) }
+    val adopted = updateCategory(named.copy(kind = CategoryKind.FAVORITES)) // renamed to Favorites by the user
+    return if (contains(named.id, packageName)) adopted else adopted.toggleMember(named.id, packageName)
 }
 
 /** Moves an app among the visible apps of a manually sorted category. [skip]: apps without a card. */
@@ -118,16 +138,10 @@ fun LayoutData.moveApp(categoryId: Long, packageName: String, step: Int, skip: S
     val from = visible.indexOf(packageName)
     val other = visible.getOrNull(from + step) ?: return this
     if (from < 0) return this
-    val positions = categoryApps.filter { it.categoryId == categoryId }
-        .associate { it.packageName to it.position }
-    return copy(categoryApps = categoryApps.map {
-        when {
-            it.categoryId != categoryId -> it
-            it.packageName == packageName -> it.copy(position = positions.getValue(other))
-            it.packageName == other -> it.copy(position = positions.getValue(packageName))
-            else -> it
-        }
-    })
+    val order = categoryApps.filter { it.categoryId == categoryId }.sortedBy { it.position }.map { it.packageName }.toMutableList()
+    Collections.swap(order, order.indexOf(packageName), order.indexOf(other))
+    // Numbered again, as moveRow does: positions in a restored backup can be equal.
+    return copy(categoryApps = categoryApps.map { if (it.categoryId == categoryId) it.copy(position = order.indexOf(it.packageName)) else it })
 }
 
 fun LayoutData.updateApp(packageName: String, change: (AppEntry) -> AppEntry) =
@@ -139,12 +153,13 @@ fun LayoutData.withDefaultCategories(): LayoutData {
     return empty.placeNewApps(apps.map { it.packageName })
 }
 
-/** Adds newly installed apps to "TV Apps" or "Non-TV Apps", else the first custom category. */
+/** Adds apps, in the given order, to "TV Apps" or "Non-TV Apps", else the first custom category. */
 fun LayoutData.placeNewApps(packageNames: Collection<String>): LayoutData {
     var result = this
-    apps.filter { it.packageName in packageNames }.forEach { app ->
+    val byPackage = apps.associateBy { it.packageName }
+    packageNames.mapNotNull(byPackage::get).forEach { app ->
         val wanted = if (app.isSideloaded) "Non-TV Apps" else "TV Apps"
-        val target = result.categories.find { it.name == wanted }
+        val target = result.categories.find { it.name.equals(wanted, ignoreCase = true) }
             ?: result.categories.find { it.kind == CategoryKind.CUSTOM }
             ?: return@forEach
         if (!result.contains(target.id, app.packageName)) {

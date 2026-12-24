@@ -29,8 +29,10 @@ class HttpTest {
         server.start()
         try {
             val base = "http://127.0.0.1:${server.address.port}"
-            assertNotNull(openHttp("$base/2")?.also { it.disconnect() }) // 2 -> 6 is four redirects
-            assertNull(openHttp("$base/0")) // six redirects
+            assertNotNull(openHttp("$base/2", allowHttp = true)?.also { it.disconnect() }) // 2 -> 6 is four redirects
+            assertNull(openHttp("$base/0", allowHttp = true)) // six redirects
+            assertNull(openHttp("$base/6")) // http is only for posters
+            assertNull(openHttp("$base/6", allowHttp = true, until = System.nanoTime() - 1))
         } finally {
             server.stop(0)
         }

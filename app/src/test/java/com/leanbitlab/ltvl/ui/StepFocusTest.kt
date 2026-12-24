@@ -19,7 +19,7 @@ class StepFocusTest {
     private class Card(view: View) : RecyclerView.ViewHolder(view)
 
     /** A 3-column grid of [count] cards laid out in a real RecyclerView. */
-    private fun grid(count: Int): RecyclerView {
+    private fun grid(count: Int, rtl: Boolean = false): RecyclerView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = RecyclerView(activity)
         list.layoutManager = GridLayoutManager(activity, 3)
@@ -31,6 +31,7 @@ class StepFocusTest {
                 holder.itemView.setOnKeyListener { v, code, e -> stepFocus(v, code, e) }
             }
         }
+        if (rtl) list.layoutDirection = View.LAYOUT_DIRECTION_RTL
         val root = FrameLayout(activity)
         root.addView(list, FrameLayout.LayoutParams(300, 600))
         activity.setContentView(root)
@@ -64,5 +65,18 @@ class StepFocusTest {
         assertTrue(press(list, 4, KeyEvent.KEYCODE_DPAD_DOWN))
         assertEquals(6, focused(list)) // row 3 has one card
         assertEquals(false, press(list, 6, KeyEvent.KEYCODE_DPAD_DOWN)) // last row: leaves the grid
+    }
+
+    @Test
+    fun rightToLeftSwapsOnlyLeftAndRight() {
+        val list = grid(7, rtl = true)
+        press(list, 4, KeyEvent.KEYCODE_DPAD_UP)
+        assertEquals(1, focused(list))
+        press(list, 1, KeyEvent.KEYCODE_DPAD_DOWN)
+        assertEquals(4, focused(list))
+        press(list, 0, KeyEvent.KEYCODE_DPAD_LEFT)
+        assertEquals(1, focused(list))
+        press(list, 1, KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(0, focused(list))
     }
 }

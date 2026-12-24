@@ -2,10 +2,14 @@ package com.leanbitlab.ltvl.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
+import com.leanbitlab.ltvl.system.isInstalled
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
 import java.io.OutputStream
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 internal const val PREFS = "ltv_prefs"
 
@@ -37,21 +41,20 @@ internal fun SharedPreferences.Editor.putAny(key: String, value: Any) {
     }
 }
 
-/** The settings PrefsStore reads, by type. A backup value of another type would crash the next read, and any other key is not ours. */
+/** The settings PrefsStore reads, by type, without what describes one TV: its first run, notices, temperature and hidden program ids. A backup value of another type would crash the next read, and any other key is not ours. */
 private val BOOLEANS = setOf(
     "app_highlight_animation_enabled",
     "app_key_click_enabled",
     "app_selector_transition_animation_enabled",
+    "apps_at_bottom",
     "auto_add_new_apps",
     "auto_hide_app_bar",
     "auto_hide_notifications_widget",
     "continue_watching_show_description",
     "continue_watching_show_percentage",
     "continue_watching_show_progress",
-    "defaults_created",
     "hide_highlight_outline_on_homescreen",
     "hide_persistent_notifications",
-    "import_offered",
     "show_app_names_below_icons",
     "show_category_app_count",
     "show_category_titles",
@@ -81,7 +84,6 @@ private val STRINGS = setOf(
     "screensaver_clock_style",
     "temperature_unit",
     "time_format",
-    "weather_cache",
     "weather_place",
     "wifi_usage_period",
 )
@@ -91,18 +93,26 @@ private val NUMBERS = setOf(
     "continue_watching_hide_threshold",
     "continue_watching_max_items",
     "continue_watching_order",
-    "last_seen_build",
     "status_bar_clock_size",
 )
 
 private val SETS = setOf(
     "blocked_notification_packages",
     "hidden_watch_next_packages",
-    "hidden_watch_next_program_ids",
 )
 
+private val FORMATS = setOf("time_format", "date_format")
+
+private fun isPattern(text: String) = try {
+    SimpleDateFormat(text, Locale.US)
+    text.isNotBlank()
+} catch (e: IllegalArgumentException) {
+    Log.w("BackupManager", "Ignoring the format $text", e)
+    false
+}
+
 /** Reads and writes the version 1 JSON of the Flutter app's backup_service.dart. */
-class BackupManager(context: Context, private val db: LtvDbHelper) {
+class BackupManager(private val context: Context, private val db: LtvDbHelper) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun export(out: OutputStream) {
@@ -167,6 +177,7 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
                 // Whole numbers may arrive as 18.0; a real fraction is rejected below.
                 if (old is Long && value is Double && value % 1.0 == 0.0) value = value.toLong()
                 require(sameType(old, value)) { "Invalid value for setting '$key'" }
+                if (key in FORMATS && !isPattern(value as String)) continue // the clock would crash or stay empty
                 settings[key] = value
             }
         } catch (e: ClassCastException) {
@@ -174,9 +185,14 @@ class BackupManager(context: Context, private val db: LtvDbHelper) {
         }
         // Check every value is storable before the layout is replaced.
         val editor = prefs.edit()
-        if ("weather_place" in settings) editor.remove("weather_cache") // the old temperature belongs to the old city
+        // Not in the file: it was at its default there.
+        (BOOLEANS + STRINGS + NUMBERS + SETS - settings.keys).forEach { editor.remove(it) }
+        editor.remove("weather_cache") // the old temperature belongs to the old city
         settings.forEach { (key, value) -> editor.putAny(key, value) }
-        db.replaceLayout(data)
+        db.replaceLayout(data.copy(apps = data.apps.map {
+            // A backup made while an app was waiting holds the mark too.
+            it.copy(versionCode = if (isInstalled(context, it.packageName)) it.versionCode.coerceAtLeast(0) else AWAITING_INSTALL)
+        }))
         editor.apply()
     }
 

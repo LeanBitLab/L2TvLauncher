@@ -3,6 +3,7 @@ package com.leanbitlab.ltvl.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class LayoutEditsTest {
     private fun app(name: String, sideloaded: Boolean = false, hidden: Boolean = false) =
@@ -75,5 +76,73 @@ class LayoutEditsTest {
         val categories = LayoutData(listOf(app("a")), emptyList(), emptyList(), emptyList()).withDefaultCategories().categories
         val gridWidth = (960 - 80) / categories.first { it.layoutMode == LayoutMode.GRID }.columnsCount.toDouble() - 12
         for (row in categories.filter { it.layoutMode == LayoutMode.ROW }) assertEquals(gridWidth, row.rowHeightDp * 0.82 * 16 / 9, 1.0)
+    }
+
+    private fun LayoutData.category(name: String) = categories.first { it.name == name }
+    private fun LayoutData.packagesIn(name: String) = appsIn(category(name)).map { it.packageName }
+
+    @Test
+    fun accentedNamesSortWithTheirLetter() {
+        val before = Locale.getDefault()
+        Locale.setDefault(Locale.FRANCE)
+        try {
+            val apps = listOf("Zed", "Émile", "eric").map { AppEntry(it, it, 1, false, false, 0) }
+            val data = LayoutData(apps, emptyList(), emptyList(), emptyList()).withDefaultCategories()
+            val sorted = data.category("TV Apps").copy(sortMode = SortMode.ALPHABETICAL)
+            assertEquals(listOf("Émile", "eric", "Zed"), data.appsIn(sorted).map { it.packageName })
+        } finally {
+            Locale.setDefault(before)
+        }
+    }
+
+    @Test
+    fun appsWithoutACategoryAreLoose() {
+        assertEquals(emptyList<AppEntry>(), fresh.looseApps())
+        val onlyFavorites = fresh.toggleFavorite("a").let { it.removeCategory(it.category("TV Apps").id) }
+            .let { it.removeCategory(it.category("Non-TV Apps").id) }
+        assertEquals(listOf("b", "s"), onlyFavorites.looseApps().map { it.packageName }.sorted())
+        val unchecked = fresh.toggleMember(fresh.category("TV Apps").id, "b")
+        assertEquals(listOf("b"), unchecked.looseApps().map { it.packageName })
+        assertEquals(emptyList<AppEntry>(), unchecked.updateApp("b") { it.copy(isHidden = true) }.looseApps())
+        // Last used is no place of its own: apps drop out of it.
+        val used = unchecked.copy(categories = unchecked.categories + unchecked.category("TV Apps").copy(id = 9, kind = CategoryKind.LAST_USED))
+            .toggleMember(9, "b")
+        assertEquals(listOf("b"), used.looseApps().map { it.packageName })
+        assertEquals(emptyList<AppEntry>(), unchecked.placeNewApps(listOf("b")).looseApps())
+    }
+
+    @Test
+    fun unfavoriteRemovesTheAppFromEveryFavoritesCategory() {
+        val two = fresh.copy(categories = fresh.categories + fresh.category("Favorites").copy(id = 9, position = 9)).toggleMember(9, "a")
+        val left = two.toggleFavorite("a")
+        assertTrue(left.categories.filter { it.kind == CategoryKind.FAVORITES }.none { left.contains(it.id, "a") })
+    }
+
+    @Test
+    fun onlyOneCategoryIsTheFavorites() {
+        val added = fresh.addCategory("Favorites")
+        assertEquals(1, added.categories.count { it.kind == CategoryKind.FAVORITES })
+        val renamed = fresh.removeCategory(fresh.category("Favorites").id).addCategory("Kids")
+            .let { it.updateCategory(it.category("Kids").copy(name = "Favorites")) }.toggleFavorite("a")
+        assertEquals(1, renamed.categories.count { it.name == "Favorites" })
+        assertEquals(listOf("a"), renamed.packagesIn("Favorites"))
+    }
+
+    @Test
+    fun deletingACategoryKeepsTheOrderOfItsApps() {
+        val tv = fresh.category("TV Apps").id
+        assertEquals(listOf("s", "b", "a"), fresh.moveApp(tv, "b", -1).removeCategory(tv).packagesIn("Non-TV Apps"))
+    }
+
+    @Test
+    fun movingWorksWhenPositionsAreEqual() {
+        val tied = fresh.copy(categoryApps = fresh.categoryApps.map { it.copy(position = 0) })
+        assertEquals(listOf("b", "a"), tied.moveApp(tied.category("TV Apps").id, "a", 1).packagesIn("TV Apps"))
+    }
+
+    @Test
+    fun newAppsFindARenamedCategoryInAnyCase() {
+        val renamed = fresh.updateCategory(fresh.category("Non-TV Apps").copy(name = "non-tv apps")).let { it.copy(apps = it.apps + app("n", sideloaded = true)) }
+        assertEquals(listOf("s", "n"), renamed.placeNewApps(listOf("n")).packagesIn("non-tv apps"))
     }
 }

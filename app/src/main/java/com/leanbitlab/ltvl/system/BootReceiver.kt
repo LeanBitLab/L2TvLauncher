@@ -8,7 +8,7 @@ import com.leanbitlab.ltvl.ui.LauncherActivity
 
 /**
  * Opens the launcher after boot when "Start on boot" is on, for TVs whose own launcher always wins.
- * Android 10+ only allows this while the Home fix is on or the app may draw over others.
+ * Android 10+ only allows this while the Home fix is on; the settings say so.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

@@ -68,7 +68,7 @@
     <string name="pick_night_wallpaper">Fond de nuit</string>
     <string name="app_info">Infos sur l\'application</string>
     <string name="all_apps">Applications</string>
-    <string name="show_clock">Heure</string>
+    <string name="show_clock">Horloge</string>
     <string name="time_wallpaper">Fond jour/nuit</string>
     <string name="restore_backup">Importer la sauvegarde</string>
     <string name="android_settings">Paramètres système</string>
@@ -120,7 +120,6 @@
     <string name="playback_progress">Barre de progression de lecture</string>
     <string name="playback_percentage">Pourcentage de lecture</string>
     <string name="video_details">Détails de l\'épisode et de la vidéo</string>
-    <string name="blocked_watch_apps">Applications avec Continuer à regarder</string>
     <string name="restore_hidden_programs">Restaurer les programmes masqués</string>
     <string name="programs_restored">Tous les programmes masqués ont été restaurés</string>
     <string name="play_resume">Lire / Reprendre</string>
@@ -168,4 +167,12 @@
     <string name="weather_storm">Orage</string>
     <string name="weather_today">aujourd\'hui</string>
     <string name="weather_tomorrow">demain</string>
+    <string name="website">Site web</string>
+    <string name="theme_modern">Moderne</string>
+    <string name="theme_premium">Premium</string>
+    <string name="theme_glow">Lueur</string>
+    <string name="theme_squircle">Squircle</string>
+    <string name="theme_classic">Classique</string>
+    <string name="theme_capsule">Capsule</string>
+    <string name="start_on_boot_hint">Sur cette version d\'Android, le lancement au démarrage nécessite le correctif du bouton Accueil.</string>
 </resources>

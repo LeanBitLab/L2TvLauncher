@@ -1,6 +1,7 @@
 package com.leanbitlab.ltvl.data
 
 import android.content.Context
+import android.content.pm.PackageInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import java.io.ByteArrayOutputStream
 
 /** Customised layouts must survive a restart, new apps and a backup round trip (issues 46, 95, 111, 125, 143, 146). */
@@ -68,6 +70,7 @@ class LayoutPersistenceTest {
     fun backupRoundTripKeepsSizesAndOrder() {
         val db = LtvDbHelper(context)
         val saved = customised()
+        saved.apps.forEach { shadowOf(context.packageManager).installPackage(PackageInfo().apply { packageName = it.packageName }) }
         db.replaceLayout(saved)
         val out = ByteArrayOutputStream().also { BackupManager(context, db).export(it) }.toByteArray()
         db.replaceLayout(LayoutData(emptyList(), emptyList(), emptyList(), emptyList()))

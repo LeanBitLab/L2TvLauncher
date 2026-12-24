@@ -6,12 +6,13 @@ import java.net.URL
 /**
  * A connected 2xx response, following up to 5 redirects (HttpURLConnection will not switch between http and https
  * itself). An https address never falls back to http, and only http(s) is followed. The caller disconnects.
- * Null on any failure.
+ * Null on any failure. An http start needs [allowHttp]; no new request starts after [until] (System.nanoTime).
  */
-internal fun openHttp(address: String): HttpURLConnection? {
+internal fun openHttp(address: String, allowHttp: Boolean = false, until: Long = Long.MAX_VALUE): HttpURLConnection? {
     var current = URL(address)
-    val secure = current.protocol == "https"
+    val secure = !allowHttp || current.protocol == "https"
     repeat(5) {
+        if (System.nanoTime() > until) return null
         if (!allowed(secure, current.protocol)) return null
         val conn = current.openConnection() as HttpURLConnection
         conn.connectTimeout = 8000

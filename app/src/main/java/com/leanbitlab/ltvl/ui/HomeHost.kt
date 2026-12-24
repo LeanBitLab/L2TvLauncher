@@ -48,6 +48,7 @@ interface HomeHost {
     val showPercentage: Boolean
     val watchCardHeight: Int
     val showDescription: Boolean
+    fun cachedPoster(program: WatchProgram, width: Int, height: Int): Bitmap?
     suspend fun loadPoster(program: WatchProgram, width: Int, height: Int): Bitmap?
     fun open(program: WatchProgram)
     fun showActions(program: WatchProgram)

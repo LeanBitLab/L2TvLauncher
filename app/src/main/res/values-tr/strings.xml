@@ -120,7 +120,6 @@
     <string name="playback_progress">Oynatma İlerleme Çubuğu</string>
     <string name="playback_percentage">Oynatma Yüzdesi</string>
     <string name="video_details">Bölüm ve Video Ayrıntıları</string>
-    <string name="blocked_watch_apps">İzlemeye Devam Et Özellikli Uygulamalar</string>
     <string name="restore_hidden_programs">Gizli Programları Geri Yükle</string>
     <string name="programs_restored">Tüm gizli programlar geri yüklendi</string>
     <string name="play_resume">Oynat / Devam Et</string>
@@ -168,4 +167,12 @@
     <string name="weather_storm">Fırtına</string>
     <string name="weather_today">bugün</string>
     <string name="weather_tomorrow">yarın</string>
+    <string name="website">Web sitesi</string>
+    <string name="theme_modern">Modern</string>
+    <string name="theme_premium">Premium</string>
+    <string name="theme_glow">Parıltı</string>
+    <string name="theme_squircle">Yuvarlak kare</string>
+    <string name="theme_classic">Klasik</string>
+    <string name="theme_capsule">Kapsül</string>
+    <string name="start_on_boot_hint">Bu Android sürümünde açılışta başlatma için Ana ekran düğmesi düzeltmesi gerekir.</string>
 </resources>

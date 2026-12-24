@@ -68,7 +68,7 @@
     <string name="pick_night_wallpaper">רקע לילה</string>
     <string name="app_info">פרטי אפליקציה</string>
     <string name="all_apps">אפליקציות</string>
-    <string name="show_clock">שעה</string>
+    <string name="show_clock">שעון</string>
     <string name="time_wallpaper">רקע יום/לילה</string>
     <string name="restore_backup">ייבוא גיבוי</string>
     <string name="android_settings">הגדרות מערכת</string>
@@ -120,7 +120,6 @@
     <string name="playback_progress">סרגל התקדמות ההפעלה</string>
     <string name="playback_percentage">אחוז הפעלה</string>
     <string name="video_details">פרטי פרק ווידאו</string>
-    <string name="blocked_watch_apps">אפליקציות עם המשך צפייה</string>
     <string name="restore_hidden_programs">שחזור תוכניות מוסתרות</string>
     <string name="programs_restored">כל התוכניות המוסתרות שוחזרו</string>
     <string name="play_resume">הפעלה / המשך</string>
@@ -168,4 +167,12 @@
     <string name="weather_storm">סערה</string>
     <string name="weather_today">היום</string>
     <string name="weather_tomorrow">מחר</string>
+    <string name="website">אתר אינטרנט</string>
+    <string name="theme_modern">מודרני</string>
+    <string name="theme_premium">פרימיום</string>
+    <string name="theme_glow">זוהר</string>
+    <string name="theme_squircle">ריבוע מעוגל</string>
+    <string name="theme_classic">קלאסי</string>
+    <string name="theme_capsule">קפסולה</string>
+    <string name="start_on_boot_hint">בגרסת Android זו, הפעלה עם האתחול דורשת את תיקון לחצן הבית.</string>
 </resources>

@@ -95,7 +95,7 @@ class PrefsStore(context: Context) {
     var watchCardHeight: Int
         get() {
             val stored = prefs.getString("continue_watching_card_size", null)
-            return stored?.toIntOrNull() ?: when (stored) { "compact" -> 112; "large" -> 157; else -> 135 }
+            return stored?.toIntOrNull() ?: when (stored) { "compact" -> 110; "large" -> 160; else -> 135 }
         }
         set(value) = prefs.edit().putString("continue_watching_card_size", value.toString()).apply()
 
@@ -106,6 +106,11 @@ class PrefsStore(context: Context) {
     var hiddenWatchIds: Set<String>
         get() = prefs.getStringSet("hidden_watch_next_program_ids", null).orEmpty()
         set(value) = prefs.edit().putStringSet("hidden_watch_next_program_ids", value).apply()
+
+    /** Apps without a card at the last scan, for the first frame of the next start. Describes this TV: not in backups. */
+    var disabledApps: Set<String>
+        get() = prefs.getStringSet("disabled_apps", null).orEmpty()
+        set(value) = prefs.edit().putStringSet("disabled_apps", value).apply()
 
     fun hideWatchPackage(packageName: String) =
         prefs.edit().putStringSet("hidden_watch_next_packages", hiddenWatchPackages + packageName).apply()
@@ -232,9 +237,9 @@ class PrefsStore(context: Context) {
         get() = prefs.getString("screensaver_animation_style", null) ?: "bounce"
         set(value) = prefs.edit().putString("screensaver_animation_style", value).apply()
 
-    /** A language tag such as "de", or "" for the system language. */
+    /** A language tag such as "de", or "" for the system language. The Flutter app also stored "zh_Hant" and "iw": here the only Chinese is "zh". */
     var appLanguage: String
-        get() = prefs.getString("app_language", null).orEmpty()
+        get() = prefs.getString("app_language", null).orEmpty().split('_', '-')[0].let { if (it == "iw") "he" else it }
         set(value) = prefs.edit().putString("app_language", value).apply()
 
     var hidePersistentNotifications: Boolean
