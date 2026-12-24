@@ -106,6 +106,30 @@ class FocusRingTest {
 
     @Test
     @Config(qualifiers = "tvdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aBlackBannerHasAVisibleEdge() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = PrefsStore(app)
+        for (theme in THEMES.keys) for (hideRing in listOf(false, true)) {
+            prefs.theme = theme
+            prefs.hideHighlightOutline = hideRing
+            val b = ItemCardBinding.inflate(LayoutInflater.from(app))
+            b.name.visibility = View.GONE
+            decorate(b, cardStyle(prefs))
+            (b.frame.background as GradientDrawable).setColor(Color.BLACK)
+            b.root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            b.root.layout(0, 0, b.root.measuredWidth, b.root.measuredHeight)
+            val card = Bitmap.createBitmap(b.root.width, b.root.height, Bitmap.Config.ARGB_8888)
+            Canvas(card).run { drawColor(Color.BLACK); b.root.draw(this) }
+            val lit = (0 until card.width).filter { card.getPixel(it, card.height / 2) != Color.BLACK }
+            // On the picture, at both sides and thin: the round tip of a capsule blends over two pixels.
+            assertEquals(theme, listOf(b.frame.left, b.frame.right - 1), listOf(lit.first(), lit.last()))
+            assertTrue("$theme $lit", lit.all { it < b.frame.left + 2 || it >= b.frame.right - 2 })
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "tvdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE) // draws real pixels
     fun theOutlineIsApartFromThePictureAllAround() {
         val app = RuntimeEnvironment.getApplication()

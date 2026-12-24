@@ -163,6 +163,12 @@ internal fun decorate(b: ItemCardBinding, style: CardStyle) {
     val inset = (room - gap - width).coerceAtLeast(0)
     b.ring.background = StateListDrawable().apply {
         if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), InsetDrawable(line, inset))
+        // A hairline on the picture, as on the status bar buttons: a black banner has no visible shape on a black background.
+        val hair = density.toInt().coerceAtLeast(1)
+        addState(intArrayOf(), InsetDrawable(GradientDrawable().apply {
+            cornerRadius = (corner - hair / 2f).coerceAtLeast(0f)
+            setStroke(hair, 0x33FFFFFF)
+        }, room))
     }
 }
 
