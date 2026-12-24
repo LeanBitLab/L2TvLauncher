@@ -351,4 +351,18 @@ class ScreenTest {
             assertEquals("VPN", chip(R.string.network_indicator).text.toString())
         }
     }
+
+    @Test
+    fun theGradientDoesNotFlashBeforeThePicture() {
+        // The main looper is paused, so this is what shows while the picture is being loaded.
+        fun atStart() = Robolectric.buildActivity(LauncherActivity::class.java).create().start().resume().get()
+            .findViewById<View>(R.id.root).background
+        assertTrue(atStart() is GradientDrawable)
+        val picture = java.io.File(app.filesDir, "wallpaper").apply { writeText("picture") }
+        try {
+            assertEquals(null, atStart())
+        } finally {
+            picture.delete()
+        }
+    }
 }

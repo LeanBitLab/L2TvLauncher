@@ -736,8 +736,9 @@ class LauncherActivity : Activity(), HomeHost {
     private fun loadWallpaper() {
         val backdrop = BACKDROPS.find { it.id == app.prefs.gradientId } ?: BACKDROPS.first()
         val gradient = backdrop.drawable(resources.displayMetrics)
-        views.root.background = gradient
         val timeBased = app.prefs.timeBasedWallpaper
+        // With a picture, whatever is on the screen stays until it is loaded: no flash of the gradient at the start.
+        if (!app.wallpaper.exists(timeBased)) views.root.background = gradient
         wallpaperShown = app.wallpaper.name(timeBased)
         wallpaperJob?.cancel() // an older, slower load must not replace this one
         wallpaperJob = scope.launch {
