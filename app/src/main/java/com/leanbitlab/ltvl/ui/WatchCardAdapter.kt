@@ -59,10 +59,12 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         decorate(b.frame, b.ring, host.style)
         // Inside the focus ring, and clear of the clipped corners of very round cards.
         val inset = (maxOf(8f, host.style.cornerDp * 0.4f) * b.root.resources.displayMetrics.density).toInt()
-        val track = width - 2 * inset
-        val watched = if (host.showProgress) (track * program.progress).toInt() else 0
-        b.progress.visibility = if (watched > 0) View.VISIBLE else View.GONE
-        b.progress.layoutParams = (b.progress.layoutParams as ViewGroup.MarginLayoutParams).also { it.width = watched; it.marginStart = inset }
+        val track = (width - 2 * inset).coerceAtLeast(1)
+        val watched = (track * program.progress).toInt().coerceIn(1, track)
+        for ((bar, size) in listOf(b.track to track, b.progress to watched)) {
+            bar.visibility = if (host.showProgress && program.progress > 0) View.VISIBLE else View.GONE
+            bar.layoutParams = (bar.layoutParams as ViewGroup.MarginLayoutParams).also { it.width = size; it.marginStart = inset }
+        }
         b.progress.setBackgroundColor(host.style.accent)
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }

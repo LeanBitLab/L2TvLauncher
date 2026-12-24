@@ -225,7 +225,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
             NetworkCapabilities.TRANSPORT_CELLULAR to R.drawable.ic_status_cellular,
         ).firstOrNull { (type, _) -> online.any { it.hasTransport(type) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN) } }?.second
         network.setCompoundDrawablesRelativeWithIntrinsicBounds(icon ?: R.drawable.ic_status_wifi, 0, 0, 0)
-        network.alpha = if (icon == null) 0.5f else 1f
+        network.compoundDrawablesRelative[0].mutate().alpha = if (icon == null) 128 else 255 // the text stays readable
         return if (icon == null) activity.getString(R.string.offline) else if (vpnActive) "VPN" else ""
     }
 
@@ -363,7 +363,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
             addState(intArrayOf(android.R.attr.state_focused), focusedBox(cardStyle(prefs).accent, density))
             addState(intArrayOf(), GradientDrawable().apply {
                 cornerRadius = 8 * density
-                setColor(0x4D000000)
+                setColor(0x8C000000.toInt()) // white text stays readable on a white picture
                 setStroke(density.toInt().coerceAtLeast(1), 0x1FFFFFFF)
             })
         }

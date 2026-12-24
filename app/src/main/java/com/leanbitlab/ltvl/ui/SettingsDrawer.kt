@@ -485,12 +485,17 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         items.addView(it)
     }
 
-    private fun hint(label: Int) = note(activity.getString(label))
+    /** Belongs to the rows around it: level with their text. */
+    private fun hint(label: Int) = note(activity.getString(label)).also {
+        val pad = (16 * activity.resources.displayMetrics.density).toInt()
+        it.setPadding(pad, pad / 2, pad, pad / 4)
+    }
 
     private fun note(text: CharSequence) = TextView(activity).also {
         it.text = text
         it.setTextColor(0xB3FFFFFF.toInt())
         it.textSize = 14f
+        it.setPadding(0, 0, 0, (8 * activity.resources.displayMetrics.density).toInt())
         items.addView(it)
     }
 
@@ -646,7 +651,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         it.isClickable = true
         it.background = focusBackground()
         it.minimumHeight = (56 * density).toInt()
-        it.setPadding(pad, 0, pad, 0)
+        it.setPadding(pad, pad / 2, pad, pad / 2)
         it.addView(TextView(activity).apply { text = activity.getString(label); setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER_VERTICAL; ROW_ICONS[label]?.let { icon(it) } },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = pad })
         it.addView(PillSwitch(activity, on, cardStyle(prefs).accent))
@@ -707,7 +712,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val hsv = FloatArray(3).also { Color.colorToHSV(cardStyle(prefs).accent, it) }
         val density = activity.resources.displayMetrics.density
         val swatch = View(activity).apply {
-            background = GradientDrawable().apply { cornerRadius = 12 * density; setColor(Color.HSVToColor(hsv)) }
+            background = GradientDrawable().apply { cornerRadius = 8 * density; setColor(Color.HSVToColor(hsv)) }
         }
         items.addView(swatch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (40 * density).toInt())
             .apply { topMargin = (8 * density).toInt() })
@@ -749,13 +754,15 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val add = activity.getString(R.string.add_category)
         item(R.string.add_category) { askName(add, "") { name -> activity.edit { it.addCategory(name) } } }
         item(R.string.add_spacer) { pickSpacerHeight(activity.getString(R.string.add_spacer)) { h -> activity.edit { it.addSpacer(h) } } }
+        val firstRow = items.childCount
         activity.layout.editorRows().forEach { row ->
             when (row) {
                 is HomeRow.Apps -> button(row.category.name) { editCategory(row.category) }.icon(R.drawable.ic_row_folder)
-                is HomeRow.Gap -> button(withValue(activity.getString(R.string.spacer), "${row.spacer.heightDp}")) { editSpacer(row.spacer) }.icon(R.drawable.ic_row_sort)
+                is HomeRow.Gap -> button(withValue(activity.getString(R.string.spacer), "${row.spacer.heightDp} dp")) { editSpacer(row.spacer) }.icon(R.drawable.ic_row_sort)
                 HomeRow.Clock, is HomeRow.Watch -> Unit
             }
         }
+        (items.getChildAt(firstRow)?.layoutParams as? LinearLayout.LayoutParams)?.topMargin = (16 * activity.resources.displayMetrics.density).toInt()
     }
 
     /** Where a row is on the home screen, and the two rows that move it. The page stays open, to move it further. */
@@ -766,11 +773,11 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     private fun pickSpacerHeight(title: String, current: Int? = null, set: (Int) -> Unit) =
-        choice(title, SPACER_HEIGHTS.map { it.toString() to { set(it) } }, SPACER_HEIGHTS.indexOf(current))
+        choice(title, SPACER_HEIGHTS.map { "$it dp" to { set(it) } }, SPACER_HEIGHTS.indexOf(current))
 
     private fun editSpacer(spacer: Spacer) = panel(activity.getString(R.string.spacer)) {
         val height = activity.layout.spacers.find { it.id == spacer.id }?.heightDp ?: spacer.heightDp
-        item(R.string.height, value = "$height") {
+        item(R.string.height, value = "$height dp") {
             pickSpacerHeight(activity.getString(R.string.height), height) { h -> activity.edit { it.updateSpacer(spacer.id, h) } }
         }
         moveRows({ it is HomeRow.Gap && it.spacer.id == spacer.id }) { data, step -> data.moveSpacer(spacer.id, step) }
@@ -788,9 +795,10 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             moveRows({ it is HomeRow.Apps && it.category.id == category.id }) { data, step -> data.moveCategory(category.id, step) }
             item(if (grid) R.string.show_as_row else R.string.show_as_grid) { update { copy(layoutMode = if (grid) LayoutMode.ROW else LayoutMode.GRID) } }
             val size = if (grid) category.columnsCount else category.rowHeightDp
-            item(R.string.size, value = "$size") {
+            val unit = if (grid) "" else " dp"
+            item(R.string.size, value = "$size$unit") {
                 val sizes = if (grid) (4..8).toList() else listOf(80, 93, 100, 110, 130, 150)
-                choice(label(R.string.size), sizes.map { "$it" to { update { if (grid) copy(columnsCount = it) else copy(rowHeightDp = it) } } }, sizes.indexOf(size))
+                choice(label(R.string.size), sizes.map { "$it$unit" to { update { if (grid) copy(columnsCount = it) else copy(rowHeightDp = it) } } }, sizes.indexOf(size))
             }
             if (category.kind != CategoryKind.LAST_USED) {
                 val sorts = listOf(R.string.sort_manual, R.string.sort_name, R.string.sort_recent)
@@ -801,7 +809,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             item(R.string.delete) {
                 panel(category.name) {
                     note(activity.getString(R.string.delete_confirm, category.name))
-                    item(R.string.delete) { closeTop(2); activity.edit { it.removeCategory(category.id) } }
+                    item(R.string.delete, icon = null) { closeTop(2); activity.edit { it.removeCategory(category.id) } }
                     item(android.R.string.cancel) { closeTop() }
                 }
             }

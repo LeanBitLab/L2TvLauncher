@@ -110,6 +110,7 @@ class ScreenTest {
             assertFalse(chip(R.string.network_indicator).text.toString() == app.getString(R.string.offline))
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100))
             assertEquals(app.getString(R.string.offline), chip(R.string.network_indicator).text.toString())
+            assertEquals(1f, chip(R.string.network_indicator).alpha) // only the icon is dimmed
         }
     }
 

@@ -17,6 +17,7 @@ import com.leanbitlab.ltvl.databinding.ItemCardBinding
 import com.leanbitlab.ltvl.media.CardImage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 class CardViewHolder(val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root) {
     var job: Job? = null
@@ -102,26 +103,27 @@ internal fun focusedBox(accent: Int, density: Float) = GradientDrawable().apply 
     cornerRadius = 8 * density
     // Half-strength accent keeps white text readable on light accents.
     setColor(Color.rgb(Color.red(accent) / 2, Color.green(accent) / 2, Color.blue(accent) / 2))
-    setStroke((2 * density).toInt(), Color.WHITE)
+    setStroke((2 * density).roundToInt(), Color.WHITE)
 }
 
 internal fun decorate(frame: View, overlay: View, style: CardStyle) {
     val density = frame.resources.displayMetrics.density
-    fun shape(color: Int, radiusDp: Int, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
-        cornerRadius = radiusDp * density
+    fun shape(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
+        cornerRadius = radius
         setColor(color)
-        if (stroke > 0) setStroke((stroke * density).toInt(), strokeColor)
+        if (stroke > 0) setStroke(stroke, strokeColor)
     }
-    frame.background = shape(CARD_COLOR, style.cornerDp)
+    val corner = style.cornerDp * density
+    frame.background = shape(CARD_COLOR, corner)
     frame.clipToOutline = true
     // A 3dp accent line on the card edge and a 2dp white line inside it, concentric with the card: one of them stands out on any picture.
+    val inset = (3 * density).roundToInt() // rounded down, the lines look thin on a TV with 213 dpi
     val ring = LayerDrawable(
         arrayOf(
-            shape(Color.TRANSPARENT, style.cornerDp, 3, style.accent),
-            shape(Color.TRANSPARENT, (style.cornerDp - 3).coerceAtLeast(0), 2, Color.WHITE),
+            shape(Color.TRANSPARENT, corner, inset, style.accent),
+            shape(Color.TRANSPARENT, (corner - inset).coerceAtLeast(0f), (2 * density).roundToInt(), Color.WHITE),
         )
     )
-    val inset = (3 * density).toInt()
     ring.setLayerInset(1, inset, inset, inset, inset)
     overlay.background =
         StateListDrawable().apply { if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), ring) }

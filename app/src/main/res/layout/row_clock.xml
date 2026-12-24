@@ -10,25 +10,21 @@
     android:paddingTop="8dp"
     android:paddingBottom="12dp">
 
-    <TextView
+    <com.leanbitlab.ltvl.ui.OutlinedTextView
         android:id="@+id/big_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-light"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:shadowColor="#99000000"
-        android:shadowRadius="16"
         android:textColor="#FFFFFF"
         android:textSize="88sp" />
 
-    <TextView
+    <com.leanbitlab.ltvl.ui.OutlinedTextView
         android:id="@+id/big_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:maxLines="1"
-        android:shadowColor="#CC000000"
-        android:shadowRadius="8"
         android:textColor="#FFFFFF"
         android:textSize="22sp" />
 </LinearLayout>

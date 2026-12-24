@@ -26,6 +26,15 @@
             android:duplicateParentState="true" />
 
         <View
+            android:id="@+id/track"
+            android:layout_width="0dp"
+            android:layout_height="4dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="8dp"
+            android:background="#99000000"
+            android:visibility="gone" />
+
+        <View
             android:id="@+id/progress"
             android:layout_width="0dp"
             android:layout_height="4dp"
@@ -39,7 +48,7 @@
         android:layout_width="160dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:gravity="center"
+        android:gravity="top|center_horizontal"
         android:paddingTop="4dp"
         android:shadowColor="#E6000000"
         android:shadowRadius="4"
