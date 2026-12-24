@@ -12,7 +12,7 @@ internal fun replaceFile(target: File, dir: File, fill: (File) -> Unit) {
     val part = File.createTempFile("part", null, dir)
     try {
         fill(part)
-        check(part.renameTo(target)) { "Cannot replace ${target.name}" }
+        if (!part.renameTo(target)) throw IOException("Cannot replace ${target.name}")
     } finally {
         part.delete()
     }

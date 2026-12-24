@@ -35,7 +35,7 @@ class LtvApp : Application() {
     /** One writer at a time, so layout edits cannot overwrite each other. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
-    val wallpaper by lazy { WallpaperLoader(filesDir) }
+    val wallpaper by lazy { WallpaperLoader(filesDir, cacheDir) }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)

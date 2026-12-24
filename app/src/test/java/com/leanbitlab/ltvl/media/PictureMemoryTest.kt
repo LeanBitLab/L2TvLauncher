@@ -1,6 +1,7 @@
 package com.leanbitlab.ltvl.media
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -67,7 +68,38 @@ class PictureMemoryTest {
         assertEquals(160 to 90, IconLoader.decode(picture(160, 90))!!.let { it.width to it.height })
         val dir = File(RuntimeEnvironment.getApplication().cacheDir, "pictures").apply { mkdirs() }
         turned(160, 90, 8).copyTo(File(dir, "wallpaper"), overwrite = true)
-        assertEquals(90 to 160, WallpaperLoader(dir).load(false)!!.let { it.width to it.height })
+        assertEquals(90 to 160, WallpaperLoader(dir, RuntimeEnvironment.getApplication().cacheDir).load(false)!!.let { it.width to it.height })
+    }
+
+    @Test
+    fun theWallpaperIsDecodedOnlyOnce() {
+        val cache = RuntimeEnvironment.getApplication().cacheDir
+        val dir = File(cache, "pictures").apply { mkdirs() }
+        val wallpaper = File(dir, "wallpaper")
+        fun load() = WallpaperLoader(dir, cache).load(false) // a new one: nothing in memory
+        fun save(color: Int, config: Bitmap.Config, time: Long) {
+            val bitmap = Bitmap.createBitmap(40, 20, config).apply { eraseColor(color); setPixel(3, 2, Color.GREEN) }
+            wallpaper.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            wallpaper.setLastModified(time)
+        }
+        for (color in listOf(Color.RED, 0x80FF0000.toInt())) { // without and with transparency
+            save(color, Bitmap.Config.ARGB_8888, if (color == Color.RED) 1_000_000L else 2_000_000L)
+            val first = load()!!
+            val time = wallpaper.lastModified()
+            wallpaper.writeBytes(ByteArray(wallpaper.length().toInt())) // cannot be decoded any more
+            wallpaper.setLastModified(time)
+            val second = load()!!
+            assertTrue(first.sameAs(second))
+            assertEquals(first.config to first.hasAlpha(), second.config to second.hasAlpha())
+        }
+        val copy = File(cache, "wallpaper")
+        copy.writeBytes(copy.readBytes().copyOf(100)) // cut short: not used, and no crash
+        assertNull(load())
+        save(Color.BLUE, Bitmap.Config.ARGB_8888, 5_000_000_000L)
+        assertEquals(Color.BLUE, load()!!.getPixel(0, 0)) // a new picture replaces the copy
+        wallpaper.delete()
+        assertNull(load())
+        assertEquals(false, copy.exists())
     }
 
     @Test
