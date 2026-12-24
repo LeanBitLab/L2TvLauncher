@@ -943,7 +943,7 @@ class LauncherActivity : Activity(), HomeHost {
             listOf(getString(R.string.got_it) to {}), notes.joinToString("\n") { "•  $it" })
     }
 
-    fun currentBuild() = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
+    private fun currentBuild() = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
 
     /** A separately installed Flutter app cannot be read, so offer its backup once. Returns true if it did. */
     private fun offerImport(): Boolean {

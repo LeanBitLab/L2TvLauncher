@@ -919,7 +919,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             link("X (@LeanBitLab)", "https://x.com/LeanBitLab"),
             link("YouTube (@LeanBitLab)", "https://www.youtube.com/@LeanBitLab"),
         )
-        panel("${activity.getString(R.string.app_name)} v${info.versionName} (${activity.currentBuild()})") {
+        panel("${activity.getString(R.string.app_name)} v${info.versionName}") {
             note(activity.getString(R.string.about_text))
             item(R.string.whats_new) { whatsNew() }
             item(R.string.links) { panel(activity.getString(R.string.links), entries) }
