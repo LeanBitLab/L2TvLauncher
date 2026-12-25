@@ -10,6 +10,7 @@ The first release: [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher) 
 - **Ultra lightweight**: A 0.5 MB download that starts faster and uses less memory than LTvLauncher.
 - **Continue Watching thumbnails**: The cards show the picture of the show or film.
 - **Built-in updates**: Check for a new version, then download and install it from the settings.
+- **Built-in weather**: Pick your city in the settings and see the temperature in the status bar. LTvLauncher needs the Breezy Weather app for this.
 - **Apps at the bottom**: A home screen layout with a large clock and your apps below it.
 - **Redesigned settings**: A side panel with icons, current values and a live preview of the home screen.
 - **Move from LTvLauncher**: Both apps can be installed side by side. Export a backup in LTvLauncher and restore it here to keep your layout and settings.
