@@ -59,9 +59,12 @@
 
 <p>
   <a href="https://github.com/LeanBitLab/L2TvLauncher/releases/latest"><img alt="Get it on GitHub" src=".github/assets/get_it_on_github.png" height="70"></a>
+  <a href="https://aftv.news/6854991"><img alt="Downloader Code: 6854991" src=".github/assets/get_it_on_downloader.png" height="70"></a>
 </p>
 
 Get `L2TvLauncher-universal-release.apk`: one file for every Android TV, Google TV and Fire TV device with Android 5.0 or newer.
+
+Install directly on TV devices using the Downloader app with quick code **6854991**.
 
 ## Features
 
