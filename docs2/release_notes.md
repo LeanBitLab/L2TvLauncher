@@ -17,3 +17,5 @@ The first release: [LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher) 
 ### Download
 
 `L2TvLauncher-universal-release.apk` is the only file you need. It runs on every Android TV, Google TV and Fire TV device with Android 5.0 or newer.
+
+Install directly on TV devices using the Downloader app with quick code **6854991**.
