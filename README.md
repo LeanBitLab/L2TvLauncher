@@ -109,6 +109,14 @@ adb shell pm enable com.google.android.apps.tv.launcherx
 adb shell pm enable com.google.android.tungsten.setupwraith
 ```
 
+Then choose the stock launcher as the default again in **Settings → System → Set as default launcher** (or press Home and pick it).
+
+Notes:
+
+- On **Google TV 14 (Chromecast HD)** these are the two right packages: after disabling them `adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME` returns `com.leanbitlab.l2tvlauncher/com.leanbitlab.ltvL.MainActivity` and the remote's Home button opens L2TvLauncher. Leave `com.google.android.tv` (Android TV Core Services) alone — disabling it breaks the remote.
+- Chromecast HD has no port 5555: turn on **Developer options → Wireless debugging**, then `adb connect <tv-ip-address>:<port>` with the port shown there (it changes when the toggle is turned off and on).
+- **Going back:** the two packages stay disabled until you run the two `pm enable` commands; turning off *Home button fix* alone does not undo the `pm disable-user` step, so do both to return to the stock launcher.
+
 </details>
 
 <details>
