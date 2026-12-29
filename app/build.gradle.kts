@@ -30,6 +30,11 @@ android {
         includeInBundle = false
     }
 
+    packaging {
+        // Only read by Kotlin reflection and the coroutine debugger
+        resources.excludes += listOf("**/*.kotlin_builtins", "**/*.kotlin_module", "DebugProbesKt.bin", "META-INF/*.version", "kotlin-tooling-metadata.json")
+    }
+
     buildFeatures {
         viewBinding = true
     }
