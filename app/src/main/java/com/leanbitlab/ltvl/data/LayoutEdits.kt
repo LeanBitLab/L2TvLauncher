@@ -2,6 +2,7 @@ package com.leanbitlab.ltvl.data
 
 import java.text.Collator
 import java.util.Collections
+import kotlin.math.abs
 
 /** One home screen entry. Categories and spacers share one position sequence. */
 sealed interface HomeRow {
@@ -79,6 +80,20 @@ fun LayoutData.removeCategory(id: Long): LayoutData {
 
 /** Swaps a category with its neighbour ([step] -1 up, +1 down). */
 fun LayoutData.moveCategory(id: Long, step: Int) = moveRow(step) { it is HomeRow.Apps && it.category.id == id }
+
+/**
+ * Moves a category past the next row on the home screen, and so past the empty categories between them too.
+ * [shown]: this layout with only the apps that have a card.
+ */
+fun LayoutData.moveCategoryOnHome(id: Long, step: Int, shown: LayoutData = this): LayoutData {
+    fun key(row: HomeRow) = (row as? HomeRow.Apps)?.category?.id to (row as? HomeRow.Gap)?.spacer?.id
+    val home = shown.homeRows().map(::key)
+    val from = home.indexOf(id to null)
+    val other = home.getOrNull(from + step)
+    if (from < 0 || other == null) return this
+    val all = ordered().map(::key)
+    return (1..abs(all.indexOf(other) - all.indexOf(id to null))).fold(this) { data, _ -> data.moveCategory(id, step) }
+}
 
 fun LayoutData.moveSpacer(id: Long, step: Int) = moveRow(step) { it is HomeRow.Gap && it.spacer.id == id }
 

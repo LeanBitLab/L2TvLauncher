@@ -58,6 +58,7 @@ import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.data.SortMode
 import com.leanbitlab.ltvl.data.homeRows
 import com.leanbitlab.ltvl.data.moveApp
+import com.leanbitlab.ltvl.data.moveCategoryOnHome
 import com.leanbitlab.ltvl.data.looseApps
 import com.leanbitlab.ltvl.data.placeNewApps
 import com.leanbitlab.ltvl.data.updateApp
@@ -95,7 +96,17 @@ class LauncherActivity : Activity(), HomeHost {
     var layout = LayoutData(emptyList(), emptyList(), emptyList(), emptyList())
         private set
 
-    /** Category and package being reordered with left and right. */
+    private var movingCategory = false
+
+    override val categoryMoves: List<Float>?
+        get() {
+            val id = moving?.first?.takeIf { movingCategory } ?: return null
+            val rows = layout.homeRows()
+            // One column, so only up and down are left.
+            return movesFrom(rows.indexOfFirst { it is HomeRow.Apps && it.category.id == id }, rows.size, 1, false).filter { it % 180 != 0f }
+        }
+
+    /** Category and package being reordered with the arrow keys. */
     override var moving: Pair<Long, String>? = null
         private set(value) {
             if (field == value) return
@@ -109,6 +120,7 @@ class LauncherActivity : Activity(), HomeHost {
                     if (position >= 0) holder.adapter.showArrows(card, position) // else it is about to be bound
                 }
             }
+            fadeRows()
         }
 
     private fun ViewGroup.children() = (0 until childCount).map(::getChildAt)
@@ -159,9 +171,9 @@ class LauncherActivity : Activity(), HomeHost {
         applyStatusBarVisibility(null)
         views.categories.layoutManager = homeLayout
         views.categories.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = fadeClocks()
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = fadeRows()
         })
-        views.categories.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fadeClocks() }
+        views.categories.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fadeRows() }
         views.categories.itemAnimator = null
         views.categories.isFocusable = false // only cards take focus: a list is an invisible stop
         views.categories.adapter = categories
@@ -305,12 +317,15 @@ class LauncherActivity : Activity(), HomeHost {
     private suspend fun reload() {
         val stored = withContext(app.dbDispatcher) { app.db.readLayout() }
         // A restored app has no card before the first scan either.
-        layout = stored.copy(apps = stored.apps.filterNot { it.versionCode == AWAITING_INSTALL || it.packageName in app.apps.disabled })
+        layout = stored.withCards()
         loaded = true
         if (layout.apps.none { it.packageName == moving?.second }) moving = null // uninstalled while being moved
         render()
         drawer?.refresh() // its page shows what changed
     }
+
+    private fun LayoutData.withCards() =
+        copy(apps = apps.filterNot { it.versionCode == AWAITING_INSTALL || it.packageName in app.apps.disabled })
 
     /** Applies a layout change and redraws. */
     fun edit(change: (LayoutData) -> LayoutData) { editJob(change) }
@@ -527,7 +542,9 @@ class LauncherActivity : Activity(), HomeHost {
         drawer?.refresh()
     }
 
-    fun startMoving(categoryId: Long, packageName: String) {
+    /** [wholeCategory]: Up and Down move the category, and the app only marks it. */
+    fun startMoving(categoryId: Long, packageName: String, wholeCategory: Boolean = false) {
+        movingCategory = wholeCategory
         moving = categoryId to packageName
         Toast.makeText(this, R.string.move_hint, Toast.LENGTH_LONG).show()
     }
@@ -565,16 +582,20 @@ class LauncherActivity : Activity(), HomeHost {
         val startKey = if (rtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
         val endKey = if (rtl) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         moving?.let { (categoryId, packageName) ->
+            val wholeCategory = movingCategory // the edit runs later, on another thread
             val step = when (code) {
-                startKey -> -1
-                endKey -> 1
-                KeyEvent.KEYCODE_DPAD_UP -> -rowStep(categoryId)
-                KeyEvent.KEYCODE_DPAD_DOWN -> rowStep(categoryId)
+                startKey -> if (wholeCategory) 0 else -1
+                endKey -> if (wholeCategory) 0 else 1
+                KeyEvent.KEYCODE_DPAD_UP -> if (wholeCategory) -1 else -rowStep(categoryId)
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (wholeCategory) 1 else rowStep(categoryId)
                 else -> null
             }
             if (step != null) {
                 // A held key repeats faster than the layout is saved: without the check the card runs on after the key is let go.
-                if (down && step != 0 && (event.repeatCount == 0 || moveJob?.isActive != true)) moveJob = editJob { it.moveApp(categoryId, packageName, step, app.apps.disabled) }
+                if (down && step != 0 && (event.repeatCount == 0 || moveJob?.isActive != true)) moveJob = editJob {
+                    if (wholeCategory) it.moveCategoryOnHome(categoryId, step, it.withCards())
+                    else it.moveApp(categoryId, packageName, step, app.apps.disabled)
+                }
                 return true
             }
             if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
@@ -741,12 +762,16 @@ class LauncherActivity : Activity(), HomeHost {
         if ((card.parent as View).top + card.bottom <= row.height - homeLayout.overflow) views.categories.smoothScrollToPosition(0)
     }
 
-    /** The small clock takes over while the big one is scrolled away, and the next rows appear as they come up instead of being cut off below the first. */
-    private fun fadeClocks() {
+    /** The small clock takes over while the big one is scrolled away, and the next rows appear as they come up instead of being cut off below the first. While a category is moved, the other rows step back. */
+    private fun fadeRows() {
         val on = categories.firstRowBelowClock() > 0
         val distance = 40 * resources.displayMetrics.density
         val end = views.categories.height - views.categories.paddingBottom
-        for (i in 0 until views.categories.childCount) views.categories.getChildAt(i).let { it.alpha = if (on) ((end - it.top) / distance).coerceIn(0f, 1f) else 1f }
+        val moved = moving?.first?.takeIf { movingCategory }
+        for (row in views.categories.children()) {
+            val others = moved != null && (views.categories.getChildViewHolder(row) as? AppsViewHolder)?.adapter?.shows(moved) != true
+            row.alpha = (if (on) ((end - row.top) / distance).coerceIn(0f, 1f) else 1f) * if (others) 0.4f else 1f
+        }
         val row = if (on) homeLayout.findViewByPosition(0) as? ViewGroup else null
         val top = row?.let { r -> (0 until r.childCount).map(r::getChildAt).firstOrNull { it.visibility == View.VISIBLE }?.let { r.top + it.top } }
         val big = if (top == null) 0f else (1 + top / distance).coerceIn(0f, 1f)

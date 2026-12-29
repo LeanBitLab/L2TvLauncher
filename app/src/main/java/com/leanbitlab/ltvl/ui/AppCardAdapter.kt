@@ -110,7 +110,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         val rtl = holder.itemView.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         holder.binding.frame.overlay.run {
             clear()
-            if (moving) add(MoveArrows(movesFrom(position, apps.size, columns, rtl), holder.itemView.resources.displayMetrics.density)
+            if (moving) add(MoveArrows(host.categoryMoves ?: movesFrom(position, apps.size, columns, rtl), holder.itemView.resources.displayMetrics.density)
                 .apply { setBounds(0, 0, width, height) })
         }
     }

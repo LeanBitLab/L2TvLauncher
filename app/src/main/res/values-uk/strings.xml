@@ -88,6 +88,7 @@
     <string name="favorite">Додати до вибраного</string>
     <string name="unfavorite">Видалити з вибраного</string>
     <string name="move">Перемістити</string>
+    <string name="move_category">Перемістити категорію</string>
     <string name="move_hint">Стрілки для переміщення, OK для завершення</string>
     <string name="cannot_open">Цей телевізор не може відкрити цей екран</string>
     <string name="no_hidden_apps">Немає прихованих застосунків</string>

@@ -6,6 +6,7 @@
     <string name="unfavorite">Remove from Favorites</string>
     <string name="add_to_category">Categories…</string>
     <string name="move">Move</string>
+    <string name="move_category">Move category</string>
     <string name="move_hint">Arrow keys to move, OK to finish</string>
     <string name="hide">Hide</string>
     <string name="app_info">App info</string>

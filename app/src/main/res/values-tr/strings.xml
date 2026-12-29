@@ -88,6 +88,7 @@
     <string name="favorite">Favorilere ekle</string>
     <string name="unfavorite">Favorilerden kaldır</string>
     <string name="move">Taşı</string>
+    <string name="move_category">Kategoriyi taşı</string>
     <string name="move_hint">Taşımak için ok tuşlarına, bitirmek için Tamam\'a basın</string>
     <string name="cannot_open">Bu TV o ekranı açamıyor</string>
     <string name="no_hidden_apps">Gizli uygulama yok</string>

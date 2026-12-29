@@ -88,6 +88,7 @@
     <string name="favorite">पसंदीदा में जोड़ें</string>
     <string name="unfavorite">पसंदीदा से हटाएं</string>
     <string name="move">स्थानांतरित करें</string>
+    <string name="move_category">श्रेणी स्थानांतरित करें</string>
     <string name="move_hint">तीर कुंजियों से स्थानांतरित करें, पूरा होने पर OK दबाएं</string>
     <string name="cannot_open">यह टीवी वह स्क्रीन नहीं खोल सकता</string>
     <string name="no_hidden_apps">कोई छिपा हुआ ऐप नहीं</string>

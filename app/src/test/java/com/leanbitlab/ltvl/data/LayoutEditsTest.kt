@@ -51,6 +51,26 @@ class LayoutEditsTest {
     }
 
     @Test
+    fun onTheHomeScreenACategoryJumpsOverEmptyOnes() {
+        val tv = fresh.category("TV Apps").id
+        val other = fresh.category("Non-TV Apps").id
+        // Two empty categories in between, one of them only because its app has no card.
+        val data = fresh.addCategory("Empty").addCategory("Off").let { it.toggleMember(it.category("Off").id, "x") }.copy(apps = fresh.apps + app("x"))
+            .let { d -> d.copy(categories = d.categories.map { it.copy(position = listOf("TV Apps", "Empty", "Off", "Non-TV Apps", "Favorites").indexOf(it.name)) }) }
+        val shown = data.copy(apps = fresh.apps)
+        fun LayoutData.onScreen() = copy(apps = fresh.apps).names().map { it.first }
+        assertEquals(listOf("TV Apps", "Non-TV Apps"), data.onScreen())
+        assertEquals(data.onScreen(), data.moveCategory(tv, 1).onScreen()) // one plain step shows nothing
+        assertEquals(listOf("Non-TV Apps", "TV Apps"), data.moveCategoryOnHome(tv, 1, shown).onScreen())
+        assertEquals(listOf("Non-TV Apps", "TV Apps"), data.moveCategoryOnHome(other, -1, shown).onScreen())
+        assertEquals(data, data.moveCategoryOnHome(tv, -1, shown)) // the edges
+        assertEquals(data, data.moveCategoryOnHome(other, 1, shown))
+        assertEquals(data, data.moveCategoryOnHome(99, 1, shown))
+        val spaced = fresh.copy(spacers = listOf(Spacer(1, 40, 9)))
+        assertTrue(spaced.moveCategoryOnHome(other, 1).homeRows()[1] is HomeRow.Gap)
+    }
+
+    @Test
     fun movingACategoryKeepsSpacers() {
         val spaced = fresh.copy(spacers = listOf(Spacer(1, 40, 3)))
         val favorites = spaced.categories.first { it.name == "Favorites" }

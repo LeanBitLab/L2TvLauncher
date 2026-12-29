@@ -66,6 +66,9 @@ interface HomeHost {
     /** The category and package of the app that is being moved. */
     val moving: Pair<Long, String>?
 
+    /** Set while [moving] moves the whole category: the turns (as in [movesFrom]) in which it can go. */
+    val categoryMoves: List<Float>?
+
     /** The formatted time and date, empty when turned off. */
     val clock: Pair<String, String>
     val showProgress: Boolean
