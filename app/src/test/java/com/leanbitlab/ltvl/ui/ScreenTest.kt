@@ -429,7 +429,15 @@ class ScreenTest {
         assertEquals(app.getString(R.string.export_done), message { activity.export(picked) })
         assertTrue(stream.toString().trimEnd().endsWith("}"))
         val good = java.io.File(activity.backupDir(), "good.json")
-        assertEquals(good.path, save("good.json"))
+        activity.toggleDrawer() // the settings, where a backup is saved from
+        activity.export(good)
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun texts() = (0 until items.childCount).mapNotNull { (items.getChildAt(it) as? TextView)?.text?.toString() }
+        val note = "${good.path}\n\n${app.getString(R.string.export_in_app_folder)}" // Android deletes that folder with the app
+        repeat(200) { if (note !in texts()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
+        assertTrue(note in texts())
+        items.getChildAt(items.childCount - 1).performClick() // OK
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.drawer).visibility)
         assertTrue(good.readText().trimEnd().endsWith("}"))
         java.io.File(activity.backupDir(), "taken.json/file").mkdirs() // nothing can be saved under this name
         assertEquals(app.getString(R.string.export_failed), save("taken.json"))

@@ -109,6 +109,7 @@
     <string name="sort_recent">בשימוש לאחרונה</string>
     <string name="delete_confirm">למחוק את %1$s?</string>
     <string name="export_done">הגיבוי נשמר</string>
+    <string name="export_in_app_folder">אם תסירו את האפליקציה, גם הקובץ הזה יימחק. כדי לשמור אותו, העתיקו אותו קודם לתיקייה אחרת.</string>
     <string name="background">רקע</string>
     <string name="picture">בחירת תמונה…</string>
     <string name="appearance">מראה</string>

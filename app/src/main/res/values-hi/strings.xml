@@ -109,6 +109,7 @@
     <string name="sort_recent">हाल ही में उपयोग किए गए</string>
     <string name="delete_confirm">%1$s हटाएं?</string>
     <string name="export_done">बैकअप सहेजा गया</string>
+    <string name="export_in_app_folder">ऐप अनइंस्टॉल करने पर यह फ़ाइल भी हट जाएगी। इसे रखने के लिए पहले इसे किसी दूसरे फ़ोल्डर में कॉपी करें।</string>
     <string name="background">पृष्ठभूमि</string>
     <string name="picture">चित्र चुनें…</string>
     <string name="appearance">दिखावट</string>

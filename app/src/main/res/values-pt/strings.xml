@@ -109,6 +109,7 @@
     <string name="sort_recent">Usados recentemente</string>
     <string name="delete_confirm">Excluir %1$s?</string>
     <string name="export_done">Backup salvo</string>
+    <string name="export_in_app_folder">Se você desinstalar o app, este arquivo também será excluído. Para mantê-lo, copie-o antes para outra pasta.</string>
     <string name="background">Plano de fundo</string>
     <string name="picture">Escolher uma imagem…</string>
     <string name="appearance">Aparência</string>

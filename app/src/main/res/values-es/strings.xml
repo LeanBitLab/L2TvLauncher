@@ -109,6 +109,7 @@
     <string name="sort_recent">Usadas recientemente</string>
     <string name="delete_confirm">¿Eliminar %1$s?</string>
     <string name="export_done">Copia de seguridad guardada</string>
+    <string name="export_in_app_folder">Si desinstalas la aplicación, este archivo también se elimina. Para conservarlo, cópialo antes en otra carpeta.</string>
     <string name="background">Fondo</string>
     <string name="picture">Elegir una imagen…</string>
     <string name="appearance">Apariencia</string>

@@ -109,6 +109,7 @@
     <string name="sort_recent">최근 사용</string>
     <string name="delete_confirm">%1$s을(를) 삭제할까요?</string>
     <string name="export_done">백업이 저장되었습니다</string>
+    <string name="export_in_app_folder">앱을 제거하면 이 파일도 삭제됩니다. 보관하려면 먼저 다른 폴더에 복사하세요.</string>
     <string name="background">배경</string>
     <string name="picture">사진 선택…</string>
     <string name="appearance">화면 모양</string>

@@ -109,6 +109,7 @@
     <string name="sort_recent">Недавно использованные</string>
     <string name="delete_confirm">Удалить %1$s?</string>
     <string name="export_done">Резервная копия сохранена</string>
+    <string name="export_in_app_folder">Если удалить приложение, этот файл тоже будет удалён. Чтобы сохранить его, сначала скопируйте его в другую папку.</string>
     <string name="background">Фон</string>
     <string name="picture">Выбрать изображение…</string>
     <string name="appearance">Внешний вид</string>

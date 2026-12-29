@@ -109,6 +109,7 @@
     <string name="sort_recent">Usate di recente</string>
     <string name="delete_confirm">Eliminare %1$s?</string>
     <string name="export_done">Backup salvato</string>
+    <string name="export_in_app_folder">Se disinstalli l’app, viene eliminato anche questo file. Per conservarlo, copialo prima in un’altra cartella.</string>
     <string name="background">Sfondo</string>
     <string name="picture">Scegli un\'immagine…</string>
     <string name="appearance">Aspetto</string>

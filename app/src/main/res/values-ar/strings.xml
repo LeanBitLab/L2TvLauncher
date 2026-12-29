@@ -109,6 +109,7 @@
     <string name="sort_recent">المستخدمة مؤخراً</string>
     <string name="delete_confirm">حذف %1$s؟</string>
     <string name="export_done">تم حفظ النسخة الاحتياطية</string>
+    <string name="export_in_app_folder">إذا ألغيت تثبيت التطبيق، فسيُحذف هذا الملف أيضًا. للاحتفاظ به، انسخه أولًا إلى مجلد آخر.</string>
     <string name="background">الخلفية</string>
     <string name="picture">اختيار صورة…</string>
     <string name="appearance">المظهر</string>

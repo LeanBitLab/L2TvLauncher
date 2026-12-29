@@ -109,6 +109,7 @@
     <string name="sort_recent">Son kullanılanlar</string>
     <string name="delete_confirm">%1$s silinsin mi?</string>
     <string name="export_done">Yedek kaydedildi</string>
+    <string name="export_in_app_folder">Uygulamayı kaldırırsanız bu dosya da silinir. Saklamak için önce başka bir klasöre kopyalayın.</string>
     <string name="background">Arka plan</string>
     <string name="picture">Bir resim seç…</string>
     <string name="appearance">Görünüm</string>
