@@ -5,10 +5,11 @@ Keep L2TvLauncher fast and independent. As a community-funded, open-source proje
 ## L2TvLauncher 1.0.1
 
 ### Added
-- **Move category (#10)**: Hold OK on any app and choose "Move category", then move the whole row up or down with the arrows. A frame shows which category is moving.
+- **Move category (#10)**: Hold OK on any app and choose "Move category", then move the whole row up or down with the arrows. A frame shows which category is moving, and stays open at the side where the row goes on.
 
 ### Changed
 - **Clock screensaver**: After 4 hours the clock no longer keeps the TV awake, so the sleep timer of the TV works again.
+- **Smaller download**: 503 KB instead of 533 KB, with the same features.
 - **Opening apps**: Less work is saved to storage each time you open an app.
 
 ### Fixed
