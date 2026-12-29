@@ -1,7 +1,10 @@
 name: Test
 
 # Read-only and without secrets: a pull request can run any code here.
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [master] # its cache of the libraries is the only one that pull requests and tags can share
 
 permissions:
   contents: read
