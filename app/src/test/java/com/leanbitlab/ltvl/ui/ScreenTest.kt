@@ -22,9 +22,12 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.HomeRow
 import com.leanbitlab.ltvl.data.PrefsStore
+import com.leanbitlab.ltvl.data.homeRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -403,5 +406,43 @@ class ScreenTest {
         } finally {
             picture.delete()
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w960dp-h540dp")
+    fun aCategoryIsMovedFromTheHoldMenu() {
+        for ((name, kind) in listOf("tv.one" to Intent.CATEGORY_LEANBACK_LAUNCHER, "phone.one" to Intent.CATEGORY_LAUNCHER)) {
+            val main = ComponentName(name, "$name.Main")
+            shadowOf(app.packageManager).run {
+                addActivityIfNotPresent(main)
+                addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(kind) })
+            }
+        }
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        val list = activity.findViewById<RecyclerView>(R.id.categories)
+        fun rows() = (list.adapter as CategoryAdapter).rows.filterIsInstance<HomeRow.Apps>().map { it.category.name }
+        fun dimmed() = (0 until list.childCount).map { list.getChildAt(it).alpha < 1f }
+        fun settle(done: () -> Boolean) { // the layout is read and saved on another thread
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) } }
+            assertTrue("${rows()} ${dimmed()}", done())
+        }
+        fun press(key: Int) = listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { activity.dispatchKeyEvent(KeyEvent(it, key)) }
+        settle { rows() == listOf("TV Apps", "Non-TV Apps") && list.childCount == 2 }
+
+        val row = (list.adapter as CategoryAdapter).rows.first() as HomeRow.Apps
+        activity.showActions(row.apps.first(), row.category)
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.toString() == app.getString(R.string.move_category) }.performClick()
+        settle { dimmed() == listOf(false, true) }
+        assertEquals(listOf(90f), activity.categoryMoves) // it is the first row: only down
+
+        press(KeyEvent.KEYCODE_DPAD_RIGHT) // moves no app
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        settle { rows() == listOf("Non-TV Apps", "TV Apps") && dimmed() == listOf(true, false) }
+        assertEquals(listOf(270f), activity.categoryMoves)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(listOf(false, false), dimmed())
+        assertEquals(null, activity.moving)
+        assertEquals(listOf("Non-TV Apps", "TV Apps"), (app as LtvApp).db.readLayout().homeRows().map { (it as HomeRow.Apps).category.name })
     }
 }

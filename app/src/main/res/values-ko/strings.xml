@@ -88,6 +88,7 @@
     <string name="favorite">즐겨찾기에 추가</string>
     <string name="unfavorite">즐겨찾기에서 제거</string>
     <string name="move">이동</string>
+    <string name="move_category">카테고리 이동</string>
     <string name="move_hint">방향키로 이동, 완료하려면 OK</string>
     <string name="cannot_open">이 TV에서는 해당 화면을 열 수 없습니다</string>
     <string name="no_hidden_apps">숨겨진 앱 없음</string>

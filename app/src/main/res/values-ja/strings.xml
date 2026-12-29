@@ -88,6 +88,7 @@
     <string name="favorite">お気に入りに追加</string>
     <string name="unfavorite">お気に入りから削除</string>
     <string name="move">移動</string>
+    <string name="move_category">カテゴリを移動</string>
     <string name="move_hint">矢印キーで移動、OKで完了</string>
     <string name="cannot_open">このテレビではその画面を開けません</string>
     <string name="no_hidden_apps">非表示のアプリはありません</string>

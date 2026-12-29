@@ -10,6 +10,7 @@ import com.leanbitlab.ltvl.data.Category
 import com.leanbitlab.ltvl.data.CategoryKind
 import com.leanbitlab.ltvl.data.SortMode
 import com.leanbitlab.ltvl.data.contains
+import com.leanbitlab.ltvl.data.homeRows
 import com.leanbitlab.ltvl.data.toggleFavorite
 import com.leanbitlab.ltvl.data.toggleMember
 import com.leanbitlab.ltvl.data.updateApp
@@ -41,6 +42,9 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
     }
     if (category.sortMode == SortMode.MANUAL && category.kind != CategoryKind.LAST_USED) {
         add(R.string.move) { activity.startMoving(category.id, name) }
+    }
+    if (category.id >= 0 && layout.homeRows().size > 1) { // -1: "All apps", always last
+        add(R.string.move_category) { activity.startMoving(category.id, name, wholeCategory = true) }
     }
     add(R.string.set_banner) { activity.pickBanner(name) }
     if (activity.hasCustomBanner(name)) add(R.string.clear_banner) { activity.clearBanner(name) }

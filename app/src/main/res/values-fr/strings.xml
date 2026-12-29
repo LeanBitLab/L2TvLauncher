@@ -88,6 +88,7 @@
     <string name="favorite">Ajouter aux favoris</string>
     <string name="unfavorite">Retirer des favoris</string>
     <string name="move">Déplacer</string>
+    <string name="move_category">Déplacer la catégorie</string>
     <string name="move_hint">Flèches pour déplacer, OK pour terminer</string>
     <string name="cannot_open">Ce téléviseur ne peut pas ouvrir cet écran</string>
     <string name="no_hidden_apps">Aucune application masquée</string>
