@@ -161,7 +161,7 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
             right.addView(weather, at, params().apply { if (at == 1) { marginStart = marginEnd; marginEnd = 0 } })
         }
         val warnings = prefs.showWeatherWarnings
-        val parsed = if (prefs.showWeather) WeatherReceiver.latest(app)?.let { Weather.parse(it) } else null
+        val parsed = if (prefs.showWeather) WeatherReceiver.latest(app)?.let { (json, at) -> Weather.parse(json, at) } else null
         show(weather, if (prefs.showWeather) (parsed ?: builtinWeather())?.text(activity, activity.locale, prefs.fahrenheit, warnings) else null)
 
         updateBell()
