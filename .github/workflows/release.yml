@@ -104,7 +104,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           curl -fsSL --max-time 30 --retry 3 https://raw.githubusercontent.com/LeanBitLab/LeanType/5ea04dfc31972437bc9e4479eb55d91dd75a8f9a/docs/scripts/telegram_post.py -o "$RUNNER_TEMP/telegram_post.py"
-          python3 "$RUNNER_TEMP/telegram_post.py" --app L2TvLauncher --repo LeanBitLab/L2TvLauncher --version "${GITHUB_REF_NAME#v}" --tagline "Ultra-lightweight open-source Android TV launcher" --notes docs2/release_notes.md
+          python3 "$RUNNER_TEMP/telegram_post.py" --app L2TvLauncher --repo LeanBitLab/L2TvLauncher --version "${GITHUB_REF_NAME#v}" --tagline "Ultra-lightweight open-source Android TV launcher" --notes docs2/release_notes.md --image "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs2/images/telegram_banner.png"
 
       # Same post for Discord. Needs the secret DISCORD_WEBHOOK_URL, does nothing without it.
       - name: Post to Discord
@@ -114,4 +114,4 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           curl -fsSL --max-time 30 --retry 3 https://raw.githubusercontent.com/LeanBitLab/LeanType/5ea04dfc31972437bc9e4479eb55d91dd75a8f9a/docs/scripts/telegram_post.py -o "$RUNNER_TEMP/telegram_post.py"
-          python3 "$RUNNER_TEMP/telegram_post.py" --discord --app L2TvLauncher --repo LeanBitLab/L2TvLauncher --version "${GITHUB_REF_NAME#v}" --tagline "Ultra-lightweight open-source Android TV launcher" --notes docs2/release_notes.md
+          python3 "$RUNNER_TEMP/telegram_post.py" --discord --app L2TvLauncher --repo LeanBitLab/L2TvLauncher --version "${GITHUB_REF_NAME#v}" --tagline "Ultra-lightweight open-source Android TV launcher" --notes docs2/release_notes.md --image "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs2/images/telegram_banner.png"
