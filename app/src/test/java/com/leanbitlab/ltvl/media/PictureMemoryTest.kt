@@ -17,9 +17,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.RealObject
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowNativeBitmap
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 import java.io.File
 import java.io.IOException
+import java.nio.Buffer
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -100,6 +108,28 @@ class PictureMemoryTest {
         wallpaper.delete()
         assertNull(load())
         assertEquals(false, copy.exists())
+    }
+
+    /** Android 9 frees a wrong address, and the app dies, when pixels go into an array buffer that is not at its start (#9). */
+    @Implements(Bitmap::class, callNativeMethodsByDefault = true)
+    class Android9Bitmap : ShadowNativeBitmap() {
+        @RealObject private lateinit var bitmap: Bitmap
+
+        @Implementation
+        protected fun copyPixelsToBuffer(target: Buffer) {
+            check(!target.hasArray() || target.position() == 0) { "Android 9 crashes here" }
+            Shadow.directlyOn<Unit, Bitmap>(bitmap, Bitmap::class.java, "copyPixelsToBuffer", ClassParameter.from(Buffer::class.java, target))
+        }
+    }
+
+    @Test
+    @Config(shadows = [Android9Bitmap::class])
+    fun theWallpaperCopyDoesNotCrashAndroid9() {
+        val cache = RuntimeEnvironment.getApplication().cacheDir
+        val dir = File(cache, "pictures").apply { mkdirs() }
+        picture(160, 90).copyTo(File(dir, "wallpaper"), overwrite = true)
+        assertNotNull(WallpaperLoader(dir, cache).load(false))
+        assertTrue(File(cache, "wallpaper").isFile)
     }
 
     @Test
