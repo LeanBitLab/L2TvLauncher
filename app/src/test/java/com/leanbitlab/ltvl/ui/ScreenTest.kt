@@ -440,7 +440,13 @@ class ScreenTest {
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         settle { rows() == listOf("Non-TV Apps", "TV Apps") && dimmed() == listOf(true, false) }
         assertEquals(listOf(270f), activity.categoryMoves)
+        // The frame around the category stands for the focus, not the card.
+        val card = list.getChildAt(1).findViewById<RecyclerView>(R.id.cards).getChildAt(0).apply { isFocusableInTouchMode = true }
+        assertTrue(card.requestFocus())
+        fun look() = (card.findViewById<View>(R.id.ring).visibility == View.VISIBLE) to (card.translationZ > 0f)
+        assertEquals(false to false, look())
         press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(true to true, look())
         assertEquals(listOf(false, false), dimmed())
         assertEquals(null, activity.moving)
         assertEquals(listOf("Non-TV Apps", "TV Apps"), (app as LtvApp).db.readLayout().homeRows().map { (it as HomeRow.Apps).category.name })

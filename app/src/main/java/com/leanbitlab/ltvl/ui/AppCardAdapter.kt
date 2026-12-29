@@ -84,7 +84,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         decorate(b, host.style)
         b.image.alpha = host.style.iconAlpha
         val style = host.style
-        b.root.setOnFocusChangeListener { v, focused -> lift(v, focused, style) }
+        b.root.setOnFocusChangeListener { v, focused -> lift(v, focused && host.categoryMoves == null, style) }
         b.root.setOnKeyListener { v, code, e -> stepFocus(v, code, e) }
         b.root.setOnClickListener { press(b.frame); host.open(app) }
         b.root.setOnLongClickListener { host.showActions(app, category); true }
@@ -103,14 +103,16 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         reset(holder.binding.root)
     }
 
-    /** The card that is being moved shows where it can go. */
+    /** The card that is being moved shows where it can go. With its whole category, the frame around that does ([MoveFrame]). */
     fun showArrows(holder: CardViewHolder, position: Int) {
         val moving = host.moving == category.id to apps[position].packageName
         val columns = if (category.layoutMode == LayoutMode.GRID) category.gridColumns else apps.size
         val rtl = holder.itemView.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val alone = host.categoryMoves == null
+        holder.binding.ring.visibility = if (moving && !alone) View.INVISIBLE else View.VISIBLE
         holder.binding.frame.overlay.run {
             clear()
-            if (moving) add(MoveArrows(host.categoryMoves ?: movesFrom(position, apps.size, columns, rtl), holder.itemView.resources.displayMetrics.density)
+            if (moving && alone) add(MoveArrows(movesFrom(position, apps.size, columns, rtl), holder.itemView.resources.displayMetrics.density)
                 .apply { setBounds(0, 0, width, height) })
         }
     }
@@ -287,11 +289,11 @@ internal fun movesFrom(position: Int, count: Int, columns: Int, rtl: Boolean): L
 )
 
 /** A round arrow at each edge of the card that it can move across. */
-private class MoveArrows(private val turns: List<Float>, density: Float) : Drawable() {
+internal class MoveArrows(private val turns: List<Float>, density: Float, discColor: Int = 0xCC000000.toInt(), arrowColor: Int = Color.WHITE) : Drawable() {
     private val radius = 12 * density
-    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC000000.toInt() }
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = discColor }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = arrowColor
         style = Paint.Style.STROKE
         strokeWidth = 2 * density
         strokeCap = Paint.Cap.ROUND
@@ -305,7 +307,7 @@ private class MoveArrows(private val turns: List<Float>, density: Float) : Drawa
 
     override fun draw(canvas: Canvas) {
         for (turn in turns) {
-            val reach = (if (turn % 180 == 0f) bounds.width() else bounds.height()) / 2f - radius * 1.25f
+            val reach = (if (turn % 180 == 0f) bounds.width() else bounds.height()) / 2f - radius * EDGE
             canvas.save()
             canvas.translate(bounds.exactCenterX(), bounds.exactCenterY())
             canvas.rotate(turn)
@@ -314,6 +316,14 @@ private class MoveArrows(private val turns: List<Float>, density: Float) : Drawa
             canvas.drawPath(arrow, line)
             canvas.restore()
         }
+    }
+
+    companion object {
+        /** From the edge of the bounds to the middle of an arrow, in radii. */
+        private const val EDGE = 1.25f
+
+        /** The same in dp. */
+        const val INSET = 12 * EDGE
     }
 
     override fun setAlpha(alpha: Int) = Unit

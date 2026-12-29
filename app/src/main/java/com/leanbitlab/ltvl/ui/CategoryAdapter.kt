@@ -1,13 +1,18 @@
 package com.leanbitlab.ltvl.ui
 
 import android.view.animation.DecelerateInterpolator
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Space
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -142,6 +147,48 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
         val reused = !holder.adapter.shows(category.id)
         holder.adapter.submit(category, row.apps, width, height)
         if (reused) holder.binding.cards.scrollToPosition(0) // not where the previous category was
+    }
+}
+
+internal fun ViewGroup.children() = (0 until childCount).map(::getChildAt)
+
+/** While a category is being moved: a frame around it, arrows where it can go, and its place among the categories. */
+internal class MoveFrame(private val host: HomeHost) : RecyclerView.ItemDecoration() {
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCFFFFFF.toInt() }
+
+    override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        val moves = host.categoryMoves ?: return
+        val id = host.moving?.first ?: return
+        val row = parent.children().firstOrNull { (parent.getChildViewHolder(it) as? AppsViewHolder)?.adapter?.shows(id) == true } ?: return
+        val density = parent.resources.displayMetrics.density
+        val accent = host.style.accent
+        line.color = accent
+        line.strokeWidth = 3 * density
+        // A larger radius would cut into the title. Square cards get a square frame.
+        val corner = if (host.style.cornerDp == 0) 0f else (host.style.cornerDp + 8).coerceAtMost(24) * density
+        val side = 8 * density
+        val edge = 2 * density
+        val box = RectF(row.left - side, row.top + edge, row.right + side, row.bottom - edge)
+        canvas.drawRoundRect(box, corner, corner, line)
+
+        // On the line, but never off the screen: a grid can be taller than that.
+        val size = density * 1.3f
+        val inset = MoveArrows.INSET * size
+        MoveArrows(moves, size, accent, if (ColorUtils.calculateLuminance(accent) > 0.4) Color.BLACK else Color.WHITE).run {
+            setBounds(box.left.toInt(), (box.top - inset).coerceAtLeast(0f).toInt(), box.right.toInt(), (box.bottom + inset).coerceAtMost(parent.height.toFloat()).toInt())
+            draw(canvas)
+        }
+
+        val title = (parent.getChildViewHolder(row) as AppsViewHolder).binding.title
+        if (title.visibility != View.VISIBLE) return
+        val ids = (parent.adapter as CategoryAdapter).rows.mapNotNull { (it as? HomeRow.Apps)?.category?.id }.filter { it >= 0 } // -1: "All apps"
+        val rtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        text.textSize = title.textSize
+        text.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        text.setShadowLayer(3 * density, 0f, 0f, Color.BLACK)
+        val x = row.left + if (rtl) title.left - 4 * density else title.right + 4 * density
+        canvas.drawText("${ids.indexOf(id) + 1} / ${ids.size}", x, (row.top + title.top + title.baseline).toFloat(), text)
     }
 }
 
