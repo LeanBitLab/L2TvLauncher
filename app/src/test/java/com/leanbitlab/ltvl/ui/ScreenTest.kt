@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.HomeRow
+import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.data.addCategory
 import com.leanbitlab.ltvl.data.homeRows
@@ -480,6 +481,49 @@ class ScreenTest {
         db.limitTo(1L shl 30)
         activity.edit { it.addCategory("New") }
         settle { "New" in names() }
+    }
+
+    @Test
+    @Config(qualifiers = "w960dp-h540dp")
+    fun theFrameIsOpenWhereARowGoesOn() {
+        for (i in 1..12) shadowOf(app.packageManager).run {
+            val main = ComponentName("tv.app$i", "tv.app.Main")
+            addActivityIfNotPresent(main)
+            addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) })
+        }
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        val list = activity.findViewById<RecyclerView>(R.id.categories)
+        fun first() = (list.adapter as CategoryAdapter).rows.filterIsInstance<HomeRow.Apps>().firstOrNull()
+        fun settle(done: () -> Boolean) {
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) } }
+            assertTrue(done())
+        }
+        fun frame(): android.graphics.RectF {
+            var drawn: android.graphics.RectF? = null
+            val canvas = object : android.graphics.Canvas() {
+                override fun drawRoundRect(rect: android.graphics.RectF, rx: Float, ry: Float, paint: android.graphics.Paint) { drawn = drawn ?: android.graphics.RectF(rect) }
+            }
+            MoveFrame(activity).onDrawOver(canvas, list, RecyclerView.State())
+            return drawn!!
+        }
+        fun show(mode: LayoutMode, apps: Int) {
+            activity.edit { data ->
+                data.copy(
+                    categories = data.categories.map { it.copy(layoutMode = mode) },
+                    apps = data.apps.mapIndexed { i, app -> app.copy(isHidden = i >= apps) },
+                )
+            }
+            settle { first()?.run { category.layoutMode == mode && this.apps.size == apps } == true && list.childCount > 0 }
+            activity.startMoving(first()!!.category.id, first()!!.apps.first().packageName, wholeCategory = true)
+            settle { activity.categoryMoves != null }
+        }
+        settle { first() != null }
+        show(LayoutMode.ROW, 12)
+        assertTrue("${frame()}", frame().left > 0 && frame().right > list.width)
+        show(LayoutMode.ROW, 2) // all on the screen
+        assertTrue("${frame()}", frame().left > 0 && frame().right < list.width)
+        show(LayoutMode.GRID, 12)
+        assertTrue("${frame()}", frame().left > 0 && frame().right < list.width)
     }
 
     @Test

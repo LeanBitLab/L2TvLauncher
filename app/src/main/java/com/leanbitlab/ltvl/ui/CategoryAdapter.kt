@@ -170,7 +170,13 @@ internal class MoveFrame(private val host: HomeHost) : RecyclerView.ItemDecorati
         val side = 8 * density
         val edge = 2 * density
         val box = RectF(row.left - side, row.top + edge, row.right + side, row.bottom - edge)
-        canvas.drawRoundRect(box, corner, corner, line)
+        // Open where the row goes on past the screen: that end of the frame is drawn outside it.
+        val cards = (parent.getChildViewHolder(row) as AppsViewHolder).binding.cards
+        val outside = corner + line.strokeWidth
+        val frame = RectF(box)
+        if (cards.canScrollHorizontally(-1)) frame.left = -outside
+        if (cards.canScrollHorizontally(1)) frame.right = parent.width + outside
+        canvas.drawRoundRect(frame, corner, corner, line)
 
         // On the line, but never off the screen: a grid can be taller than that.
         val size = density * 1.3f
