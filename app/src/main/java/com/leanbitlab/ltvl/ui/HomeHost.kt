@@ -1,7 +1,9 @@
 package com.leanbitlab.ltvl.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.Category
 import com.leanbitlab.ltvl.data.PrefsStore
@@ -54,6 +56,14 @@ fun cardStyle(prefs: PrefsStore) = CardStyle(
 )
 
 private fun accentOf(prefs: PrefsStore) = runCatching { Color.parseColor("#" + prefs.accentColor) }.getOrDefault(Color.WHITE)
+
+/** The categories of a fresh install keep their English names in the layout, where new apps and backups look for them. */
+fun Category.shownName(context: Context): String = when (name) {
+    "TV Apps" -> context.getString(R.string.tv_apps)
+    "Non-TV Apps" -> context.getString(R.string.non_tv_apps)
+    "Favorites" -> context.getString(R.string.favorites)
+    else -> name
+}
 
 interface HomeHost {
     val style: CardStyle

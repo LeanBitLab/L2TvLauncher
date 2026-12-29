@@ -502,7 +502,7 @@ class LauncherActivity : Activity(), HomeHost {
     /** Names of the home rows without Continue Watching, for choosing where it goes. */
     fun rowNames(): List<String> = allRows().mapNotNull {
         when (it) {
-            is HomeRow.Apps -> it.category.name
+            is HomeRow.Apps -> it.category.shownName(this)
             is HomeRow.Gap -> getString(R.string.spacer)
             HomeRow.Clock, is HomeRow.Watch -> null
         }

@@ -69,6 +69,9 @@
     <string name="pick_night_wallpaper">夜の壁紙</string>
     <string name="app_info">アプリ情報</string>
     <string name="all_apps">アプリケーション</string>
+    <string name="tv_apps">TVアプリ</string>
+    <string name="non_tv_apps">非TVアプリ</string>
+    <string name="favorites">お気に入り</string>
     <string name="show_clock">時計</string>
     <string name="time_wallpaper">昼夜の壁紙</string>
     <string name="restore_backup">バックアップをインポート</string>
