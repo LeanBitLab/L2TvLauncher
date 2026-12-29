@@ -1,4 +1,5 @@
-- L2TvLauncher is LTvLauncher rebuilt as a native Android app: it starts faster and uses less memory.
-- The status bar can show weather, TV inputs, a notification bell, the network and data usage.
-- You can set a custom banner for any app and add spacers between rows.
-- The launcher is translated into 15 languages and supports right-to-left layouts.
+- Hold OK on an app and choose "Move category" to move the whole row up or down.
+- Fixed a crash on Android 9 and older when a wallpaper is set.
+- The launcher shows a message instead of crashing when the storage is full.
+- The rain warning names the right day.
+- The clock screensaver lets the TV sleep after 4 hours.
