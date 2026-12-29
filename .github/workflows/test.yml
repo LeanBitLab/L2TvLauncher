@@ -1,0 +1,32 @@
+name: Test
+
+# Read-only and without secrets: a pull request can run any code here.
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+          cache: gradle
+
+      - name: Check translations
+        run: python3 tools/check-strings.py
+
+      - name: Test
+        run: ./gradlew :app:testDebugUnitTest
