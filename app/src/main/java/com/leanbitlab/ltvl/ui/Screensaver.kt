@@ -7,6 +7,8 @@ import android.animation.TimeInterpolator
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.TypedValue
 import android.util.Property
@@ -250,13 +252,25 @@ internal class DriftingClock(context: Context) : FrameLayout(context) {
     }
 }
 
+/** From then on the sleep timer of the TV counts again: a forgotten clock must not keep it on all night. */
+private const val AWAKE_MS = 4 * 60 * 60_000L
+
 class OledScreensaverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (application as LtvApp).evictBitmaps()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        handler.postDelayed(letSleep, AWAKE_MS)
         window.setBackgroundDrawable(null) // the clock's own black covers it
         setContentView(DriftingClock(this))
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val letSleep = Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(letSleep)
+        super.onDestroy()
     }
 
     /** Another app opened on top: the clock would keep animating behind it. */
