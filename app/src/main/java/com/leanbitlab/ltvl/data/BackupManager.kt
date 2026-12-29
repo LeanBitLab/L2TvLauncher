@@ -237,7 +237,7 @@ class BackupManager(private val context: Context, private val db: LtvDbHelper) {
                 Category(
                     id = it.long("id"),
                     name = name,
-                    kind = CategoryKind.entries.find { k -> k.name == it.optString("kind") } ?: kindOf(name),
+                    kind = kindOf(it.optString("kind"), name),
                     layoutMode = LayoutMode.entries.getOrElse(it.optInt("type")) { LayoutMode.GRID },
                     sortMode = SortMode.entries.getOrElse(it.optInt("sort")) { SortMode.MANUAL },
                     columnsCount = it.int("columnsCount"),
@@ -252,5 +252,8 @@ class BackupManager(private val context: Context, private val db: LtvDbHelper) {
         ).withoutDanglingLinks()
     }
 }
+
+/** The stored [kind], or by [name] for one this version does not know. */
+internal fun kindOf(kind: String, name: String) = CategoryKind.entries.find { it.name == kind } ?: kindOf(name)
 
 internal fun kindOf(name: String) = if (name == "Favorites") CategoryKind.FAVORITES else CategoryKind.CUSTOM

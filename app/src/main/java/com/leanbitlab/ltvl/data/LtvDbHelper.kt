@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 
 class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 1) {
@@ -20,40 +21,13 @@ class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 
         Category(
             id = it.getLong(0),
             name = it.getString(1),
-            kind = CategoryKind.valueOf(it.getString(2)),
+            kind = kindOf(it.getString(2), it.getString(1)),
             layoutMode = LayoutMode.valueOf(it.getString(3)),
             sortMode = SortMode.valueOf(it.getString(4)),
             columnsCount = it.getInt(5),
             rowHeightDp = it.getInt(6),
             position = it.getInt(7),
         )
-    }
-
-    fun appsIn(category: Category): List<AppEntry> =
-        readableDatabase.rawQuery(Sql.appsInCategory(category.sortMode), arrayOf(category.id.toString()))
-            .map(::app)
-
-    fun lastUsed(limit: Int): List<AppEntry> =
-        readableDatabase.rawQuery(Sql.LAST_USED, arrayOf(limit.toString())).map(::app)
-
-    /** Adds the traffic since the previous poll to [day], given the since-boot counters. */
-    fun recordUsage(day: Int, bootRx: Long, bootTx: Long) = transaction { db ->
-        // day_key, rx, tx, last_boot_rx, last_boot_tx
-        val last = db.rawQuery(Sql.LATEST_USAGE, null).map { c -> LongArray(5) { c.getLong(it) } }.firstOrNull()
-        val today = db.rawQuery("SELECT rx_bytes, tx_bytes FROM daily_data_usage WHERE day_key = ?", arrayOf(day.toString()))
-            .map { c -> LongArray(2) { c.getLong(it) } }.firstOrNull()
-        val values = ContentValues().apply {
-            put("day_key", day)
-            put("rx_bytes", (today?.get(0) ?: 0) + counterDelta(last?.get(3), bootRx))
-            put("tx_bytes", (today?.get(1) ?: 0) + counterDelta(last?.get(4), bootTx))
-            put("last_boot_rx", bootRx)
-            put("last_boot_tx", bootTx)
-        }
-        db.insertWithOnConflict("daily_data_usage", null, values, SQLiteDatabase.CONFLICT_REPLACE)
-        // The clock was wrong before or is wrong now (a TV boots in 1970): the newest day stays the baseline, so keep its counters current.
-        if (last != null && last[0] > day) {
-            db.execSQL("UPDATE daily_data_usage SET last_boot_rx = ?, last_boot_tx = ? WHERE day_key = ?", arrayOf<Any>(bootRx, bootTx, last[0]))
-        }
     }
 
     fun apps(): List<AppEntry> = readableDatabase.rawQuery(Sql.ALL_APPS, null).map(::app).byName()
@@ -112,6 +86,10 @@ class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 
         }
     }
 
+    fun setLaunched(packageName: String, at: Long) {
+        writableDatabase.update("apps", ContentValues().apply { put("last_launched", at) }, "package_name = ?", arrayOf(packageName))
+    }
+
     fun deleteApps(packageNames: Collection<String>) = transaction { db ->
         packageNames.forEach { db.delete("apps", "package_name = ?", arrayOf(it)) }
     }
@@ -131,9 +109,12 @@ class LtvDbHelper(context: Context) : SQLiteOpenHelper(context, "ltv.db", null, 
         try {
             block(db)
             db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
+        } catch (e: Throwable) {
+            // On a full disk SQLite has already rolled back, and doing it again fails: that must not hide the reason.
+            try { db.endTransaction() } catch (again: SQLiteException) { e.addSuppressed(again) }
+            throw e
         }
+        db.endTransaction()
     }
 
     private fun app(c: Cursor) = AppEntry(

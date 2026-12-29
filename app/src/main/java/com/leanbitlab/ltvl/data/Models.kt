@@ -1,6 +1,6 @@
 package com.leanbitlab.ltvl.data
 
-enum class CategoryKind { FAVORITES, LAST_USED, WATCH_NEXT, CUSTOM }
+enum class CategoryKind { FAVORITES, CUSTOM }
 enum class LayoutMode { ROW, GRID }
 enum class SortMode { MANUAL, ALPHABETICAL, RECENCY }
 

@@ -33,7 +33,6 @@ import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.data.searchPlaces
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.Category
-import com.leanbitlab.ltvl.data.CategoryKind
 import com.leanbitlab.ltvl.data.LayoutData
 import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.data.SortMode
@@ -824,11 +823,9 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 val sizes = if (grid) (4..8).toList() else listOf(80, 93, 100, 110, 130, 150)
                 choice(label(R.string.size), sizes.map { "$it$unit" to { update { if (grid) copy(columnsCount = it) else copy(rowHeightDp = it) } } }, sizes.indexOf(size))
             }
-            if (category.kind != CategoryKind.LAST_USED) {
-                val sorts = listOf(R.string.sort_manual, R.string.sort_name, R.string.sort_recent)
-                item(R.string.sort, value = label(sorts[category.sortMode.ordinal])) {
-                    choice(label(R.string.sort), SortMode.entries.mapIndexed { i, mode -> label(sorts[i]) to { update { copy(sortMode = mode) } } }, category.sortMode.ordinal)
-                }
+            val sorts = listOf(R.string.sort_manual, R.string.sort_name, R.string.sort_recent)
+            item(R.string.sort, value = label(sorts[category.sortMode.ordinal])) {
+                choice(label(R.string.sort), SortMode.entries.mapIndexed { i, mode -> label(sorts[i]) to { update { copy(sortMode = mode) } } }, category.sortMode.ordinal)
             }
             item(R.string.delete) {
                 panel(category.name) {
@@ -953,8 +950,6 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         })
     }
 
-    private fun backupDir() = activity.backupDir()
-
     private fun export() {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val name = "ltv_backup_$stamp.json"
@@ -966,9 +961,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         } catch (_: ActivityNotFoundException) {
             // Many TVs have no file picker: save into the app's own folder.
         }
-        val file = File(backupDir(), name)
-        val result = runCatching { file.outputStream().use { activity.backup().export(it) } }
-        toast(if (result.isSuccess) file.path else activity.getString(R.string.export_failed))
+        activity.export(File(activity.backupDir(), name))
     }
 
     private fun toast(message: String) = Toast.makeText(activity, message, Toast.LENGTH_LONG).show()

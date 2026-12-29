@@ -30,17 +30,16 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
 
     add(R.string.open) { activity.open(app) }
     add(if (favorite) R.string.unfavorite else R.string.favorite) { activity.edit { it.toggleFavorite(name) } }
-    if (layout.categories.any { it.kind != CategoryKind.LAST_USED }) {
+    if (layout.categories.isNotEmpty()) {
         add(R.string.add_to_category) {
             menu(activity, activity.getString(R.string.add_to_category), activity.layout.categories
-                .filter { it.kind != CategoryKind.LAST_USED }
                 .map { target ->
                     val mark = if (activity.layout.contains(target.id, name)) "✓ " else ""
                     (mark + target.name) to { activity.edit { it.toggleMember(target.id, name) } }
                 })
         }
     }
-    if (category.sortMode == SortMode.MANUAL && category.kind != CategoryKind.LAST_USED) {
+    if (category.sortMode == SortMode.MANUAL) {
         add(R.string.move) { activity.startMoving(category.id, name) }
     }
     if (category.id >= 0 && layout.homeRows().size > 1) { // -1: "All apps", always last

@@ -12,6 +12,7 @@
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
     <string name="cannot_open">This TV cannot open that screen</string>
+    <string name="save_failed">Cannot save. The storage may be full</string>
     <string name="all_apps">Apps</string>
     <string name="theme">Themes</string>
     <string name="accent">Accent Color</string>
