@@ -42,16 +42,19 @@ data class Weather(val tempC: Double?, val warning: Warning?) {
             return if (n % 1.0 == 0.0) Math.rint(c) else c
         }
 
-        fun parse(json: String, today: Calendar = Calendar.getInstance()): Weather? = runCatching {
+        /** [receivedAt]: when the broadcast came, less than a day ago. Its forecasts begin with the day after that. */
+        fun parse(json: String, receivedAt: Long, now: Long = System.currentTimeMillis()): Weather? = runCatching {
             val root = JSONObject(json)
             val forecasts = root.optJSONArray("forecasts")
             var warning: Warning? = null
-            for (i in 0 until minOf(forecasts?.length() ?: 0, 7)) {
+            val first = if (dayKey(receivedAt) < dayKey(now)) 0 else 1 // yesterday's "tomorrow" is today
+            val weekday = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.DAY_OF_WEEK)
+            for (i in 0 until minOf(forecasts?.length() ?: 0, 7 - first)) { // a week ahead has the name of today
                 val day = forecasts!!.optJSONObject(i) ?: continue
                 val code = if (day.has("conditionCode")) day.optInt("conditionCode") else continue
                 val kind = when (code) { in RAIN -> R.string.weather_rain; in SNOW -> R.string.weather_snow; in STORM -> R.string.weather_storm; else -> continue }
                 val chance = day.optInt("precipProbability", 0).takeIf { it > 0 }
-                warning = Warning(kind, chance, i, (today.get(Calendar.DAY_OF_WEEK) - 1 + i) % 7 + 1)
+                warning = Warning(kind, chance, first + i, (weekday - 1 + first + i) % 7 + 1)
                 break
             }
             Weather(temp(root.opt("currentTemp")), warning)

@@ -23,10 +23,11 @@ class WeatherReceiver : BroadcastReceiver() {
         private const val MAX_AGE = 24 * 60 * 60_000L
         private const val MAX_JSON = 64 * 1024
 
-        /** Null once the sender has been silent for a day, so that the chosen city takes over. */
-        fun latest(context: Context, now: Long = System.currentTimeMillis()): String? {
+        /** The JSON and when it came. Null once the sender has been silent for a day, so that the chosen city takes over. */
+        fun latest(context: Context, now: Long = System.currentTimeMillis()): Pair<String, Long>? {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            return prefs.getString(KEY, null)?.takeIf { abs(now - prefs.getLong(KEY_AT, 0)) < MAX_AGE }
+            val at = prefs.getLong(KEY_AT, 0)
+            return prefs.getString(KEY, null)?.takeIf { abs(now - at) < MAX_AGE }?.let { it to at }
         }
 
         /** A newly chosen city shows at once. The next broadcast wins again. */
