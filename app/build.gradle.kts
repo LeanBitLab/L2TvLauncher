@@ -70,7 +70,6 @@ android {
 dependencies {
     implementation("androidx.core:core:1.16.0") // last line with minSdk 21
     implementation("androidx.recyclerview:recyclerview:1.4.0")
-    implementation("androidx.tvprovider:tvprovider:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     testImplementation("junit:junit:4.13.2")
