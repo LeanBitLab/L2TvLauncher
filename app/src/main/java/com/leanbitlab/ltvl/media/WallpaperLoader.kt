@@ -99,13 +99,15 @@ class WallpaperLoader(private val dir: File, private val cacheDir: File) {
 
     private fun writeCopy(file: File, bitmap: Bitmap) {
         if (bitmap.config != Bitmap.Config.RGB_565 && bitmap.config != Bitmap.Config.ARGB_8888) return
-        val data = ByteBuffer.allocate(HEADER + bitmap.byteCount)
-        data.putLong(file.lastModified()).putLong(file.length()).putInt(bitmap.width).putInt(bitmap.height)
+        val header = ByteBuffer.allocate(HEADER)
+        header.putLong(file.lastModified()).putLong(file.length()).putInt(bitmap.width).putInt(bitmap.height)
             .putInt(if (bitmap.config == Bitmap.Config.RGB_565) 1 else 0).putInt(if (bitmap.hasAlpha()) 1 else 0)
-        bitmap.copyPixelsToBuffer(data)
+        // A buffer of their own: up to Android 9, copying to a later place in an array crashes the app.
+        val pixels = ByteBuffer.allocate(bitmap.byteCount)
+        bitmap.copyPixelsToBuffer(pixels)
         try {
             replaceFile(copy(file), cacheDir) { part ->
-                part.outputStream().use { it.write(data.array()); it.fd.sync() }
+                part.outputStream().use { it.write(header.array()); it.write(pixels.array()); it.fd.sync() }
             }
         } catch (e: IOException) {
             Log.w("Pictures", "No wallpaper copy", e) // a full disk only costs the faster start
