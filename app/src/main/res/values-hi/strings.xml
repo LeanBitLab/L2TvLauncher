@@ -91,6 +91,7 @@
     <string name="move_category">श्रेणी स्थानांतरित करें</string>
     <string name="move_hint">तीर कुंजियों से स्थानांतरित करें, पूरा होने पर OK दबाएं</string>
     <string name="cannot_open">यह टीवी वह स्क्रीन नहीं खोल सकता</string>
+    <string name="save_failed">सेव नहीं हो सका। स्टोरेज भरा हो सकता है</string>
     <string name="no_hidden_apps">कोई छिपा हुआ ऐप नहीं</string>
     <string name="export_failed">बैकअप विफल रहा</string>
     <string name="restore_confirm">क्या आप वाकई बैकअप आयात करना चाहते हैं? यह आपकी वर्तमान सेटिंग्स और लेआउट को ओवरराइट कर देगा।</string>

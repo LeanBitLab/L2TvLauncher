@@ -1,5 +1,6 @@
 package com.leanbitlab.ltvl.data
 
+import android.database.sqlite.SQLiteFullException
 import android.database.sqlite.SQLiteConstraintException
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,11 +31,9 @@ class LtvDbHelperTest {
     )
 
     @Test
-    fun layoutRoundTripsAndSorts() {
+    fun layoutRoundTrips() {
         db.replaceLayout(layout)
         assertEquals(listOf(category), db.categories())
-        assertEquals(listOf("b", "a"), db.appsIn(category).map { it.packageName })
-        assertEquals(listOf("a", "b"), db.lastUsed(10).map { it.packageName })
         assertEquals(layout.spacers, db.readLayout().spacers)
     }
 
@@ -55,6 +54,18 @@ class LtvDbHelperTest {
     }
 
     @Test
+    fun aFullDiskIsReportedAsSuchAndLosesNothing() {
+        db.replaceLayout(layout)
+        db.limitTo(1)
+        val large = layout.copy(categories = listOf(category.copy(name = "x".repeat(500_000))))
+        assertThrows(SQLiteFullException::class.java) { db.replaceLayout(large) }
+        assertEquals(listOf(category), db.categories())
+        db.limitTo(1L shl 30)
+        db.replaceLayout(large) // space was freed
+        assertEquals(500_000, db.readLayout().categories.single().name.length)
+    }
+
+    @Test
     fun badLayoutLeavesTheOldOne() {
         db.replaceLayout(layout)
         val broken = layout.copy(categoryApps = listOf(CategoryApp(1, "missing", 0)))
@@ -63,23 +74,23 @@ class LtvDbHelperTest {
     }
 
     @Test
-    fun usageAccumulatesAcrossDaysAndReboot() {
-        db.recordUsage(20261231, 100, 10)
-        db.recordUsage(20261231, 150, 15)
-        db.recordUsage(20270101, 40, 4) // new day, counters reset by a reboot
-        val rows = db.readableDatabase.rawQuery(
-            "SELECT rx_bytes, tx_bytes FROM daily_data_usage ORDER BY day_key", null,
-        ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getLong(1)) } }
-        assertEquals(listOf(50L to 5L, 40L to 4L), rows)
+    fun aLaunchChangesOnlyThatApp() {
+        db.replaceLayout(layout)
+        db.setLaunched("b", 99)
+        db.setLaunched("gone", 99) // uninstalled a moment ago
+        assertEquals(layout.copy(apps = layout.apps.map { if (it.packageName == "b") it.copy(lastLaunched = 99) else it }), db.readLayout())
     }
 
     @Test
-    fun usageSurvivesAWrongClock() {
-        db.recordUsage(20261231, 100, 10)
-        db.recordUsage(20261223, 150, 15) // the clock was a week ahead and is corrected
-        db.recordUsage(20261223, 170, 17)
-        val rx = db.readableDatabase.rawQuery("SELECT rx_bytes FROM daily_data_usage WHERE day_key = 20261223", null)
-            .use { c -> c.moveToFirst(); c.getLong(0) }
-        assertEquals(70L, rx)
+    fun anUnknownKindOfCategoryIsACustomOne() {
+        db.replaceLayout(layout)
+        db.writableDatabase.execSQL("UPDATE categories SET kind = 'LAST_USED', name = 'Recent'") // 1.0.0 took it from an edited backup
+        assertEquals(listOf(category.copy(name = "Recent", kind = CategoryKind.CUSTOM)), db.categories())
     }
+}
+
+/** The database can grow to [bytes] at most: with less than it has now, the disk is as good as full. */
+internal fun LtvDbHelper.limitTo(bytes: Long) = writableDatabase.run {
+    beginTransaction() // the limit belongs to one connection, this is the one that writes
+    try { setMaximumSize(bytes) } finally { endTransaction() }
 }

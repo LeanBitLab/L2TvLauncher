@@ -138,10 +138,6 @@ class LayoutEditsTest {
         val unchecked = fresh.toggleMember(fresh.category("TV Apps").id, "b")
         assertEquals(listOf("b"), unchecked.looseApps().map { it.packageName })
         assertEquals(emptyList<AppEntry>(), unchecked.updateApp("b") { it.copy(isHidden = true) }.looseApps())
-        // Last used is no place of its own: apps drop out of it.
-        val used = unchecked.copy(categories = unchecked.categories + unchecked.category("TV Apps").copy(id = 9, kind = CategoryKind.LAST_USED))
-            .toggleMember(9, "b")
-        assertEquals(listOf("b"), used.looseApps().map { it.packageName })
         assertEquals(emptyList<AppEntry>(), unchecked.placeNewApps(listOf("b")).looseApps())
     }
 

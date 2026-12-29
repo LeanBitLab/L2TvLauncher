@@ -91,6 +91,7 @@
     <string name="move_category">העברת קטגוריה</string>
     <string name="move_hint">מקשי החצים להזזה, אישור לסיום</string>
     <string name="cannot_open">הטלוויזיה הזו לא יכולה לפתוח את המסך הזה</string>
+    <string name="save_failed">לא ניתן לשמור. ייתכן שהאחסון מלא</string>
     <string name="no_hidden_apps">אין אפליקציות מוסתרות</string>
     <string name="export_failed">הגיבוי נכשל</string>
     <string name="restore_confirm">האם אתה בטוח שברצונך לייבא את הגיבוי? פעולה זו תחליף את ההגדרות והפריסה הנוכחיות שלך.</string>

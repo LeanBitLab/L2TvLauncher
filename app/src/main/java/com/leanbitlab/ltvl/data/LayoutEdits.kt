@@ -14,17 +14,11 @@ sealed interface HomeRow {
     data object Clock : HomeRow
 }
 
-private const val LAST_USED_LIMIT = 10
-
 /** By name as a reader expects it: "É" beside "E", not after "Z". */
 fun List<AppEntry>.byName(): List<AppEntry> = sortedWith(compareBy(Collator.getInstance()) { it.displayName })
 
 fun LayoutData.appsIn(category: Category): List<AppEntry> {
     val byName = apps.associateBy { it.packageName }
-    if (category.kind == CategoryKind.LAST_USED) {
-        return apps.filter { !it.isHidden && it.lastLaunched > 0 }
-            .sortedByDescending { it.lastLaunched }.take(LAST_USED_LIMIT)
-    }
     val members = categoryApps.filter { it.categoryId == category.id }.sortedBy { it.position }
         .mapNotNull { byName[it.packageName] }.filter { !it.isHidden }
     return when (category.sortMode) {
@@ -34,9 +28,9 @@ fun LayoutData.appsIn(category: Category): List<AppEntry> {
     }
 }
 
-/** Visible apps in no category. "Last used" does not count: apps drop out of it. */
+/** Visible apps in no category. */
 fun LayoutData.looseApps(): List<AppEntry> {
-    val real = categories.filter { it.kind != CategoryKind.LAST_USED }.mapTo(HashSet()) { it.id }
+    val real = categories.mapTo(HashSet()) { it.id }
     val placed = categoryApps.filter { it.categoryId in real }.mapTo(HashSet()) { it.packageName }
     return apps.filter { !it.isHidden && it.packageName !in placed }
 }
@@ -151,7 +145,7 @@ fun LayoutData.toggleFavorite(packageName: String): LayoutData {
  */
 fun LayoutData.moveApp(categoryId: Long, packageName: String, step: Int, skip: Set<String> = emptySet()): LayoutData {
     val category = categories.find { it.id == categoryId } ?: return this
-    if (category.sortMode != SortMode.MANUAL || category.kind == CategoryKind.LAST_USED) return this
+    if (category.sortMode != SortMode.MANUAL) return this
     val visible = appsIn(category).map { it.packageName }.filterNot { it in skip }
     val from = visible.indexOf(packageName)
     if (from < 0) return this

@@ -23,13 +23,17 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.provider.Settings
 import android.content.pm.PackageManager
+import android.database.sqlite.SQLiteCantOpenDatabaseException
+import android.database.sqlite.SQLiteDiskIOException
+import android.database.sqlite.SQLiteException
+import android.database.sqlite.SQLiteFullException
 import androidx.annotation.RequiresApi
 import com.leanbitlab.ltvl.data.WATCH_PERMISSION
-import com.leanbitlab.ltvl.system.WeatherReceiver
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.SoundEffectConstants
@@ -41,27 +45,22 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.ConfigurationCompat
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
-import com.leanbitlab.ltvl.data.BackupManager
 import com.leanbitlab.ltvl.data.Category
-import com.leanbitlab.ltvl.media.IconLoader
-import com.leanbitlab.ltvl.media.replaceFile
 import com.leanbitlab.ltvl.data.CategoryKind
 import com.leanbitlab.ltvl.data.HomeRow
 import com.leanbitlab.ltvl.data.LayoutData
 import com.leanbitlab.ltvl.data.LayoutMode
+import com.leanbitlab.ltvl.data.LtvDbHelper
 import com.leanbitlab.ltvl.data.SortMode
 import com.leanbitlab.ltvl.data.homeRows
 import com.leanbitlab.ltvl.data.moveApp
 import com.leanbitlab.ltvl.data.moveCategoryOnHome
 import com.leanbitlab.ltvl.data.looseApps
 import com.leanbitlab.ltvl.data.placeNewApps
-import com.leanbitlab.ltvl.data.updateApp
 import com.leanbitlab.ltvl.data.withDefaultCategories
 import com.leanbitlab.ltvl.databinding.ActivityLauncherBinding
 import kotlinx.coroutines.MainScope
@@ -72,7 +71,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.leanbitlab.ltvl.system.launchIntent
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -82,11 +80,12 @@ private const val IDLE_SCREENSAVER_MS = 10 * 60 * 1000L
 private const val AMBIENT_CHECK_MS = 1500L
 
 class LauncherActivity : Activity(), HomeHost {
-    private val app by lazy { application as LtvApp }
+    val app by lazy { application as LtvApp }
     private lateinit var views: ActivityLauncherBinding
     private val categories by lazy { CategoryAdapter(this) }
     private val homeLayout by lazy { HomeLayoutManager(this, categories::firstRowBelowClock) }
-    private var drawer: SettingsDrawer? = null
+    var drawer: SettingsDrawer? = null
+        private set
 
     override val scope = MainScope()
     override val icons get() = app.iconLoader
@@ -294,7 +293,7 @@ class LauncherActivity : Activity(), HomeHost {
 
     /** Brings the database in line with the installed apps, then redraws. */
     suspend fun sync(onlyIfChanged: Boolean = false) {
-        val changed = withContext(app.dbDispatcher) {
+        val changed = save {
             val known = app.db.apps().mapTo(HashSet()) { it.packageName }
             val changed = app.apps.refresh()
             val data = app.db.readLayout()
@@ -311,7 +310,7 @@ class LauncherActivity : Activity(), HomeHost {
             }
             changed
         }
-        if (onlyIfChanged && !changed) return
+        if (onlyIfChanged && changed == false) return
         style = cardStyle(app.prefs)
         reload()
     }
@@ -332,9 +331,22 @@ class LauncherActivity : Activity(), HomeHost {
     /** Applies a layout change and redraws. */
     fun edit(change: (LayoutData) -> LayoutData) { editJob(change) }
 
-    private fun editJob(change: (LayoutData) -> LayoutData) = scope.launch {
-        withContext(app.dbDispatcher) { app.db.replaceLayout(change(app.db.readLayout())) }
+    private fun editJob(change: (LayoutData) -> LayoutData) = write { it.replaceLayout(change(it.readLayout())) }
+
+    private fun write(change: (LtvDbHelper) -> Unit) = scope.launch {
+        save { change(app.db) }
         reload()
+    }
+
+    /** Runs [write] on the database thread. On a TV with full storage it says so and returns null: a crash here would repeat at every start. */
+    private suspend fun <T : Any> save(write: () -> T): T? = try {
+        withContext(app.dbDispatcher) { write() }
+    } catch (e: SQLiteException) {
+        // Anything else is a mistake of ours.
+        if (e !is SQLiteFullException && e !is SQLiteDiskIOException && e !is SQLiteCantOpenDatabaseException) throw e
+        Log.e("LauncherActivity", "Cannot save the layout", e)
+        Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show()
+        null
     }
 
     private var moveJob: Job? = null
@@ -434,7 +446,7 @@ class LauncherActivity : Activity(), HomeHost {
         if (!tryStart(intent)) return
         rememberCard()
         val now = System.currentTimeMillis()
-        edit { data -> data.updateApp(app.packageName) { it.copy(lastLaunched = now) } }
+        write { it.setLaunched(app.packageName, now) }
     }
 
     override fun showActions(app: AppEntry, category: Category) = showAppActions(this, app, category)
@@ -567,7 +579,7 @@ class LauncherActivity : Activity(), HomeHost {
         false
     }
 
-    private fun failed(): Boolean {
+    fun failed(): Boolean {
         Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_SHORT).show()
         return false
     }
@@ -784,7 +796,7 @@ class LauncherActivity : Activity(), HomeHost {
     private var wallpaperJob: Job? = null
     private var wallpaperShown = ""
 
-    private fun loadWallpaper() {
+    fun loadWallpaper() {
         val backdrop = BACKDROPS.find { it.id == app.prefs.gradientId } ?: BACKDROPS.first()
         val gradient = backdrop.drawable(resources.displayMetrics)
         val timeBased = app.prefs.timeBasedWallpaper
@@ -800,8 +812,6 @@ class LauncherActivity : Activity(), HomeHost {
         }
     }
 
-    fun backup() = BackupManager(this, app.db)
-
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         val uri = data?.data ?: return
@@ -814,124 +824,11 @@ class LauncherActivity : Activity(), HomeHost {
         }
     }
 
-    /** A gradient replaces any picture, which would otherwise stay on top of it. */
-    fun setBackdrop(id: String) {
-        File(filesDir, "wallpaper").delete() // the day and night pictures stay for when that mode is turned on again
-        app.prefs.gradientId = id
-        app.prefs.timeBasedWallpaper = false
-        app.wallpaper.release()
-        loadWallpaper()
-    }
-
-    private var bannerFor: String? = null
-
-    fun pickBanner(packageName: String) {
-        bannerFor = packageName
-        val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-        @Suppress("DEPRECATION")
-        try {
-            startActivityForResult(pick, REQUEST_BANNER)
-        } catch (_: ActivityNotFoundException) {
-            failed()
-        }
-    }
-
-    /** Blocks. Copies the picked picture to [to], and throws if it cannot be shown. */
-    private fun copyPicture(uri: Uri, to: File): Bitmap {
-        (contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open"))
-            .use { input -> to.outputStream().use { input.copyTo(it) } }
-        return IconLoader.decode(to) ?: throw java.io.IOException("Not an image")
-    }
-
-    private fun setBanner(packageName: String, uri: Uri) {
-        scope.launch {
-            val saved = withContext(app.iconDispatcher) {
-                runCatching {
-                    val target = File(filesDir, "custom_banner_${packageName.replace(Regex("[^a-zA-Z0-9._-]"), "_")}.png")
-                    replaceFile(target, cacheDir) { part ->
-                        val bitmap = copyPicture(uri, part)
-                        check(part.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) })
-                    }
-                    app.prefs.setCustomBanner(packageName, target.path)
-                }
-            }
-            if (saved.isFailure) failed() else bannersChanged(packageName)
-        }
-    }
-
-    fun hasCustomBanner(packageName: String) = app.prefs.customBanner(packageName) != null
-
-    fun clearBanner(packageName: String) {
-        // Only our own copy: the stored path is a setting, never trusted to point elsewhere.
-        app.prefs.customBanner(packageName)?.let { File(it).takeIf { f -> f.canonicalFile.parentFile == filesDir.canonicalFile }?.delete() }
-        app.prefs.setCustomBanner(packageName, null)
-        bannersChanged(packageName)
-    }
-
-    private fun bannersChanged(packageName: String) {
-        app.iconLoader.forget(packageName)
-        restyle() // rebinds every card
-    }
+    /** The app the next picked picture is a banner for. */
+    var bannerFor: String? = null
 
     /** The wallpaper file the next picked picture is saved as: "wallpaper", "wallpaper_day" or "wallpaper_night". */
-    private var pictureTarget = "wallpaper"
-
-    fun pickPicture(target: String) {
-        pictureTarget = target
-        val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-        @Suppress("DEPRECATION")
-        try {
-            startActivityForResult(pick, REQUEST_PICTURE)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun setPicture(uri: Uri) {
-        val target = pictureTarget
-        scope.launch {
-            val result = withContext(app.iconDispatcher) {
-                runCatching { replaceFile(File(filesDir, target), cacheDir) { copyPicture(uri, it).recycle() } }
-            }
-            if (result.isFailure) { failed(); return@launch } // the old picture and mode stay
-            if (target == "wallpaper") app.prefs.timeBasedWallpaper = false
-            app.wallpaper.release()
-            loadWallpaper()
-        }
-    }
-
-    private fun export(uri: Uri) {
-        scope.launch {
-            val result = withContext(app.dbDispatcher) {
-                runCatching {
-                    (contentResolver.openOutputStream(uri) ?: throw java.io.IOException("Cannot write"))
-                        .use { backup().export(it) }
-                }
-            }
-            val message = if (result.isSuccess) R.string.export_done else R.string.export_failed
-            Toast.makeText(this@LauncherActivity, message, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    fun backupDir(): File = getExternalFilesDir(null) ?: filesDir
-
-    fun pickBackup() {
-        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-        try {
-            @Suppress("DEPRECATION")
-            startActivityForResult(pick, REQUEST_RESTORE)
-        } catch (_: ActivityNotFoundException) {
-            // Many TVs have no file picker: offer the files in the app's own folder.
-            val files = backupDir().listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedByDescending { it.name }
-            if (files.isEmpty()) {
-                Toast.makeText(this, getString(R.string.no_backups, backupDir().path), Toast.LENGTH_LONG).show()
-            } else {
-                val entries = files.map { file -> file.name to { confirmRestore { file.inputStream() } } }
-                val open = drawer?.takeIf { it.isOpen }
-                if (open != null) open.pick(getString(R.string.restore_backup), entries) else menu(this, getString(R.string.restore_backup), entries)
-            }
-        }
-    }
+    var pictureTarget = "wallpaper"
 
     private var resumed = false
     private var noticesReady = false
@@ -980,26 +877,6 @@ class LauncherActivity : Activity(), HomeHost {
             listOf(getString(R.string.restore_backup) to { pickBackup() }, getString(android.R.string.cancel) to {}),
             getString(R.string.import_offer))
         return true
-    }
-
-    private fun confirmRestore(open: () -> java.io.InputStream) = menu(this, getString(R.string.restore_backup),
-        listOf(getString(R.string.restore_backup) to { restore(open) }, getString(android.R.string.cancel) to {}),
-        getString(R.string.restore_confirm))
-
-    fun restore(open: () -> java.io.InputStream) {
-        scope.launch {
-            val result = withContext(app.dbDispatcher) {
-                runCatching { open().use { backup().import(it) } }
-            }
-            val message = if (result.isSuccess) R.string.restore_done else R.string.restore_failed
-            Toast.makeText(this@LauncherActivity, message, Toast.LENGTH_LONG).show()
-            if (result.isSuccess) {
-                app.prefs.defaultsCreated = true
-                app.askBackdrop = true
-                if (app.prefs.place != null) WeatherReceiver.clear(this@LauncherActivity)
-                recreate() // applies the language and Continue Watching too; onCreate scans the apps
-            }
-        }
     }
 }
 

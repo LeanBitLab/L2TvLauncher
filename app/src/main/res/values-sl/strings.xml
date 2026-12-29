@@ -91,6 +91,7 @@
     <string name="move_category">Premakni kategorijo</string>
     <string name="move_hint">Smerne tipke za premik, OK za dokončanje</string>
     <string name="cannot_open">Ta televizor ne more odpreti tega zaslona</string>
+    <string name="save_failed">Shranjevanje ni mogoče. Shramba je morda polna</string>
     <string name="no_hidden_apps">Ni skritih aplikacij</string>
     <string name="export_failed">Varnostno kopiranje ni uspelo</string>
     <string name="restore_confirm">Ali ste prepričani, da želite uvoziti varnostno kopijo? To bo prepisalo vaše trenutne nastavitve in postavitev.</string>

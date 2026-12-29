@@ -91,6 +91,7 @@
     <string name="move_category">카테고리 이동</string>
     <string name="move_hint">방향키로 이동, 완료하려면 OK</string>
     <string name="cannot_open">이 TV에서는 해당 화면을 열 수 없습니다</string>
+    <string name="save_failed">저장할 수 없습니다. 저장공간이 가득 찼을 수 있습니다</string>
     <string name="no_hidden_apps">숨겨진 앱 없음</string>
     <string name="export_failed">백업 실패</string>
     <string name="restore_confirm">백업을 가져오시겠습니까? 현재 설정 및 레이아웃을 덮어씁니다.</string>

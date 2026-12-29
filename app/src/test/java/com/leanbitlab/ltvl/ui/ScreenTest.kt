@@ -6,6 +6,7 @@ import android.content.pm.ResolveInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.ActivityInfo
 import android.content.IntentFilter
+import android.content.pm.PackageInfo
 import android.content.Intent
 import android.content.ComponentName
 import android.net.ConnectivityManager
@@ -27,7 +28,10 @@ import com.leanbitlab.ltvl.LtvApp
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.HomeRow
 import com.leanbitlab.ltvl.data.PrefsStore
+import com.leanbitlab.ltvl.data.addCategory
 import com.leanbitlab.ltvl.data.homeRows
+import com.leanbitlab.ltvl.data.limitTo
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -406,6 +410,76 @@ class ScreenTest {
         } finally {
             picture.delete()
         }
+    }
+
+    @Test
+    fun aBackupIsSavedWholeOrNotAtAll() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        fun message(export: () -> Unit): String? {
+            ShadowToast.reset()
+            export()
+            repeat(200) { if (ShadowToast.getTextOfLatestToast() == null) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
+            return ShadowToast.getTextOfLatestToast()
+        }
+        fun save(name: String) = message { activity.export(java.io.File(activity.backupDir(), name)) }
+        val picked = android.net.Uri.parse("content://files/picked.json") // chosen in a file picker
+        val stream = java.io.ByteArrayOutputStream()
+        shadowOf(app.contentResolver).registerOutputStream(picked, stream)
+        assertEquals(app.getString(R.string.export_done), message { activity.export(picked) })
+        assertTrue(stream.toString().trimEnd().endsWith("}"))
+        val good = java.io.File(activity.backupDir(), "good.json")
+        assertEquals(good.path, save("good.json"))
+        assertTrue(good.readText().trimEnd().endsWith("}"))
+        java.io.File(activity.backupDir(), "taken.json/file").mkdirs() // nothing can be saved under this name
+        assertEquals(app.getString(R.string.export_failed), save("taken.json"))
+        assertEquals(setOf("good.json", "taken.json"), activity.backupDir().list()!!.toSet())
+    }
+
+    @Test
+    fun theClockLetsTheTvSleepInTheEnd() {
+        val clock = Robolectric.buildActivity(OledScreensaverActivity::class.java).create().get()
+        fun awake() = clock.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(3))
+        assertTrue(awake())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(2))
+        assertFalse(awake())
+    }
+
+    @Test
+    fun fullStorageIsReportedInsteadOfCrashing() {
+        val db = (app as LtvApp).db
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        fun settle(done: () -> Boolean) {
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
+            assertTrue(done())
+        }
+        fun reported() = ShadowToast.getTextOfLatestToast() == app.getString(R.string.save_failed)
+        fun names() = activity.layout.categories.map { it.name }
+        activity.edit { it.addCategory("Old") }
+        settle { "Old" in names() }
+        val before = names()
+
+        db.limitTo(1)
+        activity.edit { it.addCategory("x".repeat(500_000)) }
+        settle(::reported)
+        assertEquals(before, names())
+
+        ShadowToast.reset()
+        for (i in 1..50) shadowOf(app.packageManager).run { // the scan at the start finds apps and cannot save them
+            val main = ComponentName("tv.new$i", "tv.new.Main")
+            installPackage(PackageInfo().apply {
+                packageName = main.packageName
+                applicationInfo = ApplicationInfo().apply { packageName = main.packageName; nonLocalizedLabel = "x".repeat(1000) }
+            })
+            addActivityIfNotPresent(main)
+            addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) })
+        }
+        activity.scope.launch { activity.sync() }
+        settle(::reported)
+
+        db.limitTo(1L shl 30)
+        activity.edit { it.addCategory("New") }
+        settle { "New" in names() }
     }
 
     @Test

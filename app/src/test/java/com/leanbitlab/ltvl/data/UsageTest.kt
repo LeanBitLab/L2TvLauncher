@@ -11,11 +11,4 @@ class UsageTest {
         assertEquals(20261231, dayKey(millis, TimeZone.getTimeZone("UTC")))
         assertEquals(20270101, dayKey(millis, TimeZone.getTimeZone("Asia/Kolkata")))
     }
-
-    @Test
-    fun counterDeltaHandlesFirstPollAndReboot() {
-        assertEquals(0, counterDelta(null, 500))
-        assertEquals(200, counterDelta(300, 500))
-        assertEquals(40, counterDelta(500, 40))
-    }
 }
