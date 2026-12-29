@@ -9,7 +9,7 @@ Keep L2TvLauncher fast and independent. As a community-funded, open-source proje
 
 ### Changed
 - **Clock screensaver**: After 4 hours the clock no longer keeps the TV awake, so the sleep timer of the TV works again.
-- **Smaller download**: 503 KB instead of 533 KB, with the same features.
+- **Smaller download**: 501 KB instead of 533 KB, with the same features.
 - **Opening apps**: Less work is saved to storage each time you open an app.
 
 ### Fixed
