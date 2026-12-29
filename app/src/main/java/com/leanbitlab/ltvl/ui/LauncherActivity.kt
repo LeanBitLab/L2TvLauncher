@@ -118,12 +118,13 @@ class LauncherActivity : Activity(), HomeHost {
                     val card = holder.binding.cards.getChildViewHolder(view) as CardViewHolder
                     val position = card.bindingAdapterPosition
                     if (position >= 0) holder.adapter.showArrows(card, position) // else it is about to be bound
+                    if (movingCategory && card.itemView.isFocused) lift(card.itemView, categoryMoves == null, style)
                 }
             }
             fadeRows()
+            views.categories.invalidate() // draws the frame
         }
 
-    private fun ViewGroup.children() = (0 until childCount).map(::getChildAt)
     private var lastFocus: Pair<Long, String>? = null
     /** The focus to restore in Continue Watching, which loads after the first rows. A key press gives it up. */
     private var pendingWatch: Pair<Long, String>? = null
@@ -174,6 +175,7 @@ class LauncherActivity : Activity(), HomeHost {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = fadeRows()
         })
         views.categories.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fadeRows() }
+        views.categories.addItemDecoration(MoveFrame(this))
         views.categories.itemAnimator = null
         views.categories.isFocusable = false // only cards take focus: a list is an invisible stop
         views.categories.adapter = categories
