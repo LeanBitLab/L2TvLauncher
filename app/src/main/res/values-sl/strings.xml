@@ -109,6 +109,7 @@
     <string name="sort_recent">Nedavno uporabljeno</string>
     <string name="delete_confirm">Izbrišem %1$s?</string>
     <string name="export_done">Varnostna kopija shranjena</string>
+    <string name="export_in_app_folder">Če odstranite aplikacijo, se izbriše tudi ta datoteka. Če jo želite obdržati, jo prej kopirajte v drugo mapo.</string>
     <string name="background">Ozadje</string>
     <string name="picture">Izberi sliko…</string>
     <string name="appearance">Videz</string>

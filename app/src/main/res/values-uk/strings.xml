@@ -109,6 +109,7 @@
     <string name="sort_recent">Нещодавно використані</string>
     <string name="delete_confirm">Видалити %1$s?</string>
     <string name="export_done">Резервну копію збережено</string>
+    <string name="export_in_app_folder">Якщо видалити застосунок, цей файл теж буде видалено. Щоб зберегти його, спершу скопіюйте його в іншу папку.</string>
     <string name="background">Тло</string>
     <string name="picture">Вибрати зображення…</string>
     <string name="appearance">Вигляд</string>

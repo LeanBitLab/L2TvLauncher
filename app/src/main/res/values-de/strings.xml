@@ -109,6 +109,7 @@
     <string name="sort_recent">Zuletzt verwendet</string>
     <string name="delete_confirm">%1$s löschen?</string>
     <string name="export_done">Sicherung gespeichert</string>
+    <string name="export_in_app_folder">Wenn du die App deinstallierst, wird auch diese Datei gelöscht. Kopiere sie vorher in einen anderen Ordner, um sie zu behalten.</string>
     <string name="background">Hintergrund</string>
     <string name="picture">Bild auswählen…</string>
     <string name="appearance">Darstellung</string>

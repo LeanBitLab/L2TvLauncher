@@ -17,21 +17,22 @@ import java.io.File
 
 private fun LauncherActivity.backup() = BackupManager(this, app.db)
 
-fun LauncherActivity.export(uri: Uri) = export(getString(R.string.export_done)) {
+fun LauncherActivity.export(uri: Uri) = export({ Toast.makeText(this, R.string.export_done, Toast.LENGTH_LONG).show() }) {
     (contentResolver.openOutputStream(uri) ?: throw java.io.IOException("Cannot write"))
         .use { backup().export(it) }
 }
 
-/** Leaves no cut-off [file] behind when the storage is full. */
-fun LauncherActivity.export(file: File) = export(file.path) {
+/** Saves into the app's own folder, which Android deletes with the app: says so. Leaves no cut-off [file] behind when the storage is full. */
+fun LauncherActivity.export(file: File) = export({
+    menu(this, getString(R.string.export_done), listOf(getString(android.R.string.ok) to {}), "${file.path}\n\n${getString(R.string.export_in_app_folder)}")
+}) {
     replaceFile(file, backupDir()) { part -> part.outputStream().use { backup().export(it) } }
 }
 
-private fun LauncherActivity.export(done: String, write: () -> Unit) {
+private fun LauncherActivity.export(done: () -> Unit, write: () -> Unit) {
     scope.launch {
         val result = withContext(app.dbDispatcher) { runCatching(write) }
-        val message = if (result.isSuccess) done else getString(R.string.export_failed)
-        Toast.makeText(this@export, message, Toast.LENGTH_LONG).show()
+        if (result.isSuccess) done() else Toast.makeText(this@export, R.string.export_failed, Toast.LENGTH_LONG).show()
     }
 }
 

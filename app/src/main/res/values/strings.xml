@@ -52,6 +52,7 @@
     <string name="delete">Delete</string>
     <string name="delete_confirm">Delete %1$s?</string>
     <string name="export_done">Backup saved</string>
+    <string name="export_in_app_folder">If you uninstall the app, this file is deleted too. To keep it, copy it to another folder first.</string>
     <string name="background">Background</string>
     <string name="picture">Choose a picture…</string>
     <string name="appearance">Appearance</string>
