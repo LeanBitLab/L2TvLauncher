@@ -69,6 +69,9 @@
     <string name="pick_night_wallpaper">Fondo de noche</string>
     <string name="app_info">Datos de la aplicación</string>
     <string name="all_apps">Aplicaciones</string>
+    <string name="tv_apps">Aplicaciones del televisor</string>
+    <string name="non_tv_apps">Otras aplicaciones</string>
+    <string name="favorites">Favoritos</string>
     <string name="show_clock">Reloj</string>
     <string name="time_wallpaper">Fondo día/noche</string>
     <string name="restore_backup">Importar copia de seguridad</string>

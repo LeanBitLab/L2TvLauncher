@@ -69,6 +69,9 @@
     <string name="pick_night_wallpaper">Нічні шпалери</string>
     <string name="app_info">Відомості про застосунок</string>
     <string name="all_apps">Застосунки</string>
+    <string name="tv_apps">Застосунки для ТБ</string>
+    <string name="non_tv_apps">Застосунки поза ТБ</string>
+    <string name="favorites">Вибране</string>
     <string name="show_clock">Годинник</string>
     <string name="time_wallpaper">Шпалери день/ніч</string>
     <string name="restore_backup">Імпортувати резервну копію</string>

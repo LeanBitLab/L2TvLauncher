@@ -35,7 +35,7 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
             menu(activity, activity.getString(R.string.add_to_category), activity.layout.categories
                 .map { target ->
                     val mark = if (activity.layout.contains(target.id, name)) "✓ " else ""
-                    (mark + target.name) to { activity.edit { it.toggleMember(target.id, name) } }
+                    (mark + target.shownName(activity)) to { activity.edit { it.toggleMember(target.id, name) } }
                 })
         }
     }

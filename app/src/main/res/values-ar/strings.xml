@@ -69,6 +69,9 @@
     <string name="pick_night_wallpaper">اختيار خلفية الليل</string>
     <string name="app_info">معلومات التطبيق</string>
     <string name="all_apps">التطبيقات</string>
+    <string name="tv_apps">تطبيقات التلفزيون</string>
+    <string name="non_tv_apps">تطبيقات غير تلفزيونية</string>
+    <string name="favorites">المفضلة</string>
     <string name="show_clock">الساعة</string>
     <string name="time_wallpaper">خلفية تعتمد على الوقت</string>
     <string name="restore_backup">استيراد النسخ الاحتياطي</string>

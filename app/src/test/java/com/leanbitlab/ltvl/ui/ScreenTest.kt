@@ -534,9 +534,7 @@ class ScreenTest {
         assertTrue("${frame()}", frame().left > 0 && frame().right < list.width)
     }
 
-    @Test
-    @Config(qualifiers = "w960dp-h540dp")
-    fun aCategoryIsMovedFromTheHoldMenu() {
+    private fun installTwoApps() {
         for ((name, kind) in listOf("tv.one" to Intent.CATEGORY_LEANBACK_LAUNCHER, "phone.one" to Intent.CATEGORY_LAUNCHER)) {
             val main = ComponentName(name, "$name.Main")
             shadowOf(app.packageManager).run {
@@ -544,6 +542,48 @@ class ScreenTest {
                 addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(kind) })
             }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w960dp-h540dp")
+    fun theFirstCategoriesAreTranslatedOnlyOnTheScreen() {
+        installTwoApps()
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        val list = activity.findViewById<RecyclerView>(R.id.categories)
+        fun titles() = (0 until list.childCount).mapNotNull { list.getChildAt(it).findViewById<TextView>(R.id.title)?.text?.toString() }
+        fun saved() = (app as LtvApp).db.readLayout().categories.map { it.name }
+        fun settle(done: () -> Boolean) { // the layout is read and saved on another thread
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) } }
+            assertTrue("${titles()} ${saved()}", done())
+        }
+        settle { titles() == listOf("Applications TV", "Applications non TV") }
+        assertEquals(listOf("TV Apps", "Non-TV Apps", "Favorites"), saved())
+
+        activity.toggleDrawer()
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun views() = (0 until items.childCount).map(items::getChildAt)
+        fun click(label: String) = views().last { (it as? TextView)?.text?.startsWith(label) == true }.performClick()
+        fun rename(change: String?) {
+            click(app.getString(R.string.rename))
+            val field = views().first { it is android.widget.EditText } as TextView
+            if (change != null) field.text = change else assertEquals("Applications TV", field.text.toString())
+            click(app.getString(android.R.string.ok))
+        }
+        click(app.getString(R.string.all_apps))
+        click(app.getString(R.string.categories))
+        click("Applications TV")
+        rename(null) // OK without a change: new apps still find the category by its saved name
+        activity.edit { it.addCategory("Later") } // saved after the rename, if there was one
+        settle { "Later" in saved() }
+        assertEquals(listOf("TV Apps", "Non-TV Apps", "Favorites", "Later"), saved())
+        rename("Salon")
+        settle { titles().firstOrNull() == "Salon" && saved().first() == "Salon" }
+    }
+
+    @Test
+    @Config(qualifiers = "w960dp-h540dp")
+    fun aCategoryIsMovedFromTheHoldMenu() {
+        installTwoApps()
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
         val list = activity.findViewById<RecyclerView>(R.id.categories)
         fun rows() = (list.adapter as CategoryAdapter).rows.filterIsInstance<HomeRow.Apps>().map { it.category.name }

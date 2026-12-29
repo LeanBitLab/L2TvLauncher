@@ -780,7 +780,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val firstRow = items.childCount
         activity.layout.editorRows().forEach { row ->
             when (row) {
-                is HomeRow.Apps -> button(row.category.name) { editCategory(row.category) }.icon(R.drawable.ic_row_folder)
+                is HomeRow.Apps -> button(row.category.shownName(activity)) { editCategory(row.category) }.icon(R.drawable.ic_row_folder)
                 is HomeRow.Gap -> button(withValue(activity.getString(R.string.spacer), "${row.spacer.heightDp} dp")) { editSpacer(row.spacer) }.icon(R.drawable.ic_row_sort)
                 HomeRow.Clock, is HomeRow.Watch -> Unit
             }
@@ -811,10 +811,11 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         fun label(id: Int) = activity.getString(id)
         fun now() = activity.layout.categories.find { it.id == opened.id } ?: opened // this page stays open after a change
         fun update(change: Category.() -> Category) = activity.edit { data -> data.categories.find { it.id == opened.id }?.let { data.updateCategory(it.change()) } ?: data }
-        panel({ now().name }) {
+        panel({ now().shownName(activity) }) {
             val category = now()
+            val name = category.shownName(activity)
             val grid = category.layoutMode == LayoutMode.GRID
-            item(R.string.rename) { askName(label(R.string.rename), category.name) { update { copy(name = it) } } }
+            item(R.string.rename) { askName(label(R.string.rename), name) { new -> if (new != name) update { copy(name = new) } } }
             moveRows({ it is HomeRow.Apps && it.category.id == category.id }) { data, step -> data.moveCategory(category.id, step) }
             item(if (grid) R.string.show_as_row else R.string.show_as_grid) { update { copy(layoutMode = if (grid) LayoutMode.ROW else LayoutMode.GRID) } }
             val size = if (grid) category.columnsCount else category.rowHeightDp
@@ -828,8 +829,8 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 choice(label(R.string.sort), SortMode.entries.mapIndexed { i, mode -> label(sorts[i]) to { update { copy(sortMode = mode) } } }, category.sortMode.ordinal)
             }
             item(R.string.delete) {
-                panel(category.name) {
-                    note(activity.getString(R.string.delete_confirm, category.name))
+                panel(name) {
+                    note(activity.getString(R.string.delete_confirm, name))
                     item(R.string.delete, icon = null) { closeTop(2); activity.edit { it.removeCategory(category.id) } }
                     item(android.R.string.cancel) { closeTop() }
                 }

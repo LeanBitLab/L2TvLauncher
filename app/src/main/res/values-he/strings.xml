@@ -69,6 +69,9 @@
     <string name="pick_night_wallpaper">רקע לילה</string>
     <string name="app_info">פרטי אפליקציה</string>
     <string name="all_apps">אפליקציות</string>
+    <string name="tv_apps">אפליקציות טלוויזיה</string>
+    <string name="non_tv_apps">אפליקציות שאינן לטלוויזיה</string>
+    <string name="favorites">מועדפים</string>
     <string name="show_clock">שעון</string>
     <string name="time_wallpaper">רקע יום/לילה</string>
     <string name="restore_backup">ייבוא גיבוי</string>
