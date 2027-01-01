@@ -78,7 +78,7 @@ Install directly on TV devices using the Downloader app with quick code **685499
 | **Status bar** | Clock and date formats, built-in weather for your city (Open-Meteo), or Breezy Weather with rain and snow warnings, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
 | **Screensaver** | Black background for OLED screens, time and date in 4 clock styles and 4 sizes, 3 moving animations, lets the TV sleep after 4 hours |
-| **System** | Default launcher setting, Home button fix, start on boot, Back button action (clock, screensaver or the previous app), backup and restore, in-app updates, 16 languages including right-to-left layouts |
+| **System** | Default launcher setting, Home button fix, start on boot, Back button action (clock, screensaver or the previous app), backup and restore, in-app updates, 17 languages including right-to-left layouts |
 
 ## Setup
 
