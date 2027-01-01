@@ -177,7 +177,7 @@ internal val THEME_NAMES = listOf("modern" to R.string.theme_modern, "premium" t
     "squircle" to R.string.theme_squircle, "classic" to R.string.theme_classic, "capsule" to R.string.theme_capsule)
 
 const val PICTURES_IN_ROW = 2
-const val PICTURE_ROWS = 4 // fills a TV screen without scrolling
+const val PICTURE_ROWS = 8
 const val PICTURE_HEIGHT = 76
 
 private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "tr", "uk", "zh")
@@ -337,10 +337,9 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     val showsPictures get() = isOpen && picturePage != null && panels.lastOrNull() === picturePage
 
     /** For the activity: pictures, two in a row, and arrows to the pages before and after. Turning a page replaces the one shown. */
-    fun pictures(pictures: List<Pair<Drawable, String>>, previous: (() -> Unit)?, next: (() -> Unit)?, forward: Boolean, root: Boolean, pick: (Int) -> Unit) {
+    fun pictures(pictures: List<Pair<Drawable, String>>, previous: (() -> Unit)?, next: (() -> Unit)?, root: Boolean, pick: (Int) -> Unit) {
         if (root) menuRoot = true
         val turned = showsPictures
-        val fits = items.height <= this.root.height // all in view: stay on the arrow, to turn on
         val title = activity.getString(R.string.picture)
         val page = Panel({ title }, if (turned) panels.removeAt(panels.lastIndex).returnTo else items.indexOfChild(items.focusedChild)) {
             pictures.withIndex().chunked(PICTURES_IN_ROW).forEach { row ->
@@ -353,8 +352,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         picturePage = page
         panels += page
         build()
-        val arrows = stops(items.childCount - 1)
-        if (turned && fits) (if (forward) arrows.last() else arrows.first()).requestFocusFromTouch() else focus(1)
+        focus(1)
     }
 
     /** A row of equal parts; null leaves its part empty. */
