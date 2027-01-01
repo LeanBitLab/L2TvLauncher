@@ -48,6 +48,7 @@ class WatchCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardVi
         val b = holder.binding
         b.frame.layoutParams = b.frame.layoutParams.also { it.width = width; it.height = height }
         b.name.layoutParams = b.name.layoutParams.also { it.width = width }
+        host.style.cardPadding(width, b.root.resources.displayMetrics.density).let { b.root.setPadding(it, it, it, it) }
         val details = details(program)
         val title = program.title.replace('\n', ' ')
         b.name.isSingleLine = !twoLines // before setLines, which it resets

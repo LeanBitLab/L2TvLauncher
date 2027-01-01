@@ -21,6 +21,7 @@ import com.leanbitlab.ltvl.data.HomeRow
 import com.leanbitlab.ltvl.data.LayoutMode
 import com.leanbitlab.ltvl.databinding.RowCategoryBinding
 import com.leanbitlab.ltvl.databinding.RowClockBinding
+import kotlin.math.roundToInt
 
 private const val VIEW_APPS = 0
 private const val VIEW_GAP = 1
@@ -112,7 +113,9 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
                 holder.binding.title.setText(R.string.continue_watching)
                 holder.binding.title.visibility = if (host.style.showTitles) View.VISIBLE else View.GONE
                 val height = (host.watchCardHeight * density).toInt()
-                holder.adapter.submit(row.programs, height * 16 / 9, height)
+                val width = height * 16 / 9
+                alignCards(holder.binding.cards, host.style.cardPadding(width, density), density)
+                holder.adapter.submit(row.programs, width, height)
             }
         }
     }
@@ -130,9 +133,11 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
         val height: Int
         val manager = holder.binding.cards.layoutManager
         if (grid) {
-            // Screen minus list padding (40dp each side), then minus card padding (6dp each side).
-            val screen = holder.itemView.resources.displayMetrics.widthPixels
-            width = ((screen - 80 * density) / columns - 12 * density).toInt()
+            // Screen minus list padding (40dp each side), then minus card padding. The outer cards start at the edge, see alignCards.
+            val screen = holder.itemView.resources.displayMetrics.widthPixels - 80 * density
+            val smallest = 2 * CARD_PADDING * density
+            val padding = 2 * host.style.cardPadding((screen / columns - smallest).toInt(), density)
+            width = ((screen + padding - smallest) / columns - padding).toInt()
             height = width * 9 / 16
             if ((manager as? GridLayoutManager)?.spanCount != columns) {
                 holder.binding.cards.layoutManager = GridLayoutManager(holder.itemView.context, columns)
@@ -145,10 +150,17 @@ class CategoryAdapter(private val host: HomeHost) : RecyclerView.Adapter<Recycle
                     RowLayoutManager(holder.itemView.context)
             }
         }
+        alignCards(holder.binding.cards, host.style.cardPadding(width, density), density)
         val reused = !holder.adapter.shows(category.id)
         holder.adapter.submit(category, row.apps, width, height)
         if (reused) holder.binding.cards.scrollToPosition(0) // not where the previous category was
     }
+}
+
+/** Keeps the first picture under the title: what the cards have more than the smallest padding goes outside. */
+private fun alignCards(cards: View, padding: Int, density: Float) {
+    val outside = (CARD_PADDING * density).roundToInt() - padding
+    cards.layoutParams = (cards.layoutParams as ViewGroup.MarginLayoutParams).also { it.marginStart = outside; it.marginEnd = outside }
 }
 
 internal fun ViewGroup.children() = (0 until childCount).map(::getChildAt)
