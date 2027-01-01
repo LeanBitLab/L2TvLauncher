@@ -44,6 +44,7 @@
     <string name="back_nothing">无操作</string>
     <string name="back_clock">显示时钟</string>
     <string name="back_screensaver">显示屏保</string>
+    <string name="back_previous_app">返回上一个应用</string>
     <string name="auto_hide_status_bar">自动隐藏状态栏</string>
     <string name="show_category_count">分类应用数</string>
     <string name="data_usage_period">数据使用周期</string>

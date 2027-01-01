@@ -44,6 +44,7 @@
     <string name="back_nothing">Non fare nulla</string>
     <string name="back_clock">Mostra orologio</string>
     <string name="back_screensaver">Mostra salvaschermo</string>
+    <string name="back_previous_app">Torna all\'app precedente</string>
     <string name="auto_hide_status_bar">Nascondi barra di stato automaticamente</string>
     <string name="show_category_count">App per categoria</string>
     <string name="data_usage_period">Periodo utilizzo dati</string>

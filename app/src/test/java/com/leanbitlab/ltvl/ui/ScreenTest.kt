@@ -1,5 +1,6 @@
 package com.leanbitlab.ltvl.ui
 
+import android.app.Activity
 import android.content.Context
 import android.provider.Settings
 import android.content.pm.ResolveInfo
@@ -43,6 +44,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowActivity
 import org.robolectric.shadows.ShadowNetwork
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.shadows.ShadowToast
@@ -211,6 +216,37 @@ class ScreenTest {
         app.getSharedPreferences("ltv_prefs", Context.MODE_PRIVATE).edit().putString("app_banner_shape", "minimal")
             .putString("screensaver_clock_style", "digital").putString("screensaver_animation_style", "still").commit()
         PrefsStore(app).run { assertEquals(listOf("modern", "retro", "fade"), listOf(theme, screensaverClockStyle, screensaverAnimation)) }
+    }
+
+    /** Counts instead of moving: Robolectric has no tasks. */
+    @Implements(Activity::class)
+    class TaskShadow : ShadowActivity() {
+        var moved = 0
+        @Implementation
+        override fun moveTaskToBack(nonRoot: Boolean) = true.also { moved++ }
+    }
+
+    @Test
+    @Config(shadows = [TaskShadow::class])
+    fun backLeavesForThePreviousAppUnlessWeAreTheHomeApp() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val task = Shadow.extract<TaskShadow>(activity)
+        fun home(name: String) = shadowOf(app.packageManager).setResolveInfosForIntent(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+            listOf(ResolveInfo().apply {
+                activityInfo = ActivityInfo().apply { packageName = name; this.name = "Home"; applicationInfo = ApplicationInfo().apply { packageName = name } }
+            }))
+        home("other.launcher")
+        activity.onBackPressed()
+        assertEquals(0, task.moved) // not chosen
+        PrefsStore(app).backAction = "BACKGROUND"
+        activity.toggleDrawer()
+        activity.onBackPressed()
+        assertEquals(0, task.moved) // closes the settings first
+        activity.onBackPressed()
+        assertEquals(1, task.moved)
+        home(app.packageName)
+        activity.onBackPressed()
+        assertEquals(1, task.moved)
     }
 
     @Test
