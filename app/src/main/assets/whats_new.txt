@@ -1,5 +1,4 @@
-- Hold OK on an app and choose "Move category" to move the whole row up or down.
-- Fixed a crash on Android 9 and older when a wallpaper is set.
-- The launcher shows a message instead of crashing when the storage is full.
-- The rain warning names the right day.
-- The clock screensaver lets the TV sleep after 4 hours.
+- Choose a wallpaper or banner from a list of your pictures with large thumbnails, newest first. No file manager needed.
+- Open hidden apps from Settings, Apps, Hidden Apps without showing them again.
+- The Back button can go to the previous app: Settings, System, Back button action.
+- Works as the home app on more TVs (CVTE and HiSilicon).
