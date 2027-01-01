@@ -806,6 +806,9 @@ class ScreenTest {
         val row = (list.adapter as CategoryAdapter).rows.first() as HomeRow.Apps
         activity.showActions(row.apps.first(), row.category)
         val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        val entries = (0 until items.childCount).map(items::getChildAt).filter { it.isClickable }.map { (it as TextView).text.toString() }
+        assertEquals(listOf(R.string.open, R.string.app_info).map(app::getString), entries.take(2))
+        assertEquals(app.getString(R.string.uninstall), entries.last()) // far from Open
         (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.toString() == app.getString(R.string.move_category) }.performClick()
         settle { dimmed() == listOf(false, true) }
         assertEquals(listOf(90f), activity.categoryMoves) // it is the first row: only down

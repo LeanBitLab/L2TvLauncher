@@ -26,6 +26,7 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
     fun add(label: Int, action: () -> Unit) = entries.add(activity.getString(label) to action)
 
     add(R.string.open) { activity.open(app) }
+    add(R.string.app_info) { activity.appInfo(name) }
     add(if (favorite) R.string.unfavorite else R.string.favorite) { activity.edit { it.toggleFavorite(name) } }
     if (layout.categories.isNotEmpty()) {
         add(R.string.add_to_category) {
@@ -45,7 +46,6 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
     add(R.string.set_banner) { activity.pickBanner(name) }
     if (activity.hasCustomBanner(name)) add(R.string.clear_banner) { activity.clearBanner(name) }
     add(R.string.hide) { activity.edit { data -> data.updateApp(name) { it.copy(isHidden = true) } } }
-    add(R.string.app_info) { activity.appInfo(name) }
     add(R.string.uninstall) { activity.uninstall(name) }
     menu(activity, app.displayName, entries)
 }
