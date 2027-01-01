@@ -95,6 +95,7 @@
     <string name="move_category">Mover categoría</string>
     <string name="move_hint">Flechas para mover, OK para terminar</string>
     <string name="cannot_open">Este televisor no puede abrir esa pantalla</string>
+    <string name="no_pictures">No se encontraron imágenes. Copia una en este televisor o instala un gestor de archivos.</string>
     <string name="save_failed">No se puede guardar. Puede que el almacenamiento esté lleno</string>
     <string name="no_hidden_apps">No hay aplicaciones ocultas</string>
     <string name="export_failed">Error en la copia de seguridad</string>

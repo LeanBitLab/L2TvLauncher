@@ -201,6 +201,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         focus(0)
     }
 
+    /** Keeps no page behind: one can hold pictures. */
+    fun close() {
+        root.visibility = View.GONE
+        panels.clear()
+        items.removeAllViews()
+    }
+
     /** Leaves a group for the top level. False if already there. */
     fun back(): Boolean {
         if (panels.isNotEmpty()) {

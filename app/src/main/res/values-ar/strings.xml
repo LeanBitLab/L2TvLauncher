@@ -95,6 +95,7 @@
     <string name="move_category">نقل الفئة</string>
     <string name="move_hint">مفاتيح الأسهم للنقل، موافق للإنهاء</string>
     <string name="cannot_open">لا يمكن لهذا التلفزيون فتح هذه الشاشة</string>
+    <string name="no_pictures">لم يتم العثور على صور. انسخ صورة إلى هذا التلفزيون أو ثبّت تطبيق مدير ملفات.</string>
     <string name="save_failed">يتعذر الحفظ. قد تكون مساحة التخزين ممتلئة</string>
     <string name="no_hidden_apps">لا توجد تطبيقات مخفية</string>
     <string name="export_failed">فشل النسخ الاحتياطي</string>

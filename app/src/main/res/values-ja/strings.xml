@@ -95,6 +95,7 @@
     <string name="move_category">カテゴリを移動</string>
     <string name="move_hint">矢印キーで移動、OKで完了</string>
     <string name="cannot_open">このテレビではその画面を開けません</string>
+    <string name="no_pictures">画像が見つかりません。このテレビに画像をコピーするか、ファイル管理アプリをインストールしてください。</string>
     <string name="save_failed">保存できません。ストレージがいっぱいの可能性があります</string>
     <string name="no_hidden_apps">非表示のアプリはありません</string>
     <string name="export_failed">バックアップに失敗しました</string>

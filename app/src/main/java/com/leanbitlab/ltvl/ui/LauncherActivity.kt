@@ -539,18 +539,27 @@ class LauncherActivity : Activity(), HomeHost {
     private var explained = false
 
     @RequiresApi(23)
-    fun requestWatchAccess() {
-        explained = shouldShowRequestPermissionRationale(WATCH_PERMISSION)
-        requestPermissions(arrayOf(WATCH_PERMISSION), REQUEST_WATCH)
+    fun requestWatchAccess() = askPermission(WATCH_PERMISSION, REQUEST_WATCH)
+
+    @RequiresApi(23)
+    fun askPermission(permission: String, request: Int) {
+        explained = shouldShowRequestPermissionRationale(permission)
+        requestPermissions(arrayOf(permission), request)
     }
 
+    var picturesJob: Job? = null
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
-        if (requestCode != REQUEST_WATCH) return
+        val permission = permissions.firstOrNull()
         // Refused for good: Android showed no question, so only the app's settings page can still allow it.
         if (Build.VERSION.SDK_INT >= 23 && results.firstOrNull() == PackageManager.PERMISSION_DENIED &&
-            !explained && !shouldShowRequestPermissionRationale(WATCH_PERMISSION)) {
+            permission != null && !explained && !shouldShowRequestPermissionRationale(permission)) {
             Toast.makeText(this, R.string.permission_required, Toast.LENGTH_LONG).show()
             tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
+        if (requestCode != REQUEST_WATCH) {
+            if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) listPictures(requestCode)
+            return
         }
         loadWatching()
         drawer?.refresh()
@@ -748,7 +757,7 @@ class LauncherActivity : Activity(), HomeHost {
         views.dim.visibility = View.GONE
         if (drawer?.isOpen != true) return
         drawer?.applyAccent()
-        drawer?.root?.visibility = View.GONE
+        drawer?.close()
         views.categories.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         restoreFocus(lastFocus)
     }
@@ -827,8 +836,7 @@ class LauncherActivity : Activity(), HomeHost {
         val uri = data?.data ?: return
         if (resultCode != RESULT_OK) return
         if (requestCode == REQUEST_EXPORT) export(uri)
-        if (requestCode == REQUEST_PICTURE) setPicture(uri)
-        if (requestCode == REQUEST_BANNER) bannerFor?.let { setBanner(it, uri) }
+        if (requestCode == REQUEST_PICTURE || requestCode == REQUEST_BANNER) usePicture(requestCode, uri)
         if (requestCode == REQUEST_RESTORE) {
             confirmRestore { contentResolver.openInputStream(uri) ?: throw java.io.IOException("Cannot open") }
         }
