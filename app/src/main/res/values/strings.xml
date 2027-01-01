@@ -13,6 +13,8 @@
     <string name="uninstall">Uninstall</string>
     <string name="cannot_open">This TV cannot open that screen</string>
     <string name="no_pictures">No pictures found. Copy one to this TV, or install a file manager app.</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
     <string name="save_failed">Cannot save. The storage may be full</string>
     <string name="all_apps">Apps</string>
     <string name="tv_apps">TV Apps</string>

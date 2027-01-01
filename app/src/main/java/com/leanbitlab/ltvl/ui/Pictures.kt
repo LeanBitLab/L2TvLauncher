@@ -37,9 +37,12 @@ fun LauncherActivity.setBackdrop(id: String) {
 
 fun LauncherActivity.pickBanner(packageName: String) {
     bannerFor = packageName
-    val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-    if (!startPicker(pick, REQUEST_BANNER)) listPictures(REQUEST_BANNER)
+    listPictures(REQUEST_BANNER)
 }
+
+/** The file picker of the TV, for a picture that our own list cannot show. */
+fun LauncherActivity.pickFile(request: Int) =
+    startPicker(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), request)
 
 /** Opens a file picker. False if the TV has none, or only the stand-in of Android TV, which shows an error and returns nothing. */
 fun LauncherActivity.startPicker(pick: Intent, request: Int): Boolean {
@@ -92,8 +95,7 @@ private fun LauncherActivity.bannersChanged(packageName: String) {
 
 fun LauncherActivity.pickPicture(target: String) {
     pictureTarget = target
-    val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-    if (!startPicker(pick, REQUEST_PICTURE)) listPictures(REQUEST_PICTURE)
+    listPictures(REQUEST_PICTURE)
 }
 
 fun LauncherActivity.setPicture(uri: Uri) {
@@ -109,31 +111,42 @@ fun LauncherActivity.setPicture(uri: Uri) {
     }
 }
 
-private const val MAX_PICTURES = 60 // the drawer builds every row at once
+private const val PICTURES_IN_PAGE = PICTURES_IN_ROW * PICTURE_ROWS
 
 private val PICTURES_PERMISSION =
     if (Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_IMAGES" else "android.permission.READ_EXTERNAL_STORAGE"
 
-/** For TVs without a file picker: the newest pictures in Android's own index, which covers the shared storage and most USB sticks. */
-fun LauncherActivity.listPictures(request: Int) {
+/** The pictures in Android's own index, newest first, from number [from] on. It covers the shared storage and most USB sticks. */
+fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = false, forward: Boolean = true) {
     if (ContextCompat.checkSelfPermission(this, PICTURES_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
         if (Build.VERSION.SDK_INT >= 23) askPermission(PICTURES_PERMISSION, request)
         return
     }
     picturesJob?.cancel()
     picturesJob = scope.launch {
-        val found = withContext(app.iconDispatcher) { queryPictures() }
+        val found = withContext(app.iconDispatcher) { queryPictures(from) }
+        if (turn && !showsPictures) return@launch // left meanwhile
         if (found.isEmpty()) {
-            Toast.makeText(this@listPictures, R.string.no_pictures, Toast.LENGTH_LONG).show()
+            if (from > 0) listPictures(request) // deleted meanwhile
+            else if (!pickFile(request)) Toast.makeText(this@listPictures, R.string.no_pictures, Toast.LENGTH_LONG).show()
             return@launch
         }
-        val density = resources.displayMetrics.density
-        val size = Size((64 * density).toInt(), (36 * density).toInt())
-        val thumbs = found.map { Thumb().apply { setBounds(0, 0, size.width, size.height) } }
-        menu(this@listPictures, getString(R.string.picture), found.map { (uri, name) -> name to { usePicture(request, uri) } }, icons = thumbs)
-        for ((i, thumb) in thumbs.withIndex()) {
+        val shown = found.take(PICTURES_IN_PAGE)
+        val thumbs = shown.map { Thumb() }
+        fun page(first: Int, forward: Boolean) = { listPictures(request, first, turn = true, forward) }
+        drawerPage { root ->
+            pictures(
+                thumbs.zip(shown) { thumb, (_, name) -> thumb to name },
+                page(maxOf(0, from - PICTURES_IN_PAGE), false).takeIf { from > 0 },
+                page(from + PICTURES_IN_PAGE, true).takeIf { found.size > shown.size },
+                forward, root,
+            ) { usePicture(request, shown[it].first) }
+        }
+        val height = (PICTURE_HEIGHT * resources.displayMetrics.density).toInt()
+        val size = Size(height * 16 / 9, height)
+        for ((thumb, picture) in thumbs.zip(shown)) {
             if ((thumb.callback as? View)?.isShown != true) break // the page was closed
-            thumb.picture = withContext(app.iconDispatcher) { thumbnail(found[i].first, size) }
+            thumb.picture = withContext(app.iconDispatcher) { thumbnail(picture.first, size) }
         }
     }
 }
@@ -142,19 +155,21 @@ fun LauncherActivity.usePicture(request: Int, uri: Uri) {
     if (request == REQUEST_BANNER) bannerFor?.let { setBanner(it, uri) } else setPicture(uri)
 }
 
-/** Blocks. */
-private fun LauncherActivity.queryPictures(): List<Pair<Uri, String>> {
+/** Blocks. One more than a page, if there are more. */
+private fun LauncherActivity.queryPictures(from: Int): List<Pair<Uri, String>> {
     val all = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     val columns = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME)
-    return contentResolver.query(all, columns, null, null, "${MediaStore.Images.Media.DATE_ADDED} DESC")?.use { rows ->
-        buildList { while (size < MAX_PICTURES && rows.moveToNext()) add(ContentUris.withAppendedId(all, rows.getLong(0)) to rows.getString(1).orEmpty()) }
+    val newest = "${MediaStore.Images.Media.DATE_ADDED} DESC, ${MediaStore.Images.Media._ID} DESC"
+    return contentResolver.query(all, columns, null, null, newest)?.use { rows ->
+        (from..from + PICTURES_IN_PAGE).filter(rows::moveToPosition)
+            .map { rows.moveToPosition(it); ContentUris.withAppendedId(all, rows.getLong(0)) to rows.getString(1).orEmpty() }
     }.orEmpty()
 }
 
-/** Blocks. Null if Android cannot make one: the row then keeps its name only. */
+/** Blocks. Null if Android cannot make one: the box then stays grey. */
 @Suppress("DEPRECATION")
 private fun LauncherActivity.thumbnail(uri: Uri, size: Size): Bitmap? = try {
-    val picture = if (Build.VERSION.SDK_INT >= 29) contentResolver.loadThumbnail(uri, size, null)
+    val picture = if (Build.VERSION.SDK_INT >= 29) contentResolver.loadThumbnail(uri, Size(size.width, size.width), null) // square: an upright picture is cropped
     else MediaStore.Images.Thumbnails.getThumbnail(contentResolver, ContentUris.parseId(uri), MediaStore.Images.Thumbnails.MINI_KIND, null)
     ThumbnailUtils.extractThumbnail(picture, size.width, size.height, ThumbnailUtils.OPTIONS_RECYCLE_INPUT)
 } catch (e: java.io.IOException) {

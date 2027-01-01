@@ -551,6 +551,8 @@ class LauncherActivity : Activity(), HomeHost {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
         val permission = permissions.firstOrNull()
+        // Without the permission there is still the file picker of the TV, if it has one.
+        if (requestCode != REQUEST_WATCH && results.firstOrNull() == PackageManager.PERMISSION_DENIED && pickFile(requestCode)) return
         // Refused for good: Android showed no question, so only the app's settings page can still allow it.
         if (Build.VERSION.SDK_INT >= 23 && results.firstOrNull() == PackageManager.PERMISSION_DENIED &&
             permission != null && !explained && !shouldShowRequestPermissionRationale(permission)) {
@@ -742,10 +744,17 @@ class LauncherActivity : Activity(), HomeHost {
 
     /** A menu shown in the settings drawer: long-press actions, notices and offers. */
     fun showMenu(title: CharSequence, entries: List<Pair<CharSequence, () -> Unit>>, message: CharSequence?, icons: List<android.graphics.drawable.Drawable?>?) {
+        drawerPage { root -> menu(title, entries, message, icons, root) }
+    }
+
+    /** Opens the settings drawer first if it is closed: Back on the page then closes it again. */
+    fun drawerPage(show: SettingsDrawer.(root: Boolean) -> Unit) {
         val wasOpen = drawer?.isOpen == true
         if (!wasOpen) openDrawer()
-        drawer?.menu(title, entries, message, icons, root = !wasOpen)
+        drawer?.show(!wasOpen)
     }
+
+    val showsPictures get() = drawer?.showsPictures == true
 
     /** The layer behind the drawer: a tap on it closes the drawer. Clear where the home is the preview. */
     fun dimHome(dark: Boolean) {

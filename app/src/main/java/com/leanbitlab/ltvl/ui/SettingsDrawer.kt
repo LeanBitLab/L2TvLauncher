@@ -176,6 +176,10 @@ private val CLOCK_SIZES = listOf(18, 24, 32) // the big clock is the "apps at th
 internal val THEME_NAMES = listOf("modern" to R.string.theme_modern, "premium" to R.string.theme_premium, "glow" to R.string.theme_glow,
     "squircle" to R.string.theme_squircle, "classic" to R.string.theme_classic, "capsule" to R.string.theme_capsule)
 
+const val PICTURES_IN_ROW = 2
+const val PICTURE_ROWS = 4 // fills a TV screen without scrolling
+const val PICTURE_HEIGHT = 76
+
 private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "tr", "uk", "zh")
 
 class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup) {
@@ -233,9 +237,18 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         // The title above a group's entries is not focusable.
         val first = if (page == null && panels.isEmpty()) 0 else 1
         // Notes and hints cannot take focus: use the next row that can, else the last one.
-        val rows = (0 until items.childCount).filter { items.getChildAt(it).isFocusable }
+        val rows = (0 until items.childCount).filter { stops(it).isNotEmpty() }
         val row = rows.firstOrNull { it >= maxOf(index, first) } ?: rows.lastOrNull() ?: return
-        items.getChildAt(row).requestFocusFromTouch()
+        stops(row).first().requestFocusFromTouch()
+    }
+
+    private val rtl get() = activity.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+    /** What can take focus in a row: the row itself, or the pictures or arrows in it. */
+    private fun stops(row: Int): List<View> {
+        val view = items.getChildAt(row)
+        if (view.isFocusable || view !is ViewGroup) return listOf(view).filter { it.isFocusable }
+        return (0 until view.childCount).map(view::getChildAt).filter { it.isFocusable }
     }
 
     private fun build() {
@@ -251,17 +264,21 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         }
         // Keep the arrow keys inside the drawer: an edge press must not move focus to the cards behind it.
         // A page with only text takes focus too, so that it can be scrolled.
-        if ((0 until items.childCount).none { items.getChildAt(it).isFocusable }) items.getChildAt(items.childCount - 1)?.apply {
+        if ((0 until items.childCount).none { stops(it).isNotEmpty() }) items.getChildAt(items.childCount - 1)?.apply {
             isFocusable = true
             id = View.generateViewId()
             if (Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false // plain text: nothing to select
         }
-        val focusable = (0 until items.childCount).map(items::getChildAt).filter { it.isFocusable }
+        val rows = (0 until items.childCount).map(::stops).filter { it.isNotEmpty() }
         // Bring the page title back into view with the first row.
-        focusable.firstOrNull()?.setOnFocusChangeListener { _, focused -> if (focused) root.post { (root as ScrollView).smoothScrollTo(0, 0) } }
-        focusable.forEach { it.nextFocusLeftId = it.id; it.nextFocusRightId = it.id }
-        focusable.firstOrNull()?.let { it.nextFocusUpId = it.id }
-        focusable.lastOrNull()?.let { it.nextFocusDownId = it.id }
+        rows.firstOrNull()?.forEach { it.setOnFocusChangeListener { _, focused -> if (focused) root.post { (root as ScrollView).smoothScrollTo(0, 0) } } }
+        for (row in rows) {
+            val leftToRight = if (rtl) row.reversed() else row
+            leftToRight.first().let { it.nextFocusLeftId = it.id }
+            leftToRight.last().let { it.nextFocusRightId = it.id }
+        }
+        rows.firstOrNull()?.forEach { it.nextFocusUpId = it.id }
+        rows.lastOrNull()?.forEach { it.nextFocusDownId = it.id }
     }
 
     private fun panel(title: CharSequence, content: () -> Unit) = panel({ title }, content)
@@ -314,6 +331,59 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
 
     /** For the activity: a page of choices in the open drawer. */
     fun pick(title: CharSequence, entries: List<Pair<CharSequence, () -> Unit>>) = panel(title, entries)
+
+    private var picturePage: Panel? = null
+
+    val showsPictures get() = isOpen && picturePage != null && panels.lastOrNull() === picturePage
+
+    /** For the activity: pictures, two in a row, and arrows to the pages before and after. Turning a page replaces the one shown. */
+    fun pictures(pictures: List<Pair<Drawable, String>>, previous: (() -> Unit)?, next: (() -> Unit)?, forward: Boolean, root: Boolean, pick: (Int) -> Unit) {
+        if (root) menuRoot = true
+        val turned = showsPictures
+        val fits = items.height <= this.root.height // all in view: stay on the arrow, to turn on
+        val title = activity.getString(R.string.picture)
+        val page = Panel({ title }, if (turned) panels.removeAt(panels.lastIndex).returnTo else items.indexOfChild(items.focusedChild)) {
+            pictures.withIndex().chunked(PICTURES_IN_ROW).forEach { row ->
+                tiles(row.map { (i, picture) -> tile(picture.first, picture.second) { pick(i); activity.closeDrawer() } }, PICTURE_HEIGHT)
+            }
+            if (previous != null || next != null) tiles(listOf(
+                previous?.let { arrow(R.string.previous_page, back = true, it) }, next?.let { arrow(R.string.next_page, back = false, it) },
+            ), 48)
+        }
+        picturePage = page
+        panels += page
+        build()
+        val arrows = stops(items.childCount - 1)
+        if (turned && fits) (if (forward) arrows.last() else arrows.first()).requestFocusFromTouch() else focus(1)
+    }
+
+    /** A row of equal parts; null leaves its part empty. */
+    private fun tiles(views: List<View?>, height: Int) {
+        val density = activity.resources.displayMetrics.density
+        val gap = (8 * density).toInt()
+        val row = LinearLayout(activity)
+        for (i in 0 until PICTURES_IN_ROW) row.addView(views.getOrNull(i) ?: View(activity),
+            LinearLayout.LayoutParams(0, (height * density).toInt(), 1f).apply { if (i > 0) marginStart = gap })
+        items.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = gap })
+    }
+
+    private fun tile(picture: Drawable?, name: String, click: () -> Unit) = ImageView(activity).also {
+        val pad = (4 * activity.resources.displayMetrics.density).toInt()
+        it.id = View.generateViewId()
+        it.isFocusable = true
+        it.setOnClickListener { click() }
+        it.contentDescription = name
+        it.background = focusBackground()
+        it.setPadding(pad, pad, pad, pad)
+        it.scaleType = ImageView.ScaleType.FIT_XY
+        it.setImageDrawable(picture)
+    }
+
+    private fun arrow(label: Int, back: Boolean, click: () -> Unit) =
+        tile(activity.getDrawable(R.drawable.ic_row_back), activity.getString(label), click).also {
+            it.scaleType = ImageView.ScaleType.CENTER
+            it.scaleX = if (back != rtl) 1f else -1f // the icon points left
+        }
 
     private fun fill() {
         page?.let(::title)
