@@ -33,6 +33,7 @@ import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.data.addCategory
 import com.leanbitlab.ltvl.data.homeRows
 import com.leanbitlab.ltvl.data.limitTo
+import com.leanbitlab.ltvl.data.updateApp
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -614,6 +615,34 @@ class ScreenTest {
         assertEquals(listOf("TV Apps", "Non-TV Apps", "Favorites", "Later"), saved())
         rename("Salon")
         settle { titles().firstOrNull() == "Salon" && saved().first() == "Salon" }
+    }
+
+    @Test
+    fun aHiddenAppCanBeOpenedWithoutShowingItAgain() {
+        installTwoApps()
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        fun hidden() = activity.layout.apps.filter { it.isHidden }.map { it.packageName }
+        fun settle(done: () -> Boolean) { // the layout is read and saved on another thread
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) } }
+            assertTrue("${hidden()}", done())
+        }
+        settle { activity.layout.apps.size == 2 && activity.layout.homeRows().isNotEmpty() }
+        val one = activity.layout.apps.first()
+        activity.edit { it.updateApp(one.packageName) { app -> app.copy(isHidden = true) } }
+        settle { hidden() == listOf(one.packageName) }
+        activity.toggleDrawer()
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun texts() = (0 until items.childCount).mapNotNull { (items.getChildAt(it) as? TextView)?.text?.toString() }
+        fun click(label: String) = (0 until items.childCount).map(items::getChildAt).last { (it as? TextView)?.text?.startsWith(label) == true }.performClick()
+        click(app.getString(R.string.all_apps))
+        click(app.getString(R.string.hidden_apps))
+        click(one.displayName)
+        assertTrue("${texts()}", texts().containsAll(listOf(R.string.open, R.string.unhide, R.string.app_info, R.string.uninstall).map(app::getString)))
+        activity.onBackPressed()
+        assertEquals(listOf(one.packageName), hidden()) // looking at the menu changes nothing
+        click(one.displayName)
+        click(app.getString(R.string.unhide))
+        settle { hidden().isEmpty() && app.getString(R.string.no_hidden_apps) in texts() } // back on the list, which is now empty
     }
 
     @Test
