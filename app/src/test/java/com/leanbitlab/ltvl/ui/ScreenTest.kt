@@ -659,6 +659,61 @@ class ScreenTest {
         assertTrue("${frame()}", frame().left > 0 && frame().right < list.width)
     }
 
+    @Test
+    @Config(qualifiers = "w960dp-h540dp")
+    fun aFocusedCardNeverCoversTheNextOne() = cardsKeepTheirDistance()
+
+    @Test
+    @Config(qualifiers = "ar-ldrtl-w960dp-h540dp-tvdpi")
+    fun aFocusedCardNeverCoversTheNextOneRightToLeft() = cardsKeepTheirDistance()
+
+    private fun cardsKeepTheirDistance() {
+        for (i in 1..12) shadowOf(app.packageManager).run {
+            val main = ComponentName("tv.app$i", "tv.app.Main")
+            addActivityIfNotPresent(main)
+            addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) })
+        }
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        val list = activity.findViewById<RecyclerView>(R.id.categories)
+        val density = activity.resources.displayMetrics.density
+        fun first() = (list.adapter as CategoryAdapter).rows.filterIsInstance<HomeRow.Apps>().firstOrNull()
+        fun settle(done: () -> Boolean) {
+            val end = System.nanoTime() + 20_000_000_000
+            while (!done() && System.nanoTime() < end) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)) }
+            assertTrue(done())
+        }
+        fun left(view: View) = android.graphics.Rect(0, 0, view.width, view.height).also { list.offsetDescendantRectToMyCoords(view, it) }
+        settle { first() != null }
+        for ((mode, sizes) in listOf(LayoutMode.ROW to listOf(60, 80, 110, 150, 180, 200), LayoutMode.GRID to (4..8).toList())) for (size in sizes) {
+            activity.edit { data -> data.copy(categories = data.categories.map { it.copy(layoutMode = mode, columnsCount = size, rowHeightDp = size) }) }
+            settle { first()!!.category.run { layoutMode == mode && rowHeightDp == size } }
+            for (theme in THEMES.keys) {
+                (app as LtvApp).prefs.theme = theme
+                activity.restyle()
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+                val row = (list.getChildAt(0) as ViewGroup)
+                val cards = row.findViewById<RecyclerView>(R.id.cards)
+                val at = "$theme $mode $size"
+                val (one, two) = listOf(0, 1).map { left(cards.findViewHolderForAdapterPosition(it)!!.itemView.findViewById(R.id.frame)) }
+                val ring = 6 * density
+                val reach = (one.width() / 2f + ring) * activity.style.focusScale
+                val apart = kotlin.math.abs(one.exactCenterX() - two.exactCenterX()) - two.width() / 2f
+                assertTrue("$at: reaches $reach, next card at $apart", reach <= apart + 1)
+                assertTrue("$at: wider than needed, $reach and $apart", apart - maxOf(reach, one.width() / 2f + 2 * ring) < 4)
+                val rtl = list.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val title = left(row.findViewById(R.id.title))
+                val start = if (rtl) title.right - ring - one.right else one.left - title.left - ring
+                assertEquals("$at: first card under the title", 0f, start, 2f)
+                if (mode == LayoutMode.GRID) {
+                    val last = left(cards.findViewHolderForAdapterPosition(size - 1)!!.itemView.findViewById(R.id.frame))
+                    assertEquals("$at: the last column", one.top, last.top)
+                    val edge = if (rtl) last.left - 40 * density - ring else list.width - 40 * density - ring - last.right
+                    assertEquals("$at: the last card ends at the edge", 0f, edge, size + 2f)
+                }
+            }
+        }
+    }
+
     private fun installTwoApps() {
         for ((name, kind) in listOf("tv.one" to Intent.CATEGORY_LEANBACK_LAUNCHER, "phone.one" to Intent.CATEGORY_LAUNCHER)) {
             val main = ComponentName(name, "$name.Main")

@@ -11,6 +11,7 @@ import com.leanbitlab.ltvl.data.WatchProgram
 import com.leanbitlab.ltvl.media.CardImage
 import com.leanbitlab.ltvl.media.IconLoader
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.ceil
 
 /** Corner radius per theme name stored by the Flutter app. */
 val THEMES = linkedMapOf(
@@ -37,7 +38,16 @@ data class CardStyle(val accent: Int, val cornerDp: Int, val focusScale: Float, 
     val shadowDp: Int, val shadowColor: Int, val ring: Ring) {
     /** Status bar boxes follow the cards. They are half as high, so more than 12 would turn them into circles. */
     val boxCornerDp get() = cornerDp.coerceAtMost(12)
+
+    /** The padding around a picture [width] px wide. Two of them hold what a focused card grows by, so that it never covers the next one. */
+    fun cardPadding(width: Int, density: Float): Int {
+        val grown = width * (focusScale - 1) / 2 + CARD_PADDING * density * focusScale // the outline is as wide as the smallest padding
+        return ceil(maxOf(CARD_PADDING * density, grown / 2)).toInt()
+    }
 }
+
+/** The smallest padding of a card in dp, as in item_card.xml. */
+internal const val CARD_PADDING = 6
 
 fun cardStyle(prefs: PrefsStore) = CardStyle(
     accent = accentOf(prefs),

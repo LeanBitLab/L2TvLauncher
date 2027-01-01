@@ -78,6 +78,7 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         val b = holder.binding
         b.frame.layoutParams = b.frame.layoutParams.also { it.width = width; it.height = height }
         b.name.layoutParams = b.name.layoutParams.also { it.width = width }
+        host.style.cardPadding(width, b.root.resources.displayMetrics.density).let { b.root.setPadding(it, it, it, it) }
         b.name.text = app.displayName
         b.name.visibility = if (host.style.showNames) View.VISIBLE else View.GONE
         b.root.contentDescription = app.displayName

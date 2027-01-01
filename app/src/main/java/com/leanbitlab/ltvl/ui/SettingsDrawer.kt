@@ -893,7 +893,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             val size = if (grid) category.columnsCount else category.rowHeightDp
             val unit = if (grid) "" else " dp"
             item(R.string.size, value = "$size$unit") {
-                val sizes = if (grid) (4..8).toList() else listOf(80, 93, 100, 110, 130, 150)
+                val sizes = if (grid) (4..8).toList() else listOf(80, 93, 100, 110, 130, 150, 180)
                 choice(label(R.string.size), sizes.map { "$it$unit" to { update { if (grid) copy(columnsCount = it) else copy(rowHeightDp = it) } } }, sizes.indexOf(size))
             }
             val sorts = listOf(R.string.sort_manual, R.string.sort_name, R.string.sort_recent)
