@@ -34,7 +34,7 @@
 ## Why L2TvLauncher
 
 - **Ultra lightweight**: a 0.5 MB download, written fully in Kotlin with standard Android views. It draws nothing while the home screen sits idle.
-- **Private and ad-free**: no analytics, tracking or ads. It goes online only for weather, Continue Watching posters and the update checks you start.
+- **Private and ad-free**: no analytics, tracking or ads. It goes online only for weather, Continue Watching posters and the update checks you start. Photo access is asked for only when you choose a picture, and is optional.
 - **Continue Watching**: resume shows and films from the apps that share them, with their posters, right on the home screen.
 - **Built-in weather**: pick your city and see the temperature in the status bar, with no other app needed.
 - **Your layout and look**: rows, grids and categories, or a large clock with your apps at the bottom of the screen, in 6 themes.
@@ -72,13 +72,13 @@ Install directly on TV devices using the Downloader app with quick code **685499
 
 | Area | Highlights |
 | :--- | :--- |
-| **Home screen** | Categories as rows or grids, sorting by name, recent use or by hand, favorites, hidden apps, spacers, apps at the bottom with a large clock |
-| **Look & feel** | 6 card themes, any accent color, gradients or your own picture, day and night wallpapers, custom app banners, icon opacity, focus effects |
+| **Home screen** | Categories as rows or grids, sorting by name, recent use or by hand, moving whole categories from the hold menu, favorites, hidden apps that you can still open, spacers, apps at the bottom with a large clock |
+| **Look & feel** | 6 card themes, any accent color, gradients or your own picture, a built-in picture list with large thumbnails (newest first), day and night wallpapers, custom app banners, icon opacity, focus effects |
 | **Continue Watching** | Progress bar and percentage, episode details, card size and item limit, hide single programs or whole apps (Android 8.0 or newer) |
 | **Status bar** | Clock and date formats, built-in weather for your city (Open-Meteo), or Breezy Weather with rain and snow warnings, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
-| **Screensaver** | Black background for OLED screens, time and date in 4 clock styles and 4 sizes, 3 moving animations |
-| **System** | Default launcher setting, Home button fix, start on boot, Back button action, backup and restore, in-app updates, 16 languages including right-to-left layouts |
+| **Screensaver** | Black background for OLED screens, time and date in 4 clock styles and 4 sizes, 3 moving animations, lets the TV sleep after 4 hours |
+| **System** | Default launcher setting, Home button fix, start on boot, Back button action (clock, screensaver or the previous app), backup and restore, in-app updates, 16 languages including right-to-left layouts |
 
 ## Setup
 
@@ -86,6 +86,8 @@ Install directly on TV devices using the Downloader app with quick code **685499
 | :--- | :--- |
 | **Make it your launcher** | Press Home and choose L2TvLauncher, or use **Settings → System → Set as default launcher** |
 | **Home button opens another launcher** | Turn on **Settings → System → Home button fix** (Google TV and Fire TV) |
+| **Keep your current launcher** | Open L2TvLauncher like any app and set **Settings → System → Back button action** to **Go to the previous app** |
+| **Your own wallpaper** | **Settings → Appearance → Background → Choose a picture…** shows the pictures on your TV, no file manager needed |
 | **Move from LTvLauncher** | Export a backup in LTvLauncher, then choose that file in **Settings → Backup & Restore → Restore Backup** |
 | **Weather** | Turn it on in **Settings → Status bar → Weather** and set a location, or share it from [Breezy Weather](https://github.com/breezy-weather/breezy-weather) |
 | **Notifications** | Allow access in **Settings → Notifications → Notification Access** |
