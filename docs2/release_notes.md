@@ -2,25 +2,24 @@
 
 Keep L2TvLauncher fast and independent. As a community-funded, open-source project, we rely on users like you to stay alive. If you enjoy it on your TV, consider backing us on [GitHub Sponsors](https://github.com/sponsors/LeanBitLab) or [Open Collective](https://opencollective.com/leanbitlab-org) or simply share it with a friend!
 
-## L2TvLauncher 1.0.1
+## L2TvLauncher 1.0.2
 
 ### Added
-- **Move category (#10)**: Hold OK on any app and choose "Move category", then move the whole row up or down with the arrows. A frame shows which category is moving, and stays open at the side where the row goes on.
+- **Picture list (#17)**: Choose a wallpaper or an app banner from your own pictures, shown as large thumbnails with the newest first, 16 on a page. It works on TVs without a file manager. Android asks for access to your photos the first time; if you refuse, the file manager of the TV opens instead, if it has one.
+- **Open hidden apps (#15)**: Choose an app in Settings, Apps, Hidden Apps to open it. It stays hidden on the home screen.
+- **Back to the previous app (#16)**: A new choice in Settings, System, Back button action, for using L2TvLauncher next to another home app. The launcher stays ready in the background.
 
 ### Changed
-- **Clock screensaver**: After 4 hours the clock no longer keeps the TV awake, so the sleep timer of the TV works again.
-- **Smaller download**: 501 KB instead of 533 KB, with the same features.
-- **Opening apps**: Less work is saved to storage each time you open an app.
+- **Category names**: The first categories are shown in the language of your TV. Names you chose yourself stay as they are.
+- **Backup folder**: When a backup is saved in the folder of the app, a note says that uninstalling the app deletes it.
 
 ### Fixed
-- **Wallpaper crash (#9)**: The launcher no longer crashes over and over on Android 9 and older when a wallpaper is set.
-- **Full storage**: The launcher shows a message instead of crashing when the TV has no space left.
-- **Rain warning**: The status bar names the right day with forecasts from Breezy Weather.
-- **Backups**: A backup that fails halfway no longer leaves a broken file in the restore list.
+- **Home app on CVTE and HiSilicon TVs (#21)**: These TVs can now open L2TvLauncher as the home app. Thanks to @mmetem55.
+- **Empty file picker**: Some TVs have only a stand-in that cannot open files. The launcher no longer takes it for a file manager.
 
 ### Maintenance
-- Pull requests now run the tests and the translation check.
-- Removed unused code and one unused library.
+- New texts translated into all 16 languages.
+- The tests also run after each merge, which makes the checks of pull requests faster.
 
 ### Download
 
