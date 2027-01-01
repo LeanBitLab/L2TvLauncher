@@ -640,7 +640,7 @@ class LauncherActivity : Activity(), HomeHost {
                     if (open) closeDrawer() else openDrawer()
                     return true
                 }
-                open && code == endKey && currentFocus !is GradientSlider && currentFocus !is EditText -> {
+                open && code == endKey && currentFocus !is GradientSlider && currentFocus !is EditText && !pictureBeyond(code) -> {
                     if (app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
                     closeDrawer()
                     return true
@@ -667,6 +667,12 @@ class LauncherActivity : Activity(), HomeHost {
     /** How far Up and Down move an app: one row of a grid. 0 in a single row, where they do nothing. */
     private fun rowStep(categoryId: Long) =
         layout.categories.firstOrNull { it.id == categoryId && it.layoutMode == LayoutMode.GRID }?.gridColumns ?: 0
+
+    /** In a row of pictures the key goes to the next one first: only the last leads back to itself. */
+    private fun pictureBeyond(key: Int): Boolean {
+        val focus = currentFocus ?: return false
+        return drawer?.showsPictures == true && focus.id != if (key == KeyEvent.KEYCODE_DPAD_RIGHT) focus.nextFocusRightId else focus.nextFocusLeftId
+    }
 
     private fun inFirstCardRow(card: View?): Boolean {
         val row = card?.let(views.categories::findContainingItemView) ?: return false

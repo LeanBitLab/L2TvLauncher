@@ -367,12 +367,13 @@ class ScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w960dp-h540dp")
     fun thePicturesOfTheTvAreShownInPages() {
         var names = listOf<String>()
         Robolectric.buildContentProvider(Pictures::class.java).create("media").get().names = { names }
         shadowOf(app).checkActivities(true) // no file picker
         shadowOf(app).grantPermissions("android.permission.READ_MEDIA_IMAGES")
-        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
         fun tiles() = activity.findViewById<ViewGroup>(R.id.drawer_items)?.let { items ->
             (0 until items.childCount).map(items::getChildAt).filterIsInstance<LinearLayout>().flatMap { row -> (0 until row.childCount).map(row::getChildAt) }
         }.orEmpty().filter { it.contentDescription != null }
@@ -395,6 +396,8 @@ class ScreenTest {
         }.toByteArray().inputStream())
         activity.pickPicture("wallpaper")
         settle { shown() == photos(1..8) + next }
+        // Right closes the settings only from the last picture of a row, which leads back to itself.
+        assertEquals(listOf(false, true), tiles().take(2).map { it.nextFocusRightId == it.id })
         click(next)
         settle { shown() == photos(9..16) + previous + next }
         click(next)
