@@ -44,6 +44,7 @@
     <string name="back_nothing">אל תעשה דבר</string>
     <string name="back_clock">הצגת שעון</string>
     <string name="back_screensaver">הצגת שומר מסך</string>
+    <string name="back_previous_app">מעבר לאפליקציה הקודמת</string>
     <string name="auto_hide_status_bar">הסתר שורת מצב אוטומטית</string>
     <string name="show_category_count">אפליקציות בקטגוריה</string>
     <string name="data_usage_period">תקופת שימוש בנתונים</string>

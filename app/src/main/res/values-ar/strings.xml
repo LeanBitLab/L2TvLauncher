@@ -44,6 +44,7 @@
     <string name="back_nothing">عدم القيام بشيء</string>
     <string name="back_clock">إظهار الساعة</string>
     <string name="back_screensaver">إظهار شاشة التوقف</string>
+    <string name="back_previous_app">الانتقال إلى التطبيق السابق</string>
     <string name="auto_hide_status_bar">إخفاء شريط الحالة تلقائياً</string>
     <string name="show_category_count">عرض عدد تطبيقات الفئة</string>
     <string name="data_usage_period">فترة استخدام البيانات</string>

@@ -44,6 +44,7 @@
     <string name="back_nothing">何もしない</string>
     <string name="back_clock">時計を表示</string>
     <string name="back_screensaver">スクリーンセーバーを表示</string>
+    <string name="back_previous_app">前のアプリに戻る</string>
     <string name="auto_hide_status_bar">ステータスバーを自動で隠す</string>
     <string name="show_category_count">カテゴリのアプリ数</string>
     <string name="data_usage_period">データ使用期間</string>

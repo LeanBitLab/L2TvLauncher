@@ -44,6 +44,7 @@
     <string name="back_nothing">कुछ न करें</string>
     <string name="back_clock">घड़ी दिखाएं</string>
     <string name="back_screensaver">स्क्रीनसेवर दिखाएं</string>
+    <string name="back_previous_app">पिछले ऐप पर जाएं</string>
     <string name="auto_hide_status_bar">स्टेटस बार अपने आप छिपाएँ</string>
     <string name="show_category_count">श्रेणी में ऐप संख्या</string>
     <string name="data_usage_period">डेटा उपयोग अवधि</string>

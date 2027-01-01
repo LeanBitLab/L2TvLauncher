@@ -44,6 +44,7 @@
     <string name="back_nothing">Hiçbir şey yapma</string>
     <string name="back_clock">Saati göster</string>
     <string name="back_screensaver">Ekran koruyucuyu göster</string>
+    <string name="back_previous_app">Önceki uygulamaya git</string>
     <string name="auto_hide_status_bar">Durum çubuğunu otomatik gizle</string>
     <string name="show_category_count">Kategori uygulama sayısı</string>
     <string name="data_usage_period">Veri Kullanım Dönemi</string>

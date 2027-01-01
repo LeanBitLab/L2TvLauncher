@@ -433,9 +433,10 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                     prefs.appLanguage = it
                     activity.recreate()
                 }
-                setting(R.string.back_action, listOf("" to R.string.back_nothing, "CLOCK" to R.string.back_clock, "SCREENSAVER" to R.string.back_screensaver)
+                setting(R.string.back_action, listOf("" to R.string.back_nothing, "CLOCK" to R.string.back_clock, "SCREENSAVER" to R.string.back_screensaver,
+                    "BACKGROUND" to R.string.back_previous_app)
                     .map { (v, l) -> v to activity.getString(l) }, prefs.backAction) { prefs.backAction = it }
-                switchRow(R.string.set_default_launcher, isDefaultLauncher()) {
+                switchRow(R.string.set_default_launcher, activity.isDefaultLauncher()) {
                     // Only Android can change it. Some TVs miss the first screen or the first two.
                     activity.tryStart(Intent(Settings.ACTION_HOME_SETTINGS), Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), Intent(Settings.ACTION_SETTINGS))
                 }
@@ -466,11 +467,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
     }
 
     /** Android 10 and later let nothing open from the background, except for the home app or with the Home fix. */
-    private fun bootBlocked() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !homeFixOn() && !isDefaultLauncher()
-
-    private fun isDefaultLauncher() =
-        activity.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName == activity.packageName
+    private fun bootBlocked() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !homeFixOn() && !activity.isDefaultLauncher()
 
     private fun homeFixOn() = (activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager)
         .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)

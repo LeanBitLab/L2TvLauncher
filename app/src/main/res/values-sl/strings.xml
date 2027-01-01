@@ -44,6 +44,7 @@
     <string name="back_nothing">Ne naredi ničesar</string>
     <string name="back_clock">Prikaži uro</string>
     <string name="back_screensaver">Prikaži ohranjevalnik zaslona</string>
+    <string name="back_previous_app">Pojdi na prejšnjo aplikacijo</string>
     <string name="auto_hide_status_bar">Samodejno skrij vrstico stanja</string>
     <string name="show_category_count">Aplikacij v kategoriji</string>
     <string name="data_usage_period">Obdobje porabe podatkov</string>

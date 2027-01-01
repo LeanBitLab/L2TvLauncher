@@ -672,8 +672,14 @@ class LauncherActivity : Activity(), HomeHost {
             drawer?.isOpen == true -> closeDrawer()
             app.prefs.backAction == "CLOCK" -> startActivity(Intent(this, OledScreensaverActivity::class.java))
             app.prefs.backAction == "SCREENSAVER" -> startAmbient()
+            // Nothing lies behind the home app.
+            app.prefs.backAction == "BACKGROUND" && !isDefaultLauncher() -> moveTaskToBack(true)
         }
     }
+
+    fun isDefaultLauncher() =
+        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName == packageName
 
     /** The TV's own screensaver if it can be started, else ours. */
     private fun startAmbient() {

@@ -44,6 +44,7 @@
     <string name="back_nothing">아무 작업 안 함</string>
     <string name="back_clock">시계 표시</string>
     <string name="back_screensaver">화면 보호기 표시</string>
+    <string name="back_previous_app">이전 앱으로 이동</string>
     <string name="auto_hide_status_bar">상태 표시줄 자동 숨김</string>
     <string name="show_category_count">카테고리 앱 수</string>
     <string name="data_usage_period">데이터 사용 기간</string>

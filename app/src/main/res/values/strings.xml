@@ -141,6 +141,7 @@
     <string name="back_nothing">Do nothing</string>
     <string name="back_clock">Show clock</string>
     <string name="back_screensaver">Show screensaver</string>
+    <string name="back_previous_app">Go to the previous app</string>
     <string name="auto_hide_status_bar">Auto-hide status bar</string>
     <string name="show_category_count">Category app count</string>
     <string name="data_usage_period">Data Usage Period</string>

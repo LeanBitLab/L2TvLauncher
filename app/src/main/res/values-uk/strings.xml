@@ -44,6 +44,7 @@
     <string name="back_nothing">Нічого не робити</string>
     <string name="back_clock">Показати годинник</string>
     <string name="back_screensaver">Показати заставку</string>
+    <string name="back_previous_app">Перейти до попередньої програми</string>
     <string name="auto_hide_status_bar">Автоматично ховати рядок стану</string>
     <string name="show_category_count">Застосунків у категорії</string>
     <string name="data_usage_period">Період обліку трафіку</string>

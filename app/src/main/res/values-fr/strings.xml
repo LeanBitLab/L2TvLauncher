@@ -44,6 +44,7 @@
     <string name="back_nothing">Ne rien faire</string>
     <string name="back_clock">Afficher l\'horloge</string>
     <string name="back_screensaver">Afficher l\'écran de veille</string>
+    <string name="back_previous_app">Revenir à l\'application précédente</string>
     <string name="auto_hide_status_bar">Masquer la barre d’état automatiquement</string>
     <string name="show_category_count">Apps par catégorie</string>
     <string name="data_usage_period">Période d\'utilisation des données</string>
