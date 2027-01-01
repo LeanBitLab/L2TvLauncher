@@ -352,46 +352,67 @@ class ScreenTest {
         }))
         for (pick in listOf<LauncherActivity.() -> Unit>({ pickPicture("wallpaper") }, { pickBanner("some.app") })) {
             val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
-            answer("com.android.tv.frameworkpackagestubs")
             activity.pick()
-            assertEquals("android.content.pm.action.REQUEST_PERMISSIONS", shadowOf(activity).nextStartedActivity.action) // our own list instead
-            assertEquals("android.permission.READ_MEDIA_IMAGES", shadowOf(activity).lastRequestedPermission.requestedPermissions.single())
+            val asked = shadowOf(activity).lastRequestedPermission
+            assertEquals("android.content.pm.action.REQUEST_PERMISSIONS", shadowOf(activity).nextStartedActivity.action)
+            assertEquals("android.permission.READ_MEDIA_IMAGES", asked.requestedPermissions.single())
+            fun refuse() = activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, intArrayOf(android.content.pm.PackageManager.PERMISSION_DENIED))
             answer("some.files")
-            activity.pick()
-            assertEquals(Intent.ACTION_GET_CONTENT, shadowOf(activity).nextStartedActivity.action)
+            refuse()
+            assertEquals(Intent.ACTION_GET_CONTENT, shadowOf(activity).nextStartedActivity.action) // the picker of the TV instead
+            answer("com.android.tv.frameworkpackagestubs")
+            refuse()
+            assertNotEquals(Intent.ACTION_GET_CONTENT, shadowOf(activity).nextStartedActivity?.action)
         }
     }
 
     @Test
-    fun withoutAFilePickerThePicturesOfTheTvAreListed() {
+    fun thePicturesOfTheTvAreShownInPages() {
         var names = listOf<String>()
         Robolectric.buildContentProvider(Pictures::class.java).create("media").get().names = { names }
         shadowOf(app).checkActivities(true) // no file picker
         shadowOf(app).grantPermissions("android.permission.READ_MEDIA_IMAGES")
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
-        fun rows() = activity.findViewById<ViewGroup>(R.id.drawer_items)?.let { items ->
-            (0 until items.childCount).map(items::getChildAt).filterIsInstance<TextView>()
-        }.orEmpty()
+        fun tiles() = activity.findViewById<ViewGroup>(R.id.drawer_items)?.let { items ->
+            (0 until items.childCount).map(items::getChildAt).filterIsInstance<LinearLayout>().flatMap { row -> (0 until row.childCount).map(row::getChildAt) }
+        }.orEmpty().filter { it.contentDescription != null }
+        fun shown() = tiles().map { it.contentDescription.toString() }
+        fun click(name: String) = tiles().first { it.contentDescription == name }.performClick()
         fun settle(done: () -> Boolean) { // read on another thread
             repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
-            assertTrue("${rows().map { it.text }} ${ShadowToast.getTextOfLatestToast()}", done())
+            assertTrue("${shown()} ${ShadowToast.getTextOfLatestToast()}", done())
         }
         activity.pickPicture("wallpaper")
         settle { ShadowToast.getTextOfLatestToast() == app.getString(R.string.no_pictures) }
-        assertTrue(rows().isEmpty())
+        assertTrue(shown().isEmpty())
 
-        names = (1..70).map { "photo$it.jpg" }
-        val photo = java.io.ByteArrayOutputStream().also {
+        fun photos(numbers: IntRange) = numbers.map { "photo$it.jpg" }
+        val previous = app.getString(R.string.previous_page)
+        val next = app.getString(R.string.next_page)
+        names = photos(1..20)
+        shadowOf(app.contentResolver).registerInputStream(android.net.Uri.parse("content://media/external/images/media/18"), java.io.ByteArrayOutputStream().also {
             android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-        }.toByteArray()
-        shadowOf(app.contentResolver).registerInputStream(
-            android.net.Uri.parse("content://media/external/images/media/2"), photo.inputStream())
+        }.toByteArray().inputStream())
         activity.pickPicture("wallpaper")
-        settle { rows().any { it.text == "photo1.jpg" } }
-        assertEquals(60, rows().count { it.text.startsWith("photo") })
-        rows().first { it.text == "photo2.jpg" }.performClick()
-        assertTrue(rows().isEmpty()) // closed, and nothing is kept
+        settle { shown() == photos(1..8) + next }
+        click(next)
+        settle { shown() == photos(9..16) + previous + next }
+        click(next)
+        settle { shown() == photos(17..20) + previous }
+        click(previous)
+        settle { shown() == photos(9..16) + previous + next }
+        click(next)
+        settle { shown() == photos(17..20) + previous }
+        click("photo18.jpg")
+        assertTrue(shown().isEmpty()) // closed, and nothing is kept
         settle { java.io.File(app.filesDir, "wallpaper").exists() }
+
+        names = photos(1..8) // exactly one page
+        activity.pickPicture("wallpaper")
+        settle { shown() == photos(1..8) }
+        names = photos(1..9)
+        activity.onBackPressed() // one Back leaves, however many pages were turned
+        assertTrue(shown().isEmpty())
     }
 
     class Pictures : android.content.ContentProvider() {

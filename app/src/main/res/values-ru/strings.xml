@@ -96,6 +96,8 @@
     <string name="move_hint">Стрелки для перемещения, OK для завершения</string>
     <string name="cannot_open">Этот телевизор не может открыть этот экран</string>
     <string name="no_pictures">Изображения не найдены. Скопируйте изображение на этот телевизор или установите файловый менеджер.</string>
+    <string name="previous_page">Предыдущая страница</string>
+    <string name="next_page">Следующая страница</string>
     <string name="save_failed">Не удаётся сохранить. Возможно, память заполнена</string>
     <string name="no_hidden_apps">Нет скрытых приложений</string>
     <string name="export_failed">Не удалось создать резервную копию</string>

@@ -96,6 +96,8 @@
     <string name="move_hint">방향키로 이동, 완료하려면 OK</string>
     <string name="cannot_open">이 TV에서는 해당 화면을 열 수 없습니다</string>
     <string name="no_pictures">사진을 찾을 수 없습니다. 이 TV에 사진을 복사하거나 파일 관리자 앱을 설치하세요.</string>
+    <string name="previous_page">이전 페이지</string>
+    <string name="next_page">다음 페이지</string>
     <string name="save_failed">저장할 수 없습니다. 저장공간이 가득 찼을 수 있습니다</string>
     <string name="no_hidden_apps">숨겨진 앱 없음</string>
     <string name="export_failed">백업 실패</string>
