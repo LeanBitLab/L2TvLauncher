@@ -1,9 +1,6 @@
 package com.leanbitlab.ltvl.ui
 
 import android.graphics.drawable.Drawable
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.Category
@@ -48,9 +45,7 @@ fun showAppActions(activity: LauncherActivity, app: AppEntry, category: Category
     add(R.string.set_banner) { activity.pickBanner(name) }
     if (activity.hasCustomBanner(name)) add(R.string.clear_banner) { activity.clearBanner(name) }
     add(R.string.hide) { activity.edit { data -> data.updateApp(name) { it.copy(isHidden = true) } } }
-    add(R.string.app_info) {
-        activity.tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", name, null)))
-    }
+    add(R.string.app_info) { activity.appInfo(name) }
     add(R.string.uninstall) { activity.uninstall(name) }
     menu(activity, app.displayName, entries)
 }

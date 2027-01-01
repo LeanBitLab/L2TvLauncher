@@ -938,14 +938,21 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         button(activity.getString(R.string.open)) { activity.tryStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
     }
 
-    private fun hiddenApps() {
+    /** Built from the layout each time, so an app shown again leaves the list. */
+    private fun hiddenApps() = panel(activity.getString(R.string.hidden_apps)) {
         val hidden = activity.layout.apps.filter { it.isHidden }
-        if (hidden.isEmpty()) return toast(activity.getString(R.string.no_hidden_apps))
-        panel(activity.getString(R.string.unhide), hidden.map { app ->
-            app.displayName to {
-                activity.edit { data -> data.updateApp(app.packageName) { it.copy(isHidden = false) } }
+        if (hidden.isEmpty()) note(activity.getString(R.string.no_hidden_apps))
+        hidden.forEach { app ->
+            val name = app.packageName
+            button(app.displayName) {
+                panel(app.displayName, listOf(
+                    activity.getString(R.string.open) to { activity.closeDrawer(); activity.open(app) },
+                    activity.getString(R.string.unhide) to { activity.edit { data -> data.updateApp(name) { it.copy(isHidden = false) } } },
+                    activity.getString(R.string.app_info) to { activity.appInfo(name) },
+                    activity.getString(R.string.uninstall) to { activity.uninstall(name) },
+                ))
             }
-        })
+        }
     }
 
     private fun export() {

@@ -563,6 +563,10 @@ class LauncherActivity : Activity(), HomeHost {
         Toast.makeText(this, R.string.move_hint, Toast.LENGTH_LONG).show()
     }
 
+    fun appInfo(packageName: String) {
+        tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+    }
+
     fun uninstall(packageName: String) {
         tryStart(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
     }
