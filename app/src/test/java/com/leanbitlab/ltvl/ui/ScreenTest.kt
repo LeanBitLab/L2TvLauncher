@@ -345,6 +345,25 @@ class ScreenTest {
     }
 
     @Test
+    fun theStandInOfAndroidTvIsNotAFilePicker() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val picker = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        fun answer(name: String) = shadowOf(app.packageManager).setResolveInfosForIntent(picker, listOf(ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply { packageName = name; this.name = "Documents"; applicationInfo = ApplicationInfo().apply { packageName = name } }
+        }))
+        for (pick in listOf({ activity.pickPicture("wallpaper") }, { activity.pickBanner("some.app") })) {
+            ShadowToast.reset()
+            answer("com.android.tv.frameworkpackagestubs")
+            pick()
+            assertEquals(null, shadowOf(activity).nextStartedActivity)
+            assertEquals(app.getString(R.string.cannot_open), ShadowToast.getTextOfLatestToast())
+            answer("some.files")
+            pick()
+            assertEquals(Intent.ACTION_GET_CONTENT, shadowOf(activity).nextStartedActivity.action)
+        }
+    }
+
+    @Test
     fun theDefaultLauncherRowOpensTheFirstScreenThatExists() {
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
         val manager = shadowOf(app.packageManager)

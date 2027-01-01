@@ -960,13 +960,8 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
         val name = "ltv_backup_$stamp.json"
         val create = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("application/json").putExtra(Intent.EXTRA_TITLE, name)
-        try {
-            @Suppress("DEPRECATION")
-            return activity.startActivityForResult(create, REQUEST_EXPORT)
-        } catch (_: ActivityNotFoundException) {
-            // Many TVs have no file picker: save into the app's own folder.
-        }
-        activity.export(File(activity.backupDir(), name))
+        // Many TVs have no file picker: save into the app's own folder.
+        if (!activity.startPicker(create, REQUEST_EXPORT)) activity.export(File(activity.backupDir(), name))
     }
 
     private fun toast(message: String) = Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
