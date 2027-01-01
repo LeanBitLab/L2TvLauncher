@@ -24,6 +24,9 @@
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         </intent>
         <package android:name="org.breezyweather" />
+        <!-- Stand-ins for missing screens: seen here, so that they are not taken for a file picker. -->
+        <package android:name="com.android.tv.frameworkpackagestubs" />
+        <package android:name="com.google.android.tv.frameworkpackagestubs" />
     </queries>
 
     <application

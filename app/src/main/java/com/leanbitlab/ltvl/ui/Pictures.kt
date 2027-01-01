@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import com.leanbitlab.ltvl.R
 import com.leanbitlab.ltvl.media.IconLoader
 import com.leanbitlab.ltvl.media.replaceFile
@@ -26,11 +25,18 @@ fun LauncherActivity.setBackdrop(id: String) {
 fun LauncherActivity.pickBanner(packageName: String) {
     bannerFor = packageName
     val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-    @Suppress("DEPRECATION")
-    try {
-        startActivityForResult(pick, REQUEST_BANNER)
+    if (!startPicker(pick, REQUEST_BANNER)) failed()
+}
+
+/** Opens a file picker. False if the TV has none, or only the stand-in of Android TV, which shows an error and returns nothing. */
+fun LauncherActivity.startPicker(pick: Intent, request: Int): Boolean {
+    if (pick.resolveActivity(packageManager)?.packageName.orEmpty().endsWith(".frameworkpackagestubs")) return false
+    return try {
+        @Suppress("DEPRECATION")
+        startActivityForResult(pick, request)
+        true
     } catch (_: ActivityNotFoundException) {
-        failed()
+        false
     }
 }
 
@@ -74,12 +80,7 @@ private fun LauncherActivity.bannersChanged(packageName: String) {
 fun LauncherActivity.pickPicture(target: String) {
     pictureTarget = target
     val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
-    @Suppress("DEPRECATION")
-    try {
-        startActivityForResult(pick, REQUEST_PICTURE)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_LONG).show()
-    }
+    if (!startPicker(pick, REQUEST_PICTURE)) failed()
 }
 
 fun LauncherActivity.setPicture(uri: Uri) {

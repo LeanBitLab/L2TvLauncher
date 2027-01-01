@@ -1,6 +1,5 @@
 package com.leanbitlab.ltvl.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import com.leanbitlab.ltvl.system.WeatherReceiver
@@ -40,10 +39,7 @@ fun LauncherActivity.backupDir(): File = getExternalFilesDir(null) ?: filesDir
 
 fun LauncherActivity.pickBackup() {
     val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-    try {
-        @Suppress("DEPRECATION")
-        startActivityForResult(pick, REQUEST_RESTORE)
-    } catch (_: ActivityNotFoundException) {
+    if (!startPicker(pick, REQUEST_RESTORE)) {
         // Many TVs have no file picker: offer the files in the app's own folder.
         val files = backupDir().listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedByDescending { it.name }
         if (files.isEmpty()) {
