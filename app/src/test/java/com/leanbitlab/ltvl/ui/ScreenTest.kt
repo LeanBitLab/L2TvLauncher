@@ -346,21 +346,63 @@ class ScreenTest {
 
     @Test
     fun theStandInOfAndroidTvIsNotAFilePicker() {
-        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
         val picker = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
         fun answer(name: String) = shadowOf(app.packageManager).setResolveInfosForIntent(picker, listOf(ResolveInfo().apply {
             activityInfo = ActivityInfo().apply { packageName = name; this.name = "Documents"; applicationInfo = ApplicationInfo().apply { packageName = name } }
         }))
-        for (pick in listOf({ activity.pickPicture("wallpaper") }, { activity.pickBanner("some.app") })) {
-            ShadowToast.reset()
+        for (pick in listOf<LauncherActivity.() -> Unit>({ pickPicture("wallpaper") }, { pickBanner("some.app") })) {
+            val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
             answer("com.android.tv.frameworkpackagestubs")
-            pick()
-            assertEquals(null, shadowOf(activity).nextStartedActivity)
-            assertEquals(app.getString(R.string.cannot_open), ShadowToast.getTextOfLatestToast())
+            activity.pick()
+            assertEquals("android.content.pm.action.REQUEST_PERMISSIONS", shadowOf(activity).nextStartedActivity.action) // our own list instead
+            assertEquals("android.permission.READ_MEDIA_IMAGES", shadowOf(activity).lastRequestedPermission.requestedPermissions.single())
             answer("some.files")
-            pick()
+            activity.pick()
             assertEquals(Intent.ACTION_GET_CONTENT, shadowOf(activity).nextStartedActivity.action)
         }
+    }
+
+    @Test
+    fun withoutAFilePickerThePicturesOfTheTvAreListed() {
+        var names = listOf<String>()
+        Robolectric.buildContentProvider(Pictures::class.java).create("media").get().names = { names }
+        shadowOf(app).checkActivities(true) // no file picker
+        shadowOf(app).grantPermissions("android.permission.READ_MEDIA_IMAGES")
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        fun rows() = activity.findViewById<ViewGroup>(R.id.drawer_items)?.let { items ->
+            (0 until items.childCount).map(items::getChildAt).filterIsInstance<TextView>()
+        }.orEmpty()
+        fun settle(done: () -> Boolean) { // read on another thread
+            repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
+            assertTrue("${rows().map { it.text }} ${ShadowToast.getTextOfLatestToast()}", done())
+        }
+        activity.pickPicture("wallpaper")
+        settle { ShadowToast.getTextOfLatestToast() == app.getString(R.string.no_pictures) }
+        assertTrue(rows().isEmpty())
+
+        names = (1..70).map { "photo$it.jpg" }
+        val photo = java.io.ByteArrayOutputStream().also {
+            android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        shadowOf(app.contentResolver).registerInputStream(
+            android.net.Uri.parse("content://media/external/images/media/2"), photo.inputStream())
+        activity.pickPicture("wallpaper")
+        settle { rows().any { it.text == "photo1.jpg" } }
+        assertEquals(60, rows().count { it.text.startsWith("photo") })
+        rows().first { it.text == "photo2.jpg" }.performClick()
+        assertTrue(rows().isEmpty()) // closed, and nothing is kept
+        settle { java.io.File(app.filesDir, "wallpaper").exists() }
+    }
+
+    class Pictures : android.content.ContentProvider() {
+        var names = { listOf<String>() }
+        override fun onCreate() = true
+        override fun query(uri: android.net.Uri, columns: Array<String>?, where: String?, args: Array<String>?, order: String?) =
+            android.database.MatrixCursor(columns).apply { names().forEachIndexed { i, name -> addRow(arrayOf<Any>(i + 1L, name)) } }
+        override fun getType(uri: android.net.Uri) = null
+        override fun insert(uri: android.net.Uri, values: android.content.ContentValues?) = null
+        override fun delete(uri: android.net.Uri, where: String?, args: Array<String>?) = 0
+        override fun update(uri: android.net.Uri, values: android.content.ContentValues?, where: String?, args: Array<String>?) = 0
     }
 
     @Test

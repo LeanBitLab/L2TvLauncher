@@ -95,6 +95,7 @@
     <string name="move_category">Sposta categoria</string>
     <string name="move_hint">Frecce per spostare, OK per terminare</string>
     <string name="cannot_open">Questa TV non può aprire quella schermata</string>
+    <string name="no_pictures">Nessuna immagine trovata. Copiane una su questa TV o installa un file manager.</string>
     <string name="save_failed">Impossibile salvare. La memoria potrebbe essere piena</string>
     <string name="no_hidden_apps">Nessuna app nascosta</string>
     <string name="export_failed">Backup non riuscito</string>
