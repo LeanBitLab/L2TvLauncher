@@ -580,9 +580,12 @@ class ScreenTest {
     fun fullStorageIsReportedInsteadOfCrashing() {
         val db = (app as LtvApp).db
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
+        var step = 0
         fun settle(done: () -> Boolean) {
+            step++
             repeat(200) { if (!done()) { Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() } }
-            assertTrue(done())
+            // It failed once on GitHub and never here: say where and with what.
+            assertTrue("wait $step, toasts ${ShadowToast.shownToastCount()}, last ${ShadowToast.getTextOfLatestToast()}, rows ${activity.layout.categories.map { it.name.take(20) }}", done())
         }
         fun reported() = ShadowToast.getTextOfLatestToast() == app.getString(R.string.save_failed)
         fun names() = activity.layout.categories.map { it.name }

@@ -64,6 +64,8 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true // Robolectric
+        // Without it GitHub's log shows only the line of a failed test, not the reason.
+        unitTests.all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 
     compileOptions {
