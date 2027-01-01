@@ -1,4 +1,5 @@
 - Choose a wallpaper or banner from a list of your pictures with large thumbnails, newest first. No file manager needed.
 - Open hidden apps from Settings, Apps, Hidden Apps without showing them again.
 - The Back button can go to the previous app: Settings, System, Back button action.
+- Large banners no longer cover each other, and there is a new size: 180.
 - Works as the home app on more TVs (CVTE and HiSilicon).
