@@ -390,30 +390,30 @@ class ScreenTest {
         fun photos(numbers: IntRange) = numbers.map { "photo$it.jpg" }
         val previous = app.getString(R.string.previous_page)
         val next = app.getString(R.string.next_page)
-        names = photos(1..20)
-        shadowOf(app.contentResolver).registerInputStream(android.net.Uri.parse("content://media/external/images/media/18"), java.io.ByteArrayOutputStream().also {
+        names = photos(1..40)
+        shadowOf(app.contentResolver).registerInputStream(android.net.Uri.parse("content://media/external/images/media/38"), java.io.ByteArrayOutputStream().also {
             android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }.toByteArray().inputStream())
         activity.pickPicture("wallpaper")
-        settle { shown() == photos(1..8) + next }
+        settle { shown() == photos(1..16) + next }
         // Right closes the settings only from the last picture of a row, which leads back to itself.
         assertEquals(listOf(false, true), tiles().take(2).map { it.nextFocusRightId == it.id })
         click(next)
-        settle { shown() == photos(9..16) + previous + next }
+        settle { shown() == photos(17..32) + previous + next }
         click(next)
-        settle { shown() == photos(17..20) + previous }
+        settle { shown() == photos(33..40) + previous }
         click(previous)
-        settle { shown() == photos(9..16) + previous + next }
+        settle { shown() == photos(17..32) + previous + next }
         click(next)
-        settle { shown() == photos(17..20) + previous }
-        click("photo18.jpg")
+        settle { shown() == photos(33..40) + previous }
+        click("photo38.jpg")
         assertTrue(shown().isEmpty()) // closed, and nothing is kept
         settle { java.io.File(app.filesDir, "wallpaper").exists() }
 
-        names = photos(1..8) // exactly one page
+        names = photos(1..16) // exactly one page
         activity.pickPicture("wallpaper")
-        settle { shown() == photos(1..8) }
-        names = photos(1..9)
+        settle { shown() == photos(1..16) }
+        names = photos(1..17)
         activity.onBackPressed() // one Back leaves, however many pages were turned
         assertTrue(shown().isEmpty())
     }

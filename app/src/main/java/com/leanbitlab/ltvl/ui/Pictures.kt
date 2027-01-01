@@ -117,7 +117,7 @@ private val PICTURES_PERMISSION =
     if (Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_IMAGES" else "android.permission.READ_EXTERNAL_STORAGE"
 
 /** The pictures in Android's own index, newest first, from number [from] on. It covers the shared storage and most USB sticks. */
-fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = false, forward: Boolean = true) {
+fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = false) {
     if (ContextCompat.checkSelfPermission(this, PICTURES_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
         if (Build.VERSION.SDK_INT >= 23) askPermission(PICTURES_PERMISSION, request)
         return
@@ -133,13 +133,13 @@ fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = f
         }
         val shown = found.take(PICTURES_IN_PAGE)
         val thumbs = shown.map { Thumb() }
-        fun page(first: Int, forward: Boolean) = { listPictures(request, first, turn = true, forward) }
+        fun page(first: Int) = { listPictures(request, first, turn = true) }
         drawerPage { root ->
             pictures(
                 thumbs.zip(shown) { thumb, (_, name) -> thumb to name },
-                page(maxOf(0, from - PICTURES_IN_PAGE), false).takeIf { from > 0 },
-                page(from + PICTURES_IN_PAGE, true).takeIf { found.size > shown.size },
-                forward, root,
+                page(maxOf(0, from - PICTURES_IN_PAGE)).takeIf { from > 0 },
+                page(from + PICTURES_IN_PAGE).takeIf { found.size > shown.size },
+                root,
             ) { usePicture(request, shown[it].first) }
         }
         val height = (PICTURE_HEIGHT * resources.displayMetrics.density).toInt()
