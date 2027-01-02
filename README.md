@@ -34,9 +34,11 @@
 ## Why L2TvLauncher
 
 - **Ultra lightweight**: a 0.5 MB download, written fully in Kotlin with standard Android views. It draws nothing while the home screen sits idle.
+- **Your own pictures, no file manager needed**: choose a wallpaper or an app banner from the pictures on your TV, shown as large thumbnails with the newest first.
+- **Built-in weather, no other app needed**: pick your city and see the temperature in the status bar. No account or key.
+- **Built-in screensaver**: a moving clock on a black background, made for OLED screens, in 4 styles.
 - **Private and ad-free**: no analytics, tracking or ads. It goes online only for weather, Continue Watching posters and the update checks you start. Photo access is asked for only when you choose a picture, and is optional.
 - **Continue Watching**: resume shows and films from the apps that share them, with their posters, right on the home screen.
-- **Built-in weather**: pick your city and see the temperature in the status bar, with no other app needed.
 - **Your layout and look**: rows, grids and categories, or a large clock with your apps at the bottom of the screen, in 6 themes.
 - **Built-in updates**: check for a new version, then download and install it from the settings.
 - **Easy move from LTvLauncher**: it installs beside it and restores its backup file.
@@ -49,6 +51,7 @@
 | **Memory** on the home screen | about 59 MB | about 88 MB |
 | **Cold start** | about 0.35 s | about 0.65 s |
 | **Built with** | Kotlin and standard Android views | Flutter |
+| **Your own wallpaper or banner** | Built-in picture list with thumbnails, no file manager needed | Needs a picture or file app on the TV |
 | **Updates** | Built in: check, download and install from the settings | Download each new version yourself |
 | **Continue Watching** | Cards with the thumbnail of the show or film | Text cards |
 | **Weather** | Built in: pick your city, no other app needed (Breezy Weather works too) | Needs the Breezy Weather app |
@@ -78,7 +81,7 @@ Install directly on TV devices using the Downloader app with quick code **685499
 | **Status bar** | Clock and date formats, built-in weather for your city (Open-Meteo), or Breezy Weather with rain and snow warnings, HDMI and other inputs, network status and speed, daily, weekly or monthly data usage |
 | **Notifications** | Bell with a remote-friendly list, block notifications per app, hide persistent ones |
 | **Screensaver** | Black background for OLED screens, time and date in 4 clock styles and 4 sizes, 3 moving animations, lets the TV sleep after 4 hours |
-| **System** | Default launcher setting, Home button fix, start on boot, Back button action (clock, screensaver or the previous app), backup and restore, in-app updates, 17 languages including right-to-left layouts |
+| **System** | Default launcher setting, Android settings by holding the settings icon, Home button fix, start on boot, Back button action (clock, screensaver or the previous app), backup and restore, in-app updates, 17 languages including right-to-left layouts |
 
 ## Setup
 
