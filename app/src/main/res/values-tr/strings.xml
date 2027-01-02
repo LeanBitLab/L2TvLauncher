@@ -27,6 +27,7 @@
     <string name="highlight_animation">Vurgu animasyonu</string>
     <string name="selector_animation">Seçici animasyonu</string>
     <string name="hide_highlight_outline">Çerçeveyi gizle</string>
+    <string name="hide_focus_shadow">Gölgeyi gizle</string>
     <string name="key_click">Tuş sesi</string>
     <string name="settings">Ayarlar</string>
     <string name="status_bar">Durum çubuğu</string>

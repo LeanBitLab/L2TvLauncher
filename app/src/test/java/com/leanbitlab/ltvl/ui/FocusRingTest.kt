@@ -18,6 +18,7 @@ import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.databinding.ItemCardBinding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,6 +46,23 @@ class FocusRingTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(7))
         assertFalse(breathing.isRunning)
         assertEquals(1f, ring.alpha, 0.001f)
+    }
+
+    @Test
+    fun aHiddenShadowKeepsTheFocusedCardOnTop() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = PrefsStore(app)
+        val card = LayoutInflater.from(app).inflate(R.layout.item_card, FrameLayout(app), false)
+        for (theme in THEMES.keys) {
+            prefs.theme = theme
+            prefs.hideFocusShadow = true
+            lift(card, true, cardStyle(prefs))
+            assertNull(theme, card.outlineProvider) // casts no shadow
+            assertTrue(theme, card.translationZ > 0f) // or the next card covers its edge
+            prefs.hideFocusShadow = false
+            lift(card, true, cardStyle(prefs))
+            assertNotNull(theme, card.outlineProvider)
+        }
     }
 
     @Test

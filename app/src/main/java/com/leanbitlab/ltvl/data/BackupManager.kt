@@ -53,6 +53,7 @@ private val BOOLEANS = setOf(
     "continue_watching_show_description",
     "continue_watching_show_percentage",
     "continue_watching_show_progress",
+    "hide_focus_shadow",
     "hide_highlight_outline_on_homescreen",
     "hide_persistent_notifications",
     "show_app_names_below_icons",

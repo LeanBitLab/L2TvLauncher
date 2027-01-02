@@ -251,7 +251,8 @@ internal fun lift(view: View, focused: Boolean, style: CardStyle) {
         .setInterpolator(if (focused) BOUNCE else SETTLE).start()
     val density = view.resources.displayMetrics.density
     if (focused) {
-        view.outlineProvider = CardOutline(style.cornerDp * density)
+        // Without an outline there is no shadow. The colour alone would not hide it before Android 9.
+        view.outlineProvider = if (style.shadowColor == Color.TRANSPARENT) null else CardOutline(style.cornerDp * density)
         if (Build.VERSION.SDK_INT >= 28) {
             view.outlineSpotShadowColor = style.shadowColor
             view.outlineAmbientShadowColor = style.shadowColor

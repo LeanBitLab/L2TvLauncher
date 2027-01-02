@@ -27,6 +27,7 @@
     <string name="highlight_animation">Анімація підсвічування</string>
     <string name="selector_animation">Анімація вибору</string>
     <string name="hide_highlight_outline">Сховати контур</string>
+    <string name="hide_focus_shadow">Сховати тінь</string>
     <string name="key_click">Звук клавіш</string>
     <string name="settings">Налаштування</string>
     <string name="status_bar">Рядок стану</string>

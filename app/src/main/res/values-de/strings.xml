@@ -27,6 +27,7 @@
     <string name="highlight_animation">Hervorhebungs-Animation</string>
     <string name="selector_animation">Auswahl-Animation</string>
     <string name="hide_highlight_outline">Rahmen ausblenden</string>
+    <string name="hide_focus_shadow">Schatten ausblenden</string>
     <string name="key_click">Tastenklang</string>
     <string name="settings">Einstellungen</string>
     <string name="status_bar">Statusleiste</string>

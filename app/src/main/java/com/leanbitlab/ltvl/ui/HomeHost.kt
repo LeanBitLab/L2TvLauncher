@@ -61,7 +61,7 @@ fun cardStyle(prefs: PrefsStore) = CardStyle(
     hideRing = prefs.hideHighlightOutline,
     iconAlpha = prefs.iconOpacity / 100f,
     shadowDp = FOCUS_SHADOW[prefs.theme] ?: 16,
-    shadowColor = if (prefs.theme == "glow") accentOf(prefs) else Color.BLACK,
+    shadowColor = if (prefs.hideFocusShadow) Color.TRANSPARENT else if (prefs.theme == "glow") accentOf(prefs) else Color.BLACK,
     ring = ringOf(prefs.theme, accentOf(prefs)),
 )
 

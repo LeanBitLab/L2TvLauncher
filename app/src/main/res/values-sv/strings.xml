@@ -75,6 +75,7 @@
     <string name="highlight_animation">Markeringsanimering</string>
     <string name="selector_animation">Väljaranimering</string>
     <string name="hide_highlight_outline">Dölj kontur</string>
+    <string name="hide_focus_shadow">Dölj skugga</string>
     <string name="key_click">Knappljud</string>
     <string name="continue_watching_options">Visningsalternativ</string>
     <string name="card_size">Kortstorlek</string>

@@ -27,6 +27,7 @@
     <string name="highlight_animation">אנימציית הדגשה</string>
     <string name="selector_animation">אנימציית בורר</string>
     <string name="hide_highlight_outline">הסתר מסגרת</string>
+    <string name="hide_focus_shadow">הסתר צל</string>
     <string name="key_click">צליל מקשים</string>
     <string name="settings">הגדרות</string>
     <string name="status_bar">שורת מצב</string>
