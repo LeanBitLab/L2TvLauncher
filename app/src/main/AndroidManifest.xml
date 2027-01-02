@@ -26,6 +26,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <package android:name="org.breezyweather" />
         <package android:name="com.google.android.apps.tv.dreamx" />
         <!-- Stand-ins for missing screens: seen here, so that they are not taken for a file picker. -->
@@ -75,6 +79,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- AppRepository turns it on where it is needed. The lowest priority: chosen only while nothing else can start. -->
+        <activity
+            android:name=".ui.WaitingActivity"
+            android:directBootAware="true"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter android:priority="-1000">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.HOME" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".ui.OledScreensaverActivity"
             android:excludeFromRecents="true"

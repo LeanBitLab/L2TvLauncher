@@ -1,6 +1,7 @@
 package com.leanbitlab.ltvl.system
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -14,6 +15,7 @@ import com.leanbitlab.ltvl.data.AWAITING_INSTALL
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.LtvDbHelper
 import com.leanbitlab.ltvl.data.PrefsStore
+import com.leanbitlab.ltvl.ui.WaitingActivity
 
 /**
  * The database is the source for the first frame; [refresh] then brings it in line with the system.
@@ -29,6 +31,7 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
 
     /** Returns true if anything changed. */
     fun refresh(): Boolean {
+        addWaitingScreen()
         val installed = installedApps()
         // An empty answer means PackageManager failed: deleting everything would lose the layout.
         if (installed.isEmpty()) return false
@@ -48,6 +51,21 @@ class AppRepository(private val context: Context, private val db: LtvDbHelper, p
         disabled = nowDisabled
         if (toggled) prefs.disabledApps = nowDisabled
         return changed.isNotEmpty() || removed.isNotEmpty() || toggled
+    }
+
+    /**
+     * Turns on our waiting screen if the TV has nothing to show before the storage is unlocked: it would never finish starting.
+     * Only then, because one more home screen makes Android 9 forget which launcher was chosen.
+     */
+    private fun addWaitingScreen() {
+        if (Build.VERSION.SDK_INT < 24) return
+        val pm = context.packageManager
+        val ours = ComponentName(context, WaitingActivity::class.java)
+        if (pm.getComponentEnabledSetting(ours) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return
+        val homes = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+        if (homes.none { it.activityInfo.directBootAware }) {
+            pm.setComponentEnabledSetting(ours, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        }
     }
 
     /** Calls [onChange] on the main thread after a package changes. Pass the result to [unwatch] when done. */
