@@ -93,6 +93,10 @@ class StatusBar(private val activity: LauncherActivity, private val left: Linear
         listOf(settings, inputs, bell, network, data, speed).forEach { left.addView(it, params()) }
         right.addView(weather, 0, params())
         settings.visibility = android.view.View.VISIBLE
+        settings.setOnLongClickListener {
+            activity.tryStart(Intent(Settings.ACTION_SETTINGS))
+            true // or a failure opens the drawer as well
+        }
     }
 
     private var bellQueued = false

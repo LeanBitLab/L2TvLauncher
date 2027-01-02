@@ -318,6 +318,20 @@ class ScreenTest {
     }
 
     @Test
+    fun holdingTheSettingsChipOpensTheAndroidSettings() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        val chip = activity.findViewById<ViewGroup>(R.id.status_left).getChildAt(0)
+        assertTrue(chip.performLongClick())
+        assertEquals(Settings.ACTION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
+        shadowOf(app).checkActivities(true) // no such screen
+        assertTrue(chip.performLongClick()) // not handed on to the click
+        assertEquals(app.getString(R.string.cannot_open), ShadowToast.getTextOfLatestToast())
+        assertEquals(null, activity.findViewById<View>(R.id.drawer)) // created when it first opens
+        chip.performClick()
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.drawer).visibility)
+    }
+
+    @Test
     fun aBackupIsRestoredOnlyAfterAYes() {
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
         shadowOf(app).checkActivities(true) // no file picker, as on many TVs
