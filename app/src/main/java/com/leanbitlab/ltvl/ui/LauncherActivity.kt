@@ -656,8 +656,9 @@ class LauncherActivity : Activity(), HomeHost {
         val handled = super.dispatchKeyEvent(event)
         // An arrow nobody handled moves focus the system's way, which plays its own sound.
         if (down && arrow && handled && app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
-        // A hidden bar cannot be reached by focus search: Up at the top brings it back.
-        if (down && !handled && code == KeyEvent.KEYCODE_DPAD_UP && !open && views.statusBar.visibility == View.GONE && inFirstCardRow(before)) {
+        // Up at the top always goes to the first chip: focus search takes the nearest one, and none in a hidden bar.
+        if (down && !handled && code == KeyEvent.KEYCODE_DPAD_UP && !open && inFirstCardRow(before)) {
+            if (app.prefs.keyClick) window.decorView.playSoundEffect(SoundEffectConstants.CLICK)
             revealStatusBar()
             return true // or the system searches on from the chip
         }
