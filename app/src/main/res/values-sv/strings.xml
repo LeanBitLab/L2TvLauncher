@@ -97,7 +97,7 @@
     <string name="network_indicator">Nätverksindikator</string>
     <string name="inputs">Ingångar</string>
     <string name="notification_bell">Aviseringsklocka</string>
-    <string name="auto_hide_notification_bell">Dölj klocka automatiskt</string>
+    <string name="auto_hide_notification_bell">Dölj aviseringsklockan automatiskt</string>
     <string name="weather">Väder</string>
     <string name="weather_location">Väderplats</string>
     <string name="not_set">Inte angiven</string>
@@ -109,7 +109,7 @@
     <string name="breezy_weather_setup_hint">Installera Breezy Weather och aktivera väderdelning via Gadgetbridge eller broadcast för att se vädret här.</string>
     <string name="offline">Offline</string>
     <string name="grant_usage_access">Ge användningsbehörighet</string>
-    <string name="icon_opacity">Appikonernas genomskinlighet</string>
+    <string name="icon_opacity">Appikonernas opacitet</string>
     <string name="network_speed">Nätverkshastighet</string>
     <string name="daily">Dagligen</string>
     <string name="weekly">Veckovis</string>
