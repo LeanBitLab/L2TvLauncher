@@ -318,6 +318,19 @@ class ScreenTest {
     }
 
     @Test
+    fun onlyGoogleTvOpensItsOwnScreensaverSettings() {
+        for (google in listOf(false, true)) {
+            shadowOf(app.packageManager).setSystemFeature("com.google.android.feature.AMATI_EXPERIENCE", google)
+            val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+            activity.toggleDrawer()
+            val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+            for (label in listOf(R.string.display_screensaver, R.string.screensaver_settings))
+                (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.toString() == app.getString(label) }.performClick()
+            assertEquals(google, shadowOf(activity).nextStartedActivity.action == "com.google.android.tv.settings.ambient")
+        }
+    }
+
+    @Test
     fun holdingTheSettingsChipOpensTheAndroidSettings() {
         val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
         val chip = activity.findViewById<ViewGroup>(R.id.status_left).getChildAt(0)
