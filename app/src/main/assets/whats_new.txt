@@ -1,5 +1,6 @@
-- Choose a wallpaper or banner from a list of your pictures with large thumbnails, newest first. No file manager needed.
-- Open hidden apps from Settings, Apps, Hidden Apps without showing them again.
-- The Back button can go to the previous app: Settings, System, Back button action.
-- Large banners no longer cover each other, and there is a new size: 180.
-- Works as the home app on more TVs (CVTE and HiSilicon).
+- Hold the settings icon to open the settings of the TV.
+- New date format with day and month, without the year.
+- Up from the top row always goes to the settings icon.
+- The screensaver settings open on Google TV.
+- Pictures you just copied to the TV show up in the picture list (Android 9 and older).
+- Now in Swedish.
