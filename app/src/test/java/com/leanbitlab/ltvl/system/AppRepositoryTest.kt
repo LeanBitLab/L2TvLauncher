@@ -49,6 +49,27 @@ class AppRepositoryTest {
     private fun names() = db.apps().map { it.packageName }
 
     @Test
+    fun theWaitingScreenIsTurnedOnOnlyWithoutAnotherOne() {
+        val waiting = ComponentName(context, com.leanbitlab.ltvl.ui.WaitingActivity::class.java)
+        fun isOn() = context.packageManager.getComponentEnabledSetting(waiting) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        fun home(aware: Boolean) {
+            val name = ComponentName("tv", "tv.Home")
+            packages.addOrUpdateActivity(android.content.pm.ActivityInfo().apply {
+                packageName = name.packageName
+                this.name = name.className
+                directBootAware = aware
+            })
+            packages.addIntentFilterForActivity(name, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) })
+        }
+        home(aware = true)
+        AppRepository(context, db).refresh()
+        assertEquals(false, isOn())
+        home(aware = false)
+        AppRepository(context, db).refresh()
+        assertTrue(isOn())
+    }
+
+    @Test
     fun restoredAppsKeepTheirPlaceUntilTheyAreInstalled() {
         install("a")
         AppRepository(context, db).refresh()
