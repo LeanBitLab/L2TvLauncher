@@ -439,9 +439,11 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                     val tv = listOf("com.android.tv", "com.sony.dtv").map {
                         Intent(Intent.ACTION_MAIN).setClassName("com.android.tv.settings", "$it.settings.device.display.daydream.DaydreamActivity")
                     }
-                    // Google TV closes that screen at once and has its own, which in turn closes at once on Android TV.
+                    // Google TV closes that screen at once and has its own, which in turn closes at once on Android TV
+                    // and never finishes loading without the Ambient Mode app.
                     val google = listOf(Intent("com.google.android.tv.settings.ambient"))
-                        .filter { activity.packageManager.hasSystemFeature("com.google.android.feature.AMATI_EXPERIENCE") }
+                        .filter { activity.packageManager.hasSystemFeature("com.google.android.feature.AMATI_EXPERIENCE") &&
+                            runCatching { activity.packageManager.getApplicationInfo("com.google.android.apps.tv.dreamx", 0).enabled }.getOrDefault(false) }
                     activity.tryStart(*(google + tv).toTypedArray(), Intent(Settings.ACTION_DREAM_SETTINGS), Intent(Settings.ACTION_DISPLAY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
                 }
                 val styles = listOf("minimal" to R.string.style_minimal, "bold" to R.string.style_bold, "retro" to R.string.style_retro,
