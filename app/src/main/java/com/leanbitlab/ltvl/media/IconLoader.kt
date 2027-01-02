@@ -5,13 +5,15 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.PrefsStore
 import java.io.File
 
-data class CardImage(val bitmap: Bitmap, val isBanner: Boolean)
+/** [seeThrough]: a custom banner with see-through pixels, which goes straight on the wallpaper. */
+data class CardImage(val bitmap: Bitmap, val isBanner: Boolean, val seeThrough: Boolean = false)
 
 /** Memory cache, then disk cache, then PackageManager. [load] blocks. */
 class IconLoader(
@@ -22,14 +24,15 @@ class IconLoader(
 ) {
 
     fun cached(app: AppEntry): CardImage? =
-        memory.get(key(app, true))?.let { CardImage(it, true) }
+        memory.get(customKey(app))?.let { CardImage(it, true, it.hasAlpha()) }
+            ?: memory.get(key(app, true))?.let { CardImage(it, true) }
             ?: memory.get(key(app, false))?.let { CardImage(it, false) }
 
     fun load(app: AppEntry): CardImage? {
         cached(app)?.let { return it }
         custom(app)?.let { bitmap ->
-            memory.put(key(app, true), bitmap)
-            return CardImage(bitmap, true)
+            memory.put(customKey(app), bitmap)
+            return CardImage(bitmap, true, bitmap.hasAlpha())
         }
         val image = listOf(true, false).firstNotNullOfOrNull { banner ->
             disk.get(app.packageName, app.versionCode, banner)?.let { CardImage(it, banner) }
@@ -42,10 +45,10 @@ class IconLoader(
         return image
     }
 
-    /** The user's own banner, if one is set and its file still opens. */
+    /** The user's own banner, if one is set and its file still opens. It only keeps its alpha if that is used. */
     private fun custom(app: AppEntry): Bitmap? {
         val file = prefs.customBanner(app.packageName)?.let(::File)?.takeIf { it.isFile } ?: return null
-        return decode(file, Bitmap.Config.RGB_565)
+        return decode(file, Bitmap.Config.RGB_565)?.also { if (it.hasAlpha() && !isSeeThrough(it)) it.setHasAlpha(false) }
     }
 
     /** After a custom banner was set or cleared. */
@@ -54,6 +57,8 @@ class IconLoader(
     }
 
     private fun key(app: AppEntry, banner: Boolean) = "${app.packageName}_${app.versionCode}_$banner"
+
+    private fun customKey(app: AppEntry) = "${app.packageName}_${app.versionCode}_custom"
 
     private fun render(app: AppEntry): CardImage? {
         val pm = context.packageManager
@@ -85,6 +90,13 @@ class IconLoader(
     }
 
     companion object {
+        /** Looks at a small copy: many pictures have an alpha channel that they do not use. */
+        internal fun isSeeThrough(bitmap: Bitmap): Boolean {
+            val small = Bitmap.createScaledBitmap(bitmap, 64, 36, true)
+            val pixels = IntArray(64 * 36).also { small.getPixels(it, 0, 64, 0, 0, 64, 36) }
+            return pixels.any { Color.alpha(it) < 250 }
+        }
+
         /** Reads an image no larger than a card needs: a photo straight from a camera would not fit in memory. */
         fun decode(file: File, config: Bitmap.Config = Bitmap.Config.ARGB_8888): Bitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

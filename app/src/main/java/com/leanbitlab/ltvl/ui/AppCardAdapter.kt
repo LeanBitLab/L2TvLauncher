@@ -4,6 +4,8 @@ import android.animation.ObjectAnimator
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -11,6 +13,7 @@ import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -82,7 +85,6 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
         b.name.text = app.displayName
         b.name.visibility = if (host.style.showNames) View.VISIBLE else View.GONE
         b.root.contentDescription = app.displayName
-        decorate(b, host.style)
         b.image.alpha = host.style.iconAlpha
         val style = host.style
         b.root.setOnFocusChangeListener { v, focused -> lift(v, focused && host.categoryMoves == null, style) }
@@ -119,10 +121,11 @@ class AppCardAdapter(private val host: HomeHost) : RecyclerView.Adapter<CardView
     }
 
     private fun show(b: ItemCardBinding, app: AppEntry, image: CardImage?) {
+        decorate(b, host.style, image?.seeThrough == true)
         val view = b.image
         // Many plain icons are dark discs, which vanish on the dark card. Until the picture is here, go by the kind of app.
         val isBanner = image?.isBanner ?: !app.isSideloaded
-        (b.frame.background as GradientDrawable).color = cardColor(if (isBanner) CARD_COLOR else ICON_CARD_COLOR)
+        (b.frame.background as? GradientDrawable)?.color = cardColor(if (isBanner) CARD_COLOR else ICON_CARD_COLOR)
         val padding = if (image?.isBanner == false) height / 8 else 0
         view.setPadding(padding, padding, padding, padding)
         view.scaleType = if (image?.isBanner == true) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
@@ -146,10 +149,13 @@ internal fun focusedBox(accent: Int, density: Float, cornerDp: Int = 8) = Gradie
     setStroke((2 * density).roundToInt(), Color.WHITE)
 }
 
-internal fun decorate(b: ItemCardBinding, style: CardStyle) {
+/** A [seeThrough] picture goes straight on the wallpaper: no card or hairline, which would draw a box around it, and a shadow of its own shape. */
+internal fun decorate(b: ItemCardBinding, style: CardStyle, seeThrough: Boolean = false) {
     val density = b.root.resources.displayMetrics.density
     val corner = style.cornerDp * density
-    b.frame.background = GradientDrawable().apply { cornerRadius = corner; color = cardColor(CARD_COLOR) }
+    b.frame.background = if (seeThrough) PictureShadow(b.image, style).apply { isOn = b.root.translationZ > 0f }
+    else GradientDrawable().apply { cornerRadius = corner; color = cardColor(CARD_COLOR) }
+    b.root.invalidateOutline() // the picture can come after the focus
     // Only the picture is cut to the round shape: the outline is outside it.
     b.image.outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) =
@@ -170,7 +176,7 @@ internal fun decorate(b: ItemCardBinding, style: CardStyle) {
         if (!style.hideRing) addState(intArrayOf(android.R.attr.state_focused), InsetDrawable(line, inset))
         // A hairline on the picture, as on the status bar buttons: a black banner has no visible shape on a black background.
         val hair = density.toInt().coerceAtLeast(1)
-        addState(intArrayOf(), InsetDrawable(GradientDrawable().apply {
+        if (!seeThrough) addState(intArrayOf(), InsetDrawable(GradientDrawable().apply {
             cornerRadius = (corner - hair / 2f).coerceAtLeast(0f)
             setStroke(hair, 0x33FFFFFF)
         }, room))
@@ -233,11 +239,55 @@ private fun nudge(card: View, right: Boolean) {
  */
 private class CardOutline(private val corner: Float) : ViewOutlineProvider() {
     override fun getOutline(view: View, outline: Outline) {
-        val size = view.findViewById<View>(R.id.frame)?.layoutParams ?: return
+        val frame = view.findViewById<View>(R.id.frame) ?: return
+        if (frame.background is PictureShadow) return
+        val size = frame.layoutParams
         val left = view.paddingLeft
         val top = view.paddingTop
         outline.setRoundRect(left, top, left + size.width, top + size.height, minOf(corner, size.width / 2f, size.height / 2f))
     }
+}
+
+/**
+ * The shadow of a see-through [picture], in the shape of what can be seen of it. Android's own has the shape of the card,
+ * and its patches show through. Made when it is first drawn, at one pixel per dp: it is blurred anyway.
+ */
+internal class PictureShadow(private val picture: View, private val look: CardStyle) : Drawable() {
+    private val dp = picture.resources.displayMetrics.density
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        color = look.shadowColor
+        alpha = (alpha * 0.6f * look.iconAlpha).roundToInt() // as spotShadowAlpha
+    }
+    private val offset = IntArray(2)
+    private var shadow: Bitmap? = null
+    var isOn = false
+        set(value) { field = value; invalidateSelf() }
+
+    override fun draw(canvas: Canvas) {
+        if (!isOn || paint.alpha == 0 || bounds.isEmpty) return
+        val shadow = shadow ?: blur().also { shadow = it }
+        canvas.save()
+        canvas.scale(dp, dp)
+        canvas.drawBitmap(shadow, offset[0].toFloat(), offset[1] + look.shadowDp / 4f, paint)
+        canvas.restore()
+    }
+
+    private fun blur(): Bitmap {
+        val sharp = Bitmap.createBitmap((bounds.width() / dp).roundToInt(), (bounds.height() / dp).roundToInt(), Bitmap.Config.ARGB_8888)
+        Canvas(sharp).run {
+            val corner = minOf(look.cornerDp.toFloat(), sharp.width / 2f, sharp.height / 2f)
+            clipPath(Path().apply { addRoundRect(RectF(0f, 0f, sharp.width.toFloat(), sharp.height.toFloat()), corner, corner, Path.Direction.CW) })
+            scale(1 / dp, 1 / dp)
+            picture.draw(this)
+        }
+        return sharp.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(look.shadowDp / 2f, BlurMaskFilter.Blur.NORMAL) }, offset)
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(filter: ColorFilter?) = Unit
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 /** A focused card grows a little past its size and comes back, as in the Flutter app. */
@@ -259,6 +309,7 @@ internal fun lift(view: View, focused: Boolean, style: CardStyle) {
     }
     // Casts the shadow. Also, later cards draw over earlier ones: without this the enlarged card's right edge is cut off by its neighbour.
     view.translationZ = if (focused) style.shadowDp * density else 0f
+    (view.findViewById<View>(R.id.frame)?.background as? PictureShadow)?.isOn = focused
     val ring = view.findViewById<View>(R.id.ring) ?: return
     (ring.getTag(R.id.ring) as? ValueAnimator)?.cancel()
     ring.alpha = 1f
