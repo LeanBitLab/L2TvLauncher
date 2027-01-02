@@ -2,26 +2,20 @@
 
 Keep L2TvLauncher fast and independent. As a community-funded, open-source project, we rely on users like you to stay alive. If you enjoy it on your TV, consider backing us on [GitHub Sponsors](https://github.com/sponsors/LeanBitLab) or [Open Collective](https://opencollective.com/leanbitlab-org) or simply share it with a friend!
 
-## L2TvLauncher 1.0.2
+## L2TvLauncher 1.0.3
 
 ### Added
-- **Picture list (#17)**: Choose a wallpaper or an app banner from your own pictures, shown as large thumbnails with the newest first, 16 on a page. It works on TVs without a file manager. Android asks for access to your photos the first time; if you refuse, the file manager of the TV opens instead, if it has one.
-- **Open hidden apps (#15)**: Choose an app in Settings, Apps, Hidden Apps to open it. It stays hidden on the home screen.
-- **Back to the previous app (#16)**: A new choice in Settings, System, Back button action, for using L2TvLauncher next to another home app. The launcher stays ready in the background.
-- **Larger banners**: Size 180 for the banners of a category.
+- **Android settings (#31)**: Hold the settings icon on the home screen to open the settings of the TV.
+- **Date without the year (#30)**: A new date format with weekday, day and month, such as "Sat, 2 Jan".
+- **Swedish (#27)**: The app is now available in Swedish. Thanks to @bl4ckswordsman.
 
 ### Changed
-- **Category names**: The first categories are shown in the language of your TV. Names you chose yourself stay as they are.
-- **Backup folder**: When a backup is saved in the folder of the app, a note says that uninstalling the app deletes it.
+- **Up key (#32)**: Up from the top row always goes to the settings icon, from any app in the row.
+- **Hold menu (#20)**: App info is now second, right after Open.
 
 ### Fixed
-- **Large banners overlapped**: The space between banners now grows with their size, so the selected one no longer covers the next.
-- **Home app on CVTE and HiSilicon TVs (#21)**: These TVs can now open L2TvLauncher as the home app. Thanks to @mmetem55.
-- **Empty file picker**: Some TVs have only a stand-in that cannot open files. The launcher no longer takes it for a file manager.
-
-### Maintenance
-- New texts translated into all 16 languages.
-- The tests also run after each merge, which makes the checks of pull requests faster.
+- **Screensaver settings on Google TV (#33)**: The button now opens the screensaver page of Google TV. If Ambient Mode is turned off on the TV, it opens the normal screensaver screen.
+- **Empty picture list (#17)**: On Android 9 and older, pictures you just copied to the TV now show up without a restart.
 
 ### Download
 
