@@ -169,7 +169,7 @@ private val ROW_ICONS = mapOf(
     R.string.download_install to R.drawable.ic_group_backup,
 )
 
-private val DATE_FORMATS = listOf("EEEE d", "E d", "dd/MM/y", "dd.MM.y", "E, dd.MM.y", "MMM d, y", "d MMMM", "M/d/y")
+private val DATE_FORMATS = listOf("EEEE d", "E d", "E, d MMM", "dd/MM/y", "dd.MM.y", "E, dd.MM.y", "MMM d, y", "d MMMM", "M/d/y")
 private val TIME_FORMATS = listOf("H:mm", "hh:mm", "h:mm a", "hh:mm a", "HH:mm")
 private val SCREENSAVER_SIZES = listOf(75, 100, 125, 150)
 private val CLOCK_SIZES = listOf(18, 24, 32) // the big clock is the "apps at the bottom" layout
