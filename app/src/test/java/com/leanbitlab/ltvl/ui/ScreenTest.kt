@@ -54,6 +54,7 @@ import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -334,6 +335,23 @@ class ScreenTest {
                 (0 until items.childCount).map(items::getChildAt).first { (it as? TextView)?.text?.toString() == app.getString(label) }.performClick()
             assertEquals(google, shadowOf(activity).nextStartedActivity.action == "com.google.android.tv.settings.ambient")
         }
+    }
+
+    @Test
+    fun theNewsOfAnUpdateLeadToTheSupportPage() {
+        val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
+        PrefsStore(app).lastSeenBuild = 0
+        ReflectionHelpers.callInstanceMethod<Unit>(activity, "showWhatsNewIfDue")
+        val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
+        fun row(label: String) = (0 until items.childCount).map(items::getChildAt).firstOrNull { (it as? TextView)?.text?.toString() == label }
+        val support = row(app.getString(R.string.support_us))!!
+        assertTrue(items.indexOfChild(row(app.getString(R.string.got_it))) < items.indexOfChild(support)) // the first is selected
+        support.performClick()
+        assertTrue(activity.drawer!!.isOpen)
+        assertTrue(row("GitHub Sponsors") != null)
+        assertTrue(activity.drawer!!.back()) // to the news
+        assertTrue(row(app.getString(R.string.got_it)) != null)
+        assertEquals(false, activity.drawer!!.back()) // then home, not the settings
     }
 
     @Test

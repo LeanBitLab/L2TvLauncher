@@ -898,7 +898,7 @@ class LauncherActivity : Activity(), HomeHost {
     private fun showWhatsNew() {
         val notes = whatsNewNotes() ?: return
         menu(this, "${getString(R.string.whats_new)} (v${packageManager.getPackageInfo(packageName, 0).versionName})",
-            listOf(getString(R.string.got_it) to {}), notes.joinToString("\n") { "•  $it" })
+            listOf(getString(R.string.got_it) to {}, getString(R.string.support_us) to { drawer?.supportUs() }), notes.joinToString("\n") { "•  $it" })
     }
 
     private fun currentBuild() = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))

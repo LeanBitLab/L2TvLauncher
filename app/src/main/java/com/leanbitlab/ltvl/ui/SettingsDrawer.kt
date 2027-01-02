@@ -998,13 +998,13 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
             note(activity.getString(R.string.about_text))
             item(R.string.whats_new) { whatsNew() }
             item(R.string.links) { panel(activity.getString(R.string.links), entries) }
-            item(R.string.support_us) {
-                panel(activity.getString(R.string.support_us)) {
-                    button("Open Collective") { donate("Open Collective", "https://opencollective.com/leanbitlab-org", R.drawable.qr_open_collective) }
-                    button("GitHub Sponsors") { donate("GitHub Sponsors", "https://github.com/sponsors/LeanBitLab", R.drawable.qr_github_sponsors) }
-                }
-            }
+            item(R.string.support_us) { supportUs() }
         }
+    }
+
+    fun supportUs() = panel(activity.getString(R.string.support_us)) {
+        button("Open Collective") { donate("Open Collective", "https://opencollective.com/leanbitlab-org", R.drawable.qr_open_collective) }
+        button("GitHub Sponsors") { donate("GitHub Sponsors", "https://github.com/sponsors/LeanBitLab", R.drawable.qr_github_sponsors) }
     }
 
     /** Few TVs have a browser, so the page also comes as a code for the phone. The pictures hold the same address as [url]. */
