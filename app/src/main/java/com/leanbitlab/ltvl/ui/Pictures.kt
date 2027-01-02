@@ -8,9 +8,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
+import android.media.MediaScannerConnection
 import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import android.util.Size
@@ -23,6 +25,9 @@ import com.leanbitlab.ltvl.media.replaceFile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 // Picking the wallpaper and the banners from the home screen.
 
@@ -113,6 +118,8 @@ fun LauncherActivity.setPicture(uri: Uri) {
 
 private const val PICTURES_IN_PAGE = PICTURES_IN_ROW * PICTURE_ROWS
 
+private val PICTURE_TYPES = setOf("jpg", "jpeg", "png", "webp")
+
 private val PICTURES_PERMISSION =
     if (Build.VERSION.SDK_INT >= 33) "android.permission.READ_MEDIA_IMAGES" else "android.permission.READ_EXTERNAL_STORAGE"
 
@@ -124,7 +131,10 @@ fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = f
     }
     picturesJob?.cancel()
     picturesJob = scope.launch {
-        val found = withContext(app.iconDispatcher) { queryPictures(from) }
+        val found = withContext(app.iconDispatcher) {
+            if (!turn) indexPictures()
+            queryPictures(from)
+        }
         if (turn && !showsPictures) return@launch // left meanwhile
         if (found.isEmpty()) {
             if (from > 0) listPictures(request) // deleted meanwhile
@@ -154,6 +164,28 @@ fun LauncherActivity.listPictures(request: Int, from: Int = 0, turn: Boolean = f
 fun LauncherActivity.usePicture(request: Int, uri: Uri) {
     if (request == REQUEST_BANNER) bannerFor?.let { setBanner(it, uri) } else setPicture(uri)
 }
+
+/**
+ * Blocks. Before Android 11 a file copied over adb, the network or by some file managers is missing from the index until a restart.
+ * shortcut: Android 10 does not let an app list these folders, so there it still takes the restart.
+ */
+@Suppress("DEPRECATION") // the replacements start with Android 10
+private fun LauncherActivity.indexPictures() {
+    if (Build.VERSION.SDK_INT >= 29) return
+    val known = contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media.DATA), null, null, null)
+        ?.use { rows -> generateSequence { if (rows.moveToNext()) rows.getString(0).orEmpty() else null }.toSet() }.orEmpty()
+    val missing = unindexedPictures(Environment.getExternalStorageDirectory(), known)
+    if (missing.isEmpty()) return
+    val left = CountDownLatch(missing.size)
+    MediaScannerConnection.scanFile(this, missing.toTypedArray(), null) { _, _ -> left.countDown() }
+    left.await(5, TimeUnit.SECONDS) // the rest shows up the next time
+}
+
+/** Pictures in [storage] and two folders down (Download, DCIM/Camera), without the folders Android or the user keeps out of galleries. */
+internal fun unindexedPictures(storage: File, known: Set<String>): List<String> = storage.walkTopDown().maxDepth(3)
+    .onEnter { it == storage || it.name != "Android" && !it.name.startsWith(".") && !File(it, ".nomedia").exists() }
+    .filter { it.extension.lowercase(Locale.ROOT) in PICTURE_TYPES && !it.name.startsWith(".") && it.path !in known && it.isFile }
+    .map { it.path }.take(200).toList()
 
 /** Blocks. One more than a page, if there are more. */
 private fun LauncherActivity.queryPictures(from: Int): List<Pair<Uri, String>> {
