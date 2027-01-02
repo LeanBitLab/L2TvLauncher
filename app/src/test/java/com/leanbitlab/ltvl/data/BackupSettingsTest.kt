@@ -5,6 +5,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,6 +34,15 @@ class BackupSettingsTest {
         raw.edit().clear().commit()
         backup.import(file)
         assertEquals(60, prefs.iconOpacity)
+    }
+
+    @Test
+    fun hiddenShadowSurvivesBackupRestore() {
+        prefs.hideFocusShadow = true
+        val file = exported()
+        raw.edit().clear().commit()
+        backup.import(file)
+        assertTrue(prefs.hideFocusShadow)
     }
 
     @Test

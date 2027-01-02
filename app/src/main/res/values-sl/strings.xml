@@ -27,6 +27,7 @@
     <string name="highlight_animation">Animacija označitve</string>
     <string name="selector_animation">Animacija izbirnika</string>
     <string name="hide_highlight_outline">Skrij obrobo</string>
+    <string name="hide_focus_shadow">Skrij senco</string>
     <string name="key_click">Zvok tipk</string>
     <string name="settings">Nastavitve</string>
     <string name="status_bar">Vrstica stanja</string>

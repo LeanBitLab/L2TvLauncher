@@ -27,6 +27,7 @@
     <string name="highlight_animation">हाइलाइट एनिमेशन</string>
     <string name="selector_animation">सेलेक्टर एनिमेशन</string>
     <string name="hide_highlight_outline">आउटलाइन छिपाएँ</string>
+    <string name="hide_focus_shadow">छाया छिपाएँ</string>
     <string name="key_click">की-क्लिक ध्वनि</string>
     <string name="settings">सेटिंग्स</string>
     <string name="status_bar">स्टेटस बार</string>

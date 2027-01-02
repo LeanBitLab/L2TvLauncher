@@ -128,6 +128,7 @@ private val ROW_ICONS = mapOf(
     R.string.highlight_animation to R.drawable.ic_row_focus,
     R.string.selector_animation to R.drawable.ic_row_wave,
     R.string.hide_highlight_outline to R.drawable.ic_row_hidden,
+    R.string.hide_focus_shadow to R.drawable.ic_row_shadow,
     R.string.key_click to R.drawable.ic_row_sound,
     R.string.network_indicator to R.drawable.ic_row_globe,
     R.string.inputs to R.drawable.ic_group_display,
@@ -430,6 +431,7 @@ class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup
                 toggle(R.string.highlight_animation, prefs.highlightAnimation) { prefs.highlightAnimation = it }
                 toggle(R.string.selector_animation, prefs.selectorAnimation) { prefs.selectorAnimation = it }
                 toggle(R.string.hide_highlight_outline, prefs.hideHighlightOutline) { prefs.hideHighlightOutline = it }
+                toggle(R.string.hide_focus_shadow, prefs.hideFocusShadow) { prefs.hideFocusShadow = it }
                 toggle(R.string.key_click, prefs.keyClick) { prefs.keyClick = it }
             }
             R.string.display_screensaver -> {

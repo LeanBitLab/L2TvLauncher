@@ -27,6 +27,7 @@
     <string name="highlight_animation">高亮动画</string>
     <string name="selector_animation">选择器动画</string>
     <string name="hide_highlight_outline">隐藏轮廓</string>
+    <string name="hide_focus_shadow">隐藏阴影</string>
     <string name="key_click">按键音</string>
     <string name="settings">设置</string>
     <string name="status_bar">状态栏</string>

@@ -76,6 +76,7 @@
     <string name="highlight_animation">Highlight animation</string>
     <string name="selector_animation">Selector animation</string>
     <string name="hide_highlight_outline">Hide outline</string>
+    <string name="hide_focus_shadow">Hide shadow</string>
     <string name="key_click">Key click sound</string>
     <string name="continue_watching_options">Watching options</string>
     <string name="card_size">Card Size</string>

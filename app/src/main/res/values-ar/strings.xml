@@ -27,6 +27,7 @@
     <string name="highlight_animation">حركة إبراز البطاقة</string>
     <string name="selector_animation">حركة المحدد</string>
     <string name="hide_highlight_outline">إخفاء إطار التحديد</string>
+    <string name="hide_focus_shadow">إخفاء الظل</string>
     <string name="key_click">صوت نقر عند الضغط على المفتاح</string>
     <string name="settings">الإعدادات</string>
     <string name="status_bar">شريط الحالة</string>

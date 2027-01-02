@@ -212,6 +212,10 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean("hide_highlight_outline_on_homescreen", false)
         set(value) = prefs.edit().putBoolean("hide_highlight_outline_on_homescreen", value).apply()
 
+    var hideFocusShadow: Boolean
+        get() = prefs.getBoolean("hide_focus_shadow", false)
+        set(value) = prefs.edit().putBoolean("hide_focus_shadow", value).apply()
+
     var clockSize: Int
         get() = prefs.getLong("status_bar_clock_size", 18).toInt().coerceAtMost(32) // the Flutter app went up to 128
         set(value) = prefs.edit().putLong("status_bar_clock_size", value.toLong()).apply()

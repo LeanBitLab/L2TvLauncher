@@ -27,6 +27,7 @@
     <string name="highlight_animation">ハイライト効果</string>
     <string name="selector_animation">セレクターのアニメーション</string>
     <string name="hide_highlight_outline">枠を隠す</string>
+    <string name="hide_focus_shadow">影を隠す</string>
     <string name="key_click">キー操作音</string>
     <string name="settings">設定</string>
     <string name="status_bar">ステータスバー</string>

@@ -27,6 +27,7 @@
     <string name="highlight_animation">Animazione evidenziazione</string>
     <string name="selector_animation">Animazione selettore</string>
     <string name="hide_highlight_outline">Nascondi contorno</string>
+    <string name="hide_focus_shadow">Nascondi ombra</string>
     <string name="key_click">Suono dei tasti</string>
     <string name="settings">Impostazioni</string>
     <string name="status_bar">Barra di stato</string>

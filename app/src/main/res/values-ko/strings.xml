@@ -27,6 +27,7 @@
     <string name="highlight_animation">강조 애니메이션</string>
     <string name="selector_animation">선택기 애니메이션</string>
     <string name="hide_highlight_outline">윤곽선 숨김</string>
+    <string name="hide_focus_shadow">그림자 숨김</string>
     <string name="key_click">키 클릭음</string>
     <string name="settings">설정</string>
     <string name="status_bar">상태 표시줄</string>

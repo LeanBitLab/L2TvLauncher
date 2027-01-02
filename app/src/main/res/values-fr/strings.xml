@@ -27,6 +27,7 @@
     <string name="highlight_animation">Animation de surbrillance</string>
     <string name="selector_animation">Animation du sélecteur</string>
     <string name="hide_highlight_outline">Masquer le contour</string>
+    <string name="hide_focus_shadow">Masquer l\'ombre</string>
     <string name="key_click">Son des touches</string>
     <string name="settings">Paramètres</string>
     <string name="status_bar">Barre d\'état</string>
