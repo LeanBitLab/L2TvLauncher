@@ -5,6 +5,7 @@ import android.os.Looper
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import org.robolectric.annotation.GraphicsMode
 import android.graphics.Outline
@@ -65,6 +66,67 @@ class FocusRingTest {
         }
         lift(card, false, cardStyle(prefs))
         assertEquals(0f, card.translationZ, 0.001f)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun nothingIsDrawnBehindASeeThroughPicture() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = PrefsStore(app)
+        for (theme in THEMES.keys) for (hideRing in listOf(false, true)) for (focused in listOf(false, true)) {
+            prefs.theme = theme
+            prefs.hideHighlightOutline = hideRing
+            val b = ItemCardBinding.inflate(LayoutInflater.from(app))
+            b.name.visibility = View.GONE
+            fun pixels(seeThrough: Boolean): Pair<Int, Int> {
+                decorate(b, cardStyle(prefs), seeThrough)
+                if (focused) b.ring.background.state = intArrayOf(android.R.attr.state_focused)
+                b.root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                b.root.layout(0, 0, b.root.measuredWidth, b.root.measuredHeight)
+                val card = Bitmap.createBitmap(b.root.width, b.root.height, Bitmap.Config.ARGB_8888)
+                b.root.draw(Canvas(card))
+                val row = (0 until card.width).map { Color.alpha(card.getPixel(it, card.height / 2)) }
+                return row.subList(b.frame.left, b.frame.right).max() to row.max()
+            }
+            val case = "$theme, outline hidden: $hideRing, focused: $focused"
+            assertTrue(case, pixels(false).first > 0)
+            val (picture, all) = pixels(true)
+            assertEquals(case, 0, picture)
+            assertEquals(case, focused && !hideRing, all > 0) // only the outline is left
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aSeeThroughPictureCastsAShadowOfItsOwnShape() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = PrefsStore(app).apply { hideHighlightOutline = true }
+        for (theme in THEMES.keys) {
+            prefs.theme = theme
+            val style = cardStyle(prefs)
+            val b = ItemCardBinding.inflate(LayoutInflater.from(app))
+            b.name.visibility = View.GONE
+            b.image.setImageBitmap(Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888).also { // a box of 20 x 20 in the middle
+                Canvas(it).drawRect(70f, 35f, 90f, 55f, Paint().apply { color = PICTURE })
+            })
+            lift(b.root, true, style)
+            decorate(b, style, seeThrough = true) // the picture comes after the focus
+            b.root.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            b.root.layout(0, 0, b.root.measuredWidth, b.root.measuredHeight)
+            fun alpha(x: Int, y: Int): Int {
+                val card = Bitmap.createBitmap(b.root.width, b.root.height, Bitmap.Config.ARGB_8888)
+                b.root.draw(Canvas(card))
+                return Color.alpha(card.getPixel(b.frame.left + x, b.frame.top + y))
+            }
+            assertTrue(theme, Outline().also { it.alpha = 1f; b.root.outlineProvider.getOutline(b.root, it) }.isEmpty) // not Android's
+            assertTrue(theme, alpha(80, 57) > 0) // under the box
+            assertEquals(theme, 0, alpha(10, 45)) // but not where the card would end
+            lift(b.root, false, style)
+            assertEquals(theme, 0, alpha(80, 57))
+            lift(b.root, true, style)
+            decorate(b, style.copy(shadowColor = Color.TRANSPARENT), seeThrough = true)
+            assertEquals(theme, 0, alpha(80, 57))
+        }
     }
 
     @Test

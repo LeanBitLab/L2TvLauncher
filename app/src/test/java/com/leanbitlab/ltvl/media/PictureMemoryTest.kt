@@ -1,11 +1,14 @@
 package com.leanbitlab.ltvl.media
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.leanbitlab.ltvl.R
+import com.leanbitlab.ltvl.data.AppEntry
 import com.leanbitlab.ltvl.data.PrefsStore
 import com.leanbitlab.ltvl.ui.dropPictures
 import org.junit.Assert.assertEquals
@@ -130,6 +133,29 @@ class PictureMemoryTest {
         picture(160, 90).copyTo(File(dir, "wallpaper"), overwrite = true)
         assertNotNull(WallpaperLoader(dir, cache).load(false))
         assertTrue(File(cache, "wallpaper").isFile)
+    }
+
+    @Test
+    fun onlyACustomBannerWithSeeThroughPixelsIsSeeThrough() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = PrefsStore(context)
+        val loader = IconLoader(context, BitmapMemoryCache(), IconDiskCache(context.cacheDir), prefs)
+        val app = AppEntry("some.app", "App", 1, isSideloaded = false, isHidden = false, lastLaunched = 0)
+        fun custom(background: Int, format: Bitmap.CompressFormat = Bitmap.CompressFormat.PNG): List<Boolean> {
+            val bitmap = Bitmap.createBitmap(640, 360, Bitmap.Config.ARGB_8888)
+            Canvas(bitmap).run { drawColor(background); drawRect(200f, 100f, 440f, 260f, Paint().apply { color = Color.WHITE }) }
+            val file = File(context.filesDir, "banner.png")
+            file.outputStream().use { bitmap.compress(format, 100, it) }
+            val picked = IconLoader.decode(file)!!
+            file.outputStream().use { picked.compress(Bitmap.CompressFormat.PNG, 100, it) } // as when it is picked
+            prefs.setCustomBanner(app.packageName, file.path)
+            loader.forget(app.packageName)
+            return listOf(loader.load(app)!!.seeThrough, loader.cached(app)!!.seeThrough)
+        }
+        assertEquals(listOf(true, true), custom(Color.TRANSPARENT))
+        assertEquals(listOf(true, true), custom(0x80000000.toInt()))
+        assertEquals(listOf(false, false), custom(Color.BLACK)) // an alpha channel, but not used
+        assertEquals(listOf(false, false), custom(Color.BLACK, Bitmap.CompressFormat.JPEG))
     }
 
     @Test
