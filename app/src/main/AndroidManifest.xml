@@ -58,12 +58,14 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
+            android:directBootAware="true"
             android:stateNotNeeded="true">
         </activity>
         <!-- The Flutter app's name: Android remembers the default launcher by it. -->
         <activity-alias
             android:name="com.leanbitlab.ltvL.MainActivity"
             android:exported="true"
+            android:directBootAware="true"
             android:targetActivity=".ui.LauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
