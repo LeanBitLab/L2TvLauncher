@@ -10,6 +10,7 @@ Keep L2TvLauncher fast and independent. As a community-funded, open-source proje
 - **Swedish (#27)**: The app is now available in Swedish. Thanks to @bl4ckswordsman.
 
 ### Changed
+- **What's new**: The note after an update now has a button to the support page.
 - **Up key (#32)**: Up from the top row always goes to the settings icon, from any app in the row.
 - **Hold menu (#20)**: App info is now second, right after Open.
 
