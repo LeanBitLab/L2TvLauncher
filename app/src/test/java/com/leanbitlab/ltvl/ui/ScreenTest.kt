@@ -319,8 +319,14 @@ class ScreenTest {
 
     @Test
     fun onlyGoogleTvOpensItsOwnScreensaverSettings() {
-        for (google in listOf(false, true)) {
-            shadowOf(app.packageManager).setSystemFeature("com.google.android.feature.AMATI_EXPERIENCE", google)
+        // Google TV or not, its Ambient Mode app: missing, off or on
+        for ((feature, ambient) in listOf(true to null, true to false, false to true, true to true)) {
+            val google = feature && ambient == true
+            shadowOf(app.packageManager).setSystemFeature("com.google.android.feature.AMATI_EXPERIENCE", feature)
+            if (ambient != null) shadowOf(app.packageManager).installPackage(PackageInfo().apply {
+                packageName = "com.google.android.apps.tv.dreamx"
+                applicationInfo = ApplicationInfo().apply { packageName = "com.google.android.apps.tv.dreamx"; enabled = ambient }
+            })
             val activity = Robolectric.buildActivity(LauncherActivity::class.java).create().get()
             activity.toggleDrawer()
             val items = activity.findViewById<ViewGroup>(R.id.drawer_items)
