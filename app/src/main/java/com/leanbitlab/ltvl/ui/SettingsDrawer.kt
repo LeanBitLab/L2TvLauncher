@@ -180,7 +180,7 @@ const val PICTURES_IN_ROW = 2
 const val PICTURE_ROWS = 8
 const val PICTURE_HEIGHT = 76
 
-private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "tr", "uk", "zh")
+private val LANGUAGES = listOf("en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ko", "pt", "ru", "sl", "sv", "tr", "uk", "zh")
 
 class SettingsDrawer(private val activity: LauncherActivity, val root: ViewGroup) {
     private val prefs = (activity.application as LtvApp).prefs
